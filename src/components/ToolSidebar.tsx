@@ -1,0 +1,1528 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Frame,
+  Sparkles,
+  Sticker,
+  Pencil,
+  Type,
+  Undo2,
+  Trash2,
+  Plus,
+  Search,
+  Wand2,
+  Image as ImageIcon,
+  Copy,
+  FlipHorizontal2,
+  Heart,
+} from 'lucide-react';
+import {
+  BackgroundApplyTarget,
+  BackgroundCategory,
+  BoothTemplate,
+  CaptionFontStyle,
+  DesignTab,
+  FilterCategory,
+  FrameCornerStyle,
+  FrameTheme,
+  PhotoBackground,
+  PhotoFilter,
+  PhotoMaskShape,
+  PlacedSticker,
+  SlotShapeOverride,
+  StickerCategory,
+  StickerDefinition,
+  TemplateCategory,
+  TextBadgeStyle,
+  TextOverlay,
+} from '../types/photobooth';
+import {
+  BOOTH_TEMPLATES,
+  DOODLE_COLORS,
+  FRAME_THEMES,
+  PHOTO_BACKGROUNDS,
+  PHOTO_FILTERS,
+} from '../data/presets';
+import { STICKER_LIBRARY, StickerSvg } from './StickerSvg';
+import { PatternSvgLayer, getPhotoBackgroundCss } from './BackgroundPatternSvg';
+
+interface ToolSidebarProps {
+  activeTab: DesignTab;
+  onChangeTab: (tab: DesignTab) => void;
+  template: BoothTemplate;
+  onSelectTemplate: (template: BoothTemplate) => void;
+  slotShapeOverride: SlotShapeOverride;
+  onChangeSlotShapeOverride: (shape: SlotShapeOverride) => void;
+  onApplyMoodPack: (packId: string) => void;
+  theme: FrameTheme;
+  onSelectTheme: (theme: FrameTheme) => void;
+  cornerStyle: FrameCornerStyle;
+  onSelectCornerStyle: (style: FrameCornerStyle) => void;
+  filter: PhotoFilter;
+  onSelectFilter: (filter: PhotoFilter) => void;
+  photoBg: PhotoBackground | null;
+  onSelectPhotoBg: (bg: PhotoBackground | null) => void;
+  bgShape: PhotoMaskShape;
+  onSelectBgShape: (shape: PhotoMaskShape) => void;
+  bgApplyTarget: BackgroundApplyTarget;
+  onChangeBgApplyTarget: (target: BackgroundApplyTarget) => void;
+  softGlow: number;
+  onChangeSoftGlow: (val: number) => void;
+  vignette: number;
+  onChangeVignette: (val: number) => void;
+  filmGrain: boolean;
+  onToggleFilmGrain: () => void;
+  samplePhoto: string | null;
+  caption: string;
+  onChangeCaption: (val: string) => void;
+  captionFont: CaptionFontStyle;
+  onChangeCaptionFont: (font: CaptionFontStyle) => void;
+  showDate: boolean;
+  onToggleShowDate: () => void;
+  onAddSticker: (sticker: StickerDefinition) => void;
+  onAutoDecorate: () => void;
+  selectedSticker: PlacedSticker | null;
+  onUpdateSticker: (uid: string, patch: Partial<PlacedSticker>) => void;
+  onDuplicateSticker: (sticker: PlacedSticker) => void;
+  onRemoveSticker: (uid: string) => void;
+  onClearStickers: () => void;
+  isDrawingMode: boolean;
+  onToggleDrawingMode: (val: boolean) => void;
+  brushColor: string;
+  onChangeBrushColor: (color: string) => void;
+  brushWidthRatio: number;
+  onChangeBrushWidthRatio: (ratio: number) => void;
+  doodleCount: number;
+  onUndoDoodle: () => void;
+  onClearDoodles: () => void;
+  onAddTextOverlay: (
+    text: string,
+    color: string,
+    font: CaptionFontStyle,
+    badgeStyle: TextBadgeStyle
+  ) => void;
+  selectedText: TextOverlay | null;
+  onUpdateText: (uid: string, patch: Partial<TextOverlay>) => void;
+  onDuplicateText: (overlay: TextOverlay) => void;
+  onRemoveText: (uid: string) => void;
+}
+
+const TABS: Array<{
+  id: DesignTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'templates', label: 'Templates', icon: Frame },
+  { id: 'filters', label: 'Filters', icon: Sparkles },
+  { id: 'backgrounds', label: 'Backgrounds', icon: ImageIcon },
+  { id: 'stickers', label: 'Stickers', icon: Sticker },
+  { id: 'doodle', label: 'Doodle', icon: Pencil },
+  { id: 'text', label: 'Text', icon: Type },
+];
+
+const TEMPLATE_CATEGORIES: Array<{ id: 'all' | TemplateCategory; label: string }> = [
+  { id: 'all', label: `All (${BOOTH_TEMPLATES.length})` },
+  { id: 'heart', label: 'Heart Frames' },
+  { id: '4-strip', label: '4-Strip' },
+  { id: 'grid-2x2', label: '2×2 Grid' },
+  { id: 'trio', label: 'Trio' },
+  { id: 'duo', label: 'Duo' },
+  { id: 'single', label: 'Single' },
+  { id: 'collage', label: 'Collage & 6-Up' },
+];
+
+const FILTER_CATEGORIES: Array<{ id: 'all' | FilterCategory; label: string }> = [
+  { id: 'all', label: `All (${PHOTO_FILTERS.length})` },
+  { id: 'pastel', label: 'Pastel' },
+  { id: 'fruit', label: 'Fruit' },
+  { id: 'film', label: 'Film' },
+  { id: 'dreamy', label: 'Dreamy' },
+  { id: 'pop', label: 'Pop & Y2K' },
+  { id: 'mono', label: 'Mono' },
+];
+
+const BG_CATEGORIES: Array<{ id: 'all' | BackgroundCategory; label: string }> = [
+  { id: 'all', label: `All (${PHOTO_BACKGROUNDS.length})` },
+  { id: 'coquette', label: 'Coquette' },
+  { id: 'floral', label: 'Lilies & Flora' },
+  { id: 'studio', label: 'Studio' },
+  { id: 'dreamy', label: 'Dreamy' },
+  { id: 'retro', label: 'Y2K & Retro' },
+  { id: 'editorial', label: 'Editorial' },
+];
+
+const BG_SHAPES: Array<{ id: PhotoMaskShape; label: string }> = [
+  { id: 'none', label: 'Full Photo' },
+  { id: 'halo', label: 'Soft Halo' },
+  { id: 'arch', label: 'Arch Frame' },
+  { id: 'oval', label: 'Cameo Oval' },
+  { id: 'heart', label: 'Heart' },
+  { id: 'curtain', label: 'Curtain' },
+  { id: 'polaroid-mat', label: 'Inset Mat' },
+];
+
+const STICKER_CATEGORIES: Array<{ id: 'all' | StickerCategory; label: string }> = [
+  { id: 'all', label: `All (${STICKER_LIBRARY.length})` },
+  { id: 'sky', label: 'Lilies & Flora' },
+  { id: 'hearts', label: 'Coquette & Bows' },
+  { id: 'animals', label: 'Critters' },
+  { id: 'sweets', label: 'Bakery & Tea' },
+  { id: 'fashion', label: 'Props & Y2K' },
+  { id: 'stamps', label: 'Stamps & Notes' },
+];
+
+export const ToolSidebar: React.FC<ToolSidebarProps> = ({
+  activeTab,
+  onChangeTab,
+  template,
+  onSelectTemplate,
+  slotShapeOverride,
+  onChangeSlotShapeOverride,
+  onApplyMoodPack,
+  theme,
+  onSelectTheme,
+  cornerStyle,
+  onSelectCornerStyle,
+  filter,
+  onSelectFilter,
+  photoBg,
+  onSelectPhotoBg,
+  bgShape,
+  onSelectBgShape,
+  bgApplyTarget,
+  onChangeBgApplyTarget,
+  softGlow,
+  onChangeSoftGlow,
+  vignette,
+  onChangeVignette,
+  filmGrain,
+  onToggleFilmGrain,
+  samplePhoto,
+  caption,
+  onChangeCaption,
+  captionFont,
+  onChangeCaptionFont,
+  showDate,
+  onToggleShowDate,
+  onAddSticker,
+  onAutoDecorate,
+  selectedSticker,
+  onUpdateSticker,
+  onDuplicateSticker,
+  onRemoveSticker,
+  onClearStickers,
+  isDrawingMode,
+  onToggleDrawingMode,
+  brushColor,
+  onChangeBrushColor,
+  brushWidthRatio,
+  onChangeBrushWidthRatio,
+  doodleCount,
+  onUndoDoodle,
+  onClearDoodles,
+  onAddTextOverlay,
+  selectedText,
+  onUpdateText,
+  onDuplicateText,
+  onRemoveText,
+}) => {
+  const [templateCat, setTemplateCat] = useState<'all' | TemplateCategory>('all');
+  const [templateSearch, setTemplateSearch] = useState('');
+  const [filterCat, setFilterCat] = useState<'all' | FilterCategory>('all');
+  const [filterSearch, setFilterSearch] = useState('');
+  const [bgSubMode, setBgSubMode] = useState<'photo' | 'paper'>('photo');
+  const [bgCat, setBgCat] = useState<'all' | BackgroundCategory>('all');
+  const [bgSearch, setBgSearch] = useState('');
+  const [paperSearch, setPaperSearch] = useState('');
+  const [stickerCat, setStickerCat] = useState<'all' | StickerCategory>('all');
+  const [stickerSearch, setStickerSearch] = useState('');
+  const [stickerLimit, setStickerLimit] = useState<number>(60);
+
+  const [newTextInput, setNewTextInput] = useState('');
+  const [newTextColor, setNewTextColor] = useState('#E11D48');
+  const [newTextFont, setNewTextFont] = useState<CaptionFontStyle>('display');
+  const [newTextBadge, setNewTextBadge] = useState<TextBadgeStyle>('outline');
+
+  const filteredTemplates = useMemo(() => {
+    const q = templateSearch.trim().toLowerCase();
+    return BOOTH_TEMPLATES.filter((t) => {
+      if (templateCat !== 'all' && t.category !== templateCat) return false;
+      if (q && !t.name.toLowerCase().includes(q) && !t.subtitle.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [templateCat, templateSearch]);
+
+  const filteredFilters = useMemo(() => {
+    const q = filterSearch.trim().toLowerCase();
+    return PHOTO_FILTERS.filter((f) => {
+      if (filterCat !== 'all' && f.category !== filterCat) return false;
+      if (q && !f.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [filterCat, filterSearch]);
+
+  const filteredBackgrounds = useMemo(() => {
+    const q = bgSearch.trim().toLowerCase();
+    return PHOTO_BACKGROUNDS.filter((b) => {
+      if (bgCat !== 'all' && b.category !== bgCat) return false;
+      if (q && !b.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [bgCat, bgSearch]);
+
+  const filteredPaperThemes = useMemo(() => {
+    const q = paperSearch.trim().toLowerCase();
+    if (!q) return FRAME_THEMES;
+    return FRAME_THEMES.filter((t) => t.name.toLowerCase().includes(q));
+  }, [paperSearch]);
+
+  const filteredStickers = useMemo(() => {
+    const q = stickerSearch.trim().toLowerCase();
+    return STICKER_LIBRARY.filter((s) => {
+      if (stickerCat !== 'all' && s.category !== stickerCat) return false;
+      if (q && !s.label.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [stickerCat, stickerSearch]);
+
+  const handleTabSelect = (tab: DesignTab) => {
+    onChangeTab(tab);
+    onToggleDrawingMode(tab === 'doodle');
+  };
+
+  const handleCreateText = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTextInput.trim()) return;
+    onAddTextOverlay(newTextInput.trim(), newTextColor, newTextFont, newTextBadge);
+    setNewTextInput('');
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#E8DFD8] shadow-xs overflow-hidden">
+      {/* Studio Tabs */}
+      <div className="flex items-center gap-1 p-2 bg-[#F7F1ED] border-b border-[#E8DFD8] overflow-x-auto studio-scroll">
+        {TABS.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleTabSelect(tab.id)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                active
+                  ? 'bg-white text-[#23191B] shadow-xs'
+                  : 'text-[#6E5E61] hover:text-[#23191B]'
+              }`}
+            >
+              <Icon className={`w-4 h-4 ${active ? 'text-[#E11D48]' : ''}`} />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="p-5 sm:p-6 space-y-6">
+        {/* TEMPLATES TAB (108 Templates + 36 Frame Themes) */}
+        {activeTab === 'templates' && (
+          <>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[#23191B]">
+                  Photobooth Templates · {filteredTemplates.length}
+                </h3>
+                <div className="relative w-full sm:w-48">
+                  <Search className="w-3.5 h-3.5 text-[#8B797C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={templateSearch}
+                    onChange={(e) => setTemplateSearch(e.target.value)}
+                    placeholder="Search templates…"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+                {TEMPLATE_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setTemplateCat(cat.id)}
+                    className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      templateCat === cat.id
+                        ? 'bg-white text-[#23191B] shadow-xs'
+                        : 'text-[#6E5E61] hover:text-[#23191B]'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[260px] overflow-y-auto pr-1 studio-scroll">
+                {filteredTemplates.map((tpl) => {
+                  const active = template.id === tpl.id;
+                  const tplTheme = FRAME_THEMES.find((t) => t.id === tpl.defaultThemeId);
+                  return (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => onSelectTemplate(tpl)}
+                      className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        active
+                          ? 'border-[#E11D48] bg-[#FFF1F2]/70'
+                          : 'border-[#E8DFD8] hover:border-[#D0C0B6] bg-white'
+                      }`}
+                    >
+                      <div
+                        style={{ backgroundColor: tplTheme?.bgColor || '#FAF7F5' }}
+                        className="w-9 h-11 rounded-md border border-black/10 p-1 flex flex-col gap-0.5 shrink-0 justify-center"
+                      >
+                        {tpl.slotShape === 'heart' ? (
+                          tpl.slotCount === 6 || (tpl.slotCount === 4 && tpl.canvasWidth > 500) ? (
+                            <div className="grid grid-cols-2 gap-0.5 place-items-center">
+                              {Array.from({ length: tpl.slotCount }).map((_, i) => (
+                                <Heart
+                                  key={i}
+                                  className="w-2.5 h-2.5 fill-[#E11D48]/65 text-[#E11D48]"
+                                />
+                              ))}
+                            </div>
+                          ) : tpl.slotCount === 1 ? (
+                            <div className="flex items-center justify-center h-full">
+                              <Heart className="w-5 h-5 fill-[#E11D48]/65 text-[#E11D48]" />
+                            </div>
+                          ) : (
+                            <div className="flex flex-col items-center gap-[1px] justify-center h-full">
+                              {Array.from({ length: Math.min(4, tpl.slotCount) }).map((_, i) => (
+                                <Heart
+                                  key={i}
+                                  className="w-2 h-2 fill-[#E11D48]/65 text-[#E11D48]"
+                                />
+                              ))}
+                            </div>
+                          )
+                        ) : tpl.slotCount === 6 ? (
+                          <div className="grid grid-cols-2 gap-0.5 h-8">
+                            {Array.from({ length: 6 }).map((_, i) => (
+                              <span key={i} className="bg-black/15 rounded-[1px]" />
+                            ))}
+                          </div>
+                        ) : tpl.category === 'grid-2x2' ? (
+                          <div className="grid grid-cols-2 gap-0.5 h-7">
+                            <span className="bg-black/15 rounded-[1px]" />
+                            <span className="bg-black/15 rounded-[1px]" />
+                            <span className="bg-black/15 rounded-[1px]" />
+                            <span className="bg-black/15 rounded-[1px]" />
+                          </div>
+                        ) : (
+                          <div className="flex flex-col gap-0.5 h-full justify-center">
+                            {Array.from({ length: Math.min(4, tpl.slotCount) }).map((_, i) => (
+                              <span
+                                key={i}
+                                className="w-full flex-1 bg-black/15 rounded-[1px]"
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-semibold text-[#23191B] truncate">
+                          {tpl.name}
+                        </div>
+                        <div className="text-[11px] text-[#6E5E61] truncate">
+                          {tpl.subtitle}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-[#23191B] mb-2.5">
+                Custom Frame Paper & Pattern ({FRAME_THEMES.length})
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[168px] overflow-y-auto pr-1 studio-scroll">
+                {FRAME_THEMES.map((item) => {
+                  const active = theme.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onSelectTheme(item)}
+                      className={`flex flex-col items-start gap-1.5 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                        active
+                          ? 'border-[#E11D48] ring-2 ring-[#E11D48]/15'
+                          : 'border-[#E8DFD8] hover:border-[#D0C0B6]'
+                      }`}
+                    >
+                      <span
+                        className="relative overflow-hidden w-full h-7 rounded-md border border-black/10 block"
+                        style={{ backgroundColor: item.bgColor }}
+                      >
+                        <PatternSvgLayer
+                          width={160}
+                          height={64}
+                          patternType={item.patternType}
+                          patternColor={item.patternColor}
+                          accentColor={item.textColor}
+                        />
+                      </span>
+                      <span className="text-[11px] font-medium text-[#23191B] truncate w-full">
+                        {item.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-[#23191B] mb-2">
+                One-Click Studio Mood Packs
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: 'coquette-lily', label: 'Coquette Lily', swatch: '#FCE7F3', dot: '#E11D48' },
+                    { id: 'sweetheart-locket', label: 'Sweetheart', swatch: '#FFF1F2', dot: '#BE123C' },
+                    { id: 'strawberry-milk', label: 'Berry Milk', swatch: '#FFE4E6', dot: '#FB7185' },
+                    { id: 'midnight-35mm', label: 'Midnight 35mm', swatch: '#23191B', dot: '#FDE047' },
+                    { id: 'y2k-pop', label: 'Y2K Cyber', swatch: '#E0F2FE', dot: '#2563EB' },
+                    { id: 'matcha-garden', label: 'Matcha Tea', swatch: '#ECFDF5', dot: '#059669' },
+                  ] as const
+                ).map((pack) => (
+                  <button
+                    key={pack.id}
+                    type="button"
+                    onClick={() => onApplyMoodPack(pack.id)}
+                    className="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] hover:border-[#FECDD3] hover:bg-[#FFF1F2]/60 text-left transition-colors cursor-pointer"
+                  >
+                    <span
+                      className="w-5 h-5 rounded-md border border-black/10 shrink-0 flex items-center justify-center"
+                      style={{ backgroundColor: pack.swatch }}
+                    >
+                      <span
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: pack.dot }}
+                      />
+                    </span>
+                    <span className="text-xs font-medium text-[#23191B] truncate">
+                      {pack.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-4 pt-2 border-t border-[#EFE7E1]">
+              <div>
+                <label className="block text-sm font-semibold text-[#23191B] mb-2">
+                  Photo Slot Cutout Shape
+                </label>
+                <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+                  {(
+                    [
+                      { id: 'auto', label: 'Auto' },
+                      { id: 'rect', label: 'Rect' },
+                      { id: 'heart', label: 'Heart ♥' },
+                      { id: 'circle', label: 'Circle' },
+                      { id: 'arch', label: 'Arch' },
+                    ] as const
+                  ).map((shapeOpt) => (
+                    <button
+                      key={shapeOpt.id}
+                      type="button"
+                      onClick={() => onChangeSlotShapeOverride(shapeOpt.id)}
+                      className={`flex-1 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        slotShapeOverride === shapeOpt.id
+                          ? 'bg-white text-[#BE123C] shadow-xs'
+                          : 'text-[#6E5E61] hover:text-[#23191B]'
+                      }`}
+                    >
+                      {shapeOpt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-[#23191B] mb-2">
+                    Edge Style
+                  </label>
+                  <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                    {(
+                      [
+                        { id: 'rounded', label: 'Soft' },
+                        { id: 'classic', label: 'Classic' },
+                        { id: 'scallop', label: 'Stitched' },
+                        { id: 'film', label: 'Film' },
+                      ] as const
+                    ).map((edge) => (
+                      <button
+                        key={edge.id}
+                        type="button"
+                        onClick={() => onSelectCornerStyle(edge.id)}
+                        className={`flex-1 px-2 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          cornerStyle === edge.id
+                            ? 'bg-white text-[#23191B] shadow-xs'
+                            : 'text-[#6E5E61] hover:text-[#23191B]'
+                        }`}
+                      >
+                        {edge.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-[#23191B] mb-2">
+                    Footer Stamp
+                  </label>
+                  <button
+                    type="button"
+                    onClick={onToggleShowDate}
+                    className={`w-full px-3 py-2 rounded-lg border text-xs font-medium transition-colors text-left cursor-pointer ${
+                      showDate
+                        ? 'border-[#E11D48]/30 bg-[#FFF1F2] text-[#BE123C]'
+                        : 'border-[#E8DFD8] bg-white text-[#6E5E61]'
+                    }`}
+                  >
+                    {showDate ? 'Date & Brand Stamp: Shown' : 'Date & Brand Stamp: Hidden'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <label htmlFor="strip-caption-input" className="text-sm font-semibold text-[#23191B]">
+                  Strip Footer Note
+                </label>
+                <div className="flex items-center gap-1">
+                  {(['serif', 'display', 'mono'] as const).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => onChangeCaptionFont(f)}
+                      className={`px-2 py-1 text-[11px] rounded-md transition-colors cursor-pointer ${
+                        captionFont === f
+                          ? 'bg-[#23191B] text-white'
+                          : 'bg-[#F5EFEA] text-[#6E5E61] hover:text-[#23191B]'
+                      }`}
+                    >
+                      {f === 'serif' ? 'Serif' : f === 'display' ? 'Bold' : 'Mono'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <input
+                id="strip-caption-input"
+                type="text"
+                maxLength={36}
+                value={caption}
+                onChange={(e) => onChangeCaption(e.target.value)}
+                placeholder="Write a cute caption (e.g., Sunday Coffee ♥)"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] text-sm text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+              />
+            </div>
+          </>
+        )}
+
+        {/* FILTERS TAB (108 Filters) */}
+        {activeTab === 'filters' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-[#23191B]">
+                  Film & Pastel Filters · {filteredFilters.length}
+                </h3>
+                <p className="text-xs text-[#6E5E61]">
+                  Live preview on your photos and printed strip
+                </p>
+              </div>
+              <div className="relative w-full sm:w-44">
+                <Search className="w-3.5 h-3.5 text-[#8B797C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={filterSearch}
+                  onChange={(e) => setFilterSearch(e.target.value)}
+                  placeholder="Search filters…"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+                />
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-[#FCF9F7] border border-[#E8DFD8] space-y-3">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <label htmlFor="design-soft-glow" className="text-xs font-semibold text-[#23191B] block">
+                    Soft Skin Glow
+                  </label>
+                  <span className="text-[11px] text-[#6E5E61]">
+                    Rose-lit studio bloom
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <input
+                    id="design-soft-glow"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={softGlow}
+                    onChange={(e) => onChangeSoftGlow(parseInt(e.target.value, 10))}
+                    className="w-28 accent-[#E11D48] cursor-pointer"
+                  />
+                  <span className="text-xs font-mono text-[#23191B] tabular-nums w-9 text-right">
+                    {softGlow}%
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 pt-2.5 border-t border-[#EFE7E1]">
+                <div>
+                  <label htmlFor="design-vignette" className="text-xs font-semibold text-[#23191B] block">
+                    Soft Vignette
+                  </label>
+                  <span className="text-[11px] text-[#6E5E61]">
+                    Gentle lens corner shading
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <input
+                    id="design-vignette"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={vignette}
+                    onChange={(e) => onChangeVignette(parseInt(e.target.value, 10))}
+                    className="w-28 accent-[#E11D48] cursor-pointer"
+                  />
+                  <span className="text-xs font-mono text-[#23191B] tabular-nums w-9 text-right">
+                    {vignette}%
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 pt-2.5 border-t border-[#EFE7E1]">
+                <div>
+                  <span className="text-xs font-semibold text-[#23191B] block">
+                    35mm Film Grain
+                  </span>
+                  <span className="text-[11px] text-[#6E5E61]">
+                    Subtle vintage analog texture
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onToggleFilmGrain}
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    filmGrain
+                      ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
+                      : 'bg-white border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
+                  }`}
+                >
+                  {filmGrain ? 'Grain On' : 'Off'}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+              {FILTER_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setFilterCat(cat.id)}
+                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    filterCat === cat.id
+                      ? 'bg-white text-[#23191B] shadow-xs'
+                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-[420px] overflow-y-auto pr-1 studio-scroll">
+              {filteredFilters.map((item) => {
+                const active = filter.id === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onSelectFilter(item)}
+                    className={`group rounded-xl border overflow-hidden text-left transition-all cursor-pointer ${
+                      active
+                        ? 'border-[#E11D48] ring-2 ring-[#E11D48]/15'
+                        : 'border-[#E8DFD8] hover:border-[#D0C0B6]'
+                    }`}
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5EFEA]">
+                      {samplePhoto ? (
+                        <>
+                          <img
+                            src={samplePhoto}
+                            alt={item.name}
+                            decoding="async"
+                            className="w-full h-full object-cover"
+                            style={{
+                              filter:
+                                item.cssFilter === 'none' ? undefined : item.cssFilter,
+                            }}
+                          />
+                          {item.tintColor && (
+                            <div
+                              className="pointer-events-none absolute inset-0"
+                              style={{
+                                backgroundColor: item.tintColor,
+                                opacity: item.tintOpacity ?? 0.25,
+                                mixBlendMode:
+                                  (item.tintBlend as React.CSSProperties['mixBlendMode']) ||
+                                  'soft-light',
+                              }}
+                            />
+                          )}
+                        </>
+                      ) : (
+                        <div
+                          className="w-full h-full"
+                          style={{ background: item.previewBg }}
+                        />
+                      )}
+                    </div>
+                    <div className="px-2.5 py-2 bg-white">
+                      <span
+                        className={`text-xs font-medium block truncate ${
+                          active ? 'text-[#BE123C]' : 'text-[#23191B]'
+                        }`}
+                      >
+                        {item.name}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* BACKGROUNDS TAB (108 Photo Backdrops + 108 Strip Paper Backgrounds) */}
+        {activeTab === 'backgrounds' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => setBgSubMode('photo')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    bgSubMode === 'photo'
+                      ? 'bg-white text-[#23191B] shadow-xs'
+                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                  }`}
+                >
+                  Photo Backdrop ({PHOTO_BACKGROUNDS.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBgSubMode('paper')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    bgSubMode === 'paper'
+                      ? 'bg-white text-[#23191B] shadow-xs'
+                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                  }`}
+                >
+                  Strip Paper ({FRAME_THEMES.length})
+                </button>
+              </div>
+
+              <div className="relative w-full sm:w-44">
+                <Search className="w-3.5 h-3.5 text-[#8B797C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={bgSubMode === 'photo' ? bgSearch : paperSearch}
+                  onChange={(e) =>
+                    bgSubMode === 'photo'
+                      ? setBgSearch(e.target.value)
+                      : setPaperSearch(e.target.value)
+                  }
+                  placeholder={
+                    bgSubMode === 'photo' ? 'Search backdrops…' : 'Search strip paper…'
+                  }
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+                />
+              </div>
+            </div>
+
+            {bgSubMode === 'photo' ? (
+              <>
+                <div className="p-3 rounded-xl bg-[#FCF9F7] border border-[#E8DFD8] space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#EFE7E1]">
+                    <span className="text-xs font-semibold text-[#23191B]">
+                      Apply Backdrop To
+                    </span>
+                    <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg">
+                      {(
+                        [
+                          { id: 'both', label: 'Strip & Photos' },
+                          { id: 'photos', label: 'Photos Only' },
+                          { id: 'strip', label: 'Strip Only' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => onChangeBgApplyTarget(opt.id)}
+                          className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            bgApplyTarget === opt.id
+                              ? 'bg-white text-[#BE123C] shadow-xs'
+                              : 'text-[#6E5E61] hover:text-[#23191B]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#23191B]">
+                      Photograph Cutout Frame
+                    </span>
+                    {bgShape !== 'none' && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectBgShape('none')}
+                        className="text-[11px] font-medium text-[#BE123C] hover:underline cursor-pointer"
+                      >
+                        Reset to Full Photo
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {BG_SHAPES.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => onSelectBgShape(s.id)}
+                        className={`px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          bgShape === s.id
+                            ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
+                            : 'bg-white border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
+                        }`}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+                  {BG_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setBgCat(cat.id)}
+                      className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        bgCat === cat.id
+                          ? 'bg-white text-[#23191B] shadow-xs'
+                          : 'text-[#6E5E61] hover:text-[#23191B]'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-[380px] overflow-y-auto pr-1 studio-scroll">
+                  {filteredBackgrounds.map((item) => {
+                    const active =
+                      photoBg?.id === item.id &&
+                      (bgShape !== 'none' || bgApplyTarget !== 'photos');
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectPhotoBg(item);
+                          if (bgApplyTarget !== 'strip' && bgShape === 'none') {
+                            onSelectBgShape('arch');
+                          }
+                        }}
+                        className={`group rounded-xl border overflow-hidden text-left transition-all cursor-pointer ${
+                          active
+                            ? 'border-[#E11D48] ring-2 ring-[#E11D48]/15'
+                            : 'border-[#E8DFD8] hover:border-[#D0C0B6]'
+                        }`}
+                      >
+                        <div
+                          className="relative aspect-[4/3] w-full overflow-hidden"
+                          style={{ background: getPhotoBackgroundCss(item) }}
+                        >
+                          <PatternSvgLayer
+                            width={200}
+                            height={150}
+                            patternType={item.patternType}
+                            patternColor={item.patternColor}
+                            accentColor={item.accentColor}
+                          />
+                        </div>
+                        <div className="px-2 py-1.5 bg-white">
+                          <span
+                            className={`text-[11px] font-medium block truncate ${
+                              active ? 'text-[#BE123C]' : 'text-[#23191B]'
+                            }`}
+                          >
+                            {item.name}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div className="space-y-2.5">
+                <p className="text-xs text-[#6E5E61]">
+                  Pick from {filteredPaperThemes.length} textured strip papers (lilies, bows, lace, gingham, pearls)
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[420px] overflow-y-auto pr-1 studio-scroll">
+                  {filteredPaperThemes.map((item) => {
+                    const active = theme.id === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => onSelectTheme(item)}
+                        className={`flex flex-col items-start gap-1.5 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                          active
+                            ? 'border-[#E11D48] ring-2 ring-[#E11D48]/15'
+                            : 'border-[#E8DFD8] hover:border-[#D0C0B6]'
+                        }`}
+                      >
+                        <span
+                          className="relative overflow-hidden w-full h-9 rounded-md border border-black/10 block"
+                          style={{ backgroundColor: item.bgColor }}
+                        >
+                          <PatternSvgLayer
+                            width={180}
+                            height={80}
+                            patternType={item.patternType}
+                            patternColor={item.patternColor}
+                            accentColor={item.textColor}
+                          />
+                        </span>
+                        <span className="text-[11px] font-medium text-[#23191B] truncate w-full">
+                          {item.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* STICKERS TAB */}
+        {activeTab === 'stickers' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[#23191B] tabular-nums">
+                Die-Cut Stickers · {filteredStickers.length}
+              </h3>
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <div className="relative flex-1 sm:w-44">
+                  <Search className="w-3.5 h-3.5 text-[#8B797C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={stickerSearch}
+                    onChange={(e) => {
+                      setStickerSearch(e.target.value);
+                      setStickerLimit(60);
+                    }}
+                    placeholder={`Search ${STICKER_LIBRARY.length} stickers…`}
+                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={onAutoDecorate}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFF1F2] border border-[#FECDD3] text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Wand2 className="w-3.5 h-3.5" />
+                  Auto-Decorate
+                </button>
+                <button
+                  type="button"
+                  onClick={onClearStickers}
+                  className="text-xs font-medium text-[#6E5E61] hover:text-[#BE123C] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Clear All
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+              {STICKER_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    setStickerCat(cat.id);
+                    setStickerLimit(60);
+                  }}
+                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    stickerCat === cat.id
+                      ? 'bg-white text-[#23191B] shadow-xs'
+                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-4 gap-2.5 max-h-[380px] overflow-y-auto pr-1 studio-scroll">
+              {filteredStickers.slice(0, stickerLimit).map((stk) => (
+                <button
+                  key={stk.id}
+                  type="button"
+                  onClick={() => onAddSticker(stk)}
+                  className="flex flex-col items-center justify-center gap-1.5 p-2 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] hover:bg-[#FFF1F2] hover:border-[#FECDD3] transition-colors cursor-pointer"
+                >
+                  <div className="w-10 h-10 flex items-center justify-center">
+                    <StickerSvg sticker={stk} className="max-w-full max-h-full" />
+                  </div>
+                  <span className="text-[11px] font-medium text-[#6E5E61] truncate w-full text-center">
+                    {stk.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {filteredStickers.length > stickerLimit && (
+              <button
+                type="button"
+                onClick={() => setStickerLimit((n) => n + 80)}
+                className="w-full py-2.5 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] hover:bg-[#FFF1F2] hover:border-[#FECDD3] text-xs font-semibold text-[#23191B] transition-colors cursor-pointer tabular-nums"
+              >
+                Load More Stickers ({filteredStickers.length - stickerLimit} remaining)
+              </button>
+            )}
+
+            {selectedSticker && (
+              <div className="p-4 rounded-xl bg-[#FCF9F7] border border-[#E8DFD8] space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#23191B]">
+                    Selected Sticker
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateSticker(selectedSticker.uid, {
+                          flipX: !selectedSticker.flipX,
+                        })
+                      }
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer ${
+                        selectedSticker.flipX
+                          ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
+                          : 'bg-white border-[#E8DFD8] text-[#23191B]'
+                      }`}
+                    >
+                      <FlipHorizontal2 className="w-3 h-3" />
+                      Flip
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDuplicateSticker(selectedSticker)}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#E8DFD8] bg-white text-[11px] font-medium text-[#23191B] hover:bg-[#F5EFEA] cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" />
+                      Duplicate
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveSticker(selectedSticker.uid)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#BE123C] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[11px] text-[#6E5E61] block mb-1">
+                      Size
+                    </label>
+                    <input
+                      type="range"
+                      min={0.08}
+                      max={0.42}
+                      step={0.01}
+                      value={selectedSticker.scale}
+                      onChange={(e) =>
+                        onUpdateSticker(selectedSticker.uid, {
+                          scale: parseFloat(e.target.value),
+                        })
+                      }
+                      className="w-full accent-[#E11D48]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] text-[#6E5E61] block mb-1 tabular-nums">
+                      Tilt ({selectedSticker.rotation}°)
+                    </label>
+                    <input
+                      type="range"
+                      min={-180}
+                      max={180}
+                      step={2}
+                      value={selectedSticker.rotation}
+                      onChange={(e) =>
+                        onUpdateSticker(selectedSticker.uid, {
+                          rotation: parseInt(e.target.value, 10),
+                        })
+                      }
+                      className="w-full accent-[#E11D48]"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* DOODLE TAB */}
+        {activeTab === 'doodle' && (
+          <div className="space-y-5">
+            <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#FFF1F2] border border-[#FECDD3]">
+              <div>
+                <div className="text-sm font-semibold text-[#9F1239]">
+                  {isDrawingMode ? 'Freehand Pen Active' : 'Pen Paused'}
+                </div>
+                <div className="text-xs text-[#BE123C]">
+                  {isDrawingMode
+                    ? 'Draw hearts, stars, or signatures directly on your strip'
+                    : 'Turn pen on to sketch over your photos'}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onToggleDrawingMode(!isDrawingMode)}
+                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isDrawingMode
+                    ? 'bg-[#E11D48] text-white'
+                    : 'bg-white text-[#23191B] border border-[#E8DFD8]'
+                }`}
+              >
+                {isDrawingMode ? 'Drawing On' : 'Start Drawing'}
+              </button>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-semibold text-[#23191B] mb-2.5">
+                Ink Color
+              </h4>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {DOODLE_COLORS.map((col) => {
+                  const active = brushColor === col.hex;
+                  return (
+                    <button
+                      key={col.id}
+                      type="button"
+                      onClick={() => onChangeBrushColor(col.hex)}
+                      title={col.label}
+                      aria-label={col.label}
+                      style={{ backgroundColor: col.hex }}
+                      className={`w-8 h-8 rounded-full border transition-transform cursor-pointer ${
+                        active
+                          ? 'scale-110 ring-2 ring-[#E11D48] ring-offset-2 border-black/20'
+                          : 'border-black/15 hover:scale-105'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-semibold text-[#23191B] mb-2.5">
+                Brush Thickness
+              </h4>
+              <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                {[
+                  { label: 'Fine', ratio: 0.006 },
+                  { label: 'Medium', ratio: 0.012 },
+                  { label: 'Marker', ratio: 0.022 },
+                ].map((sz) => (
+                  <button
+                    key={sz.label}
+                    type="button"
+                    onClick={() => onChangeBrushWidthRatio(sz.ratio)}
+                    className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                      Math.abs(brushWidthRatio - sz.ratio) < 0.002
+                        ? 'bg-white text-[#23191B] shadow-xs'
+                        : 'text-[#6E5E61] hover:text-[#23191B]'
+                    }`}
+                  >
+                    {sz.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 pt-2 border-t border-[#EFE7E1]">
+              <button
+                type="button"
+                onClick={onUndoDoodle}
+                disabled={doodleCount === 0}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#F5EFEA] disabled:opacity-40 cursor-pointer"
+              >
+                <Undo2 className="w-3.5 h-3.5" />
+                Undo Stroke
+              </button>
+              <button
+                type="button"
+                onClick={onClearDoodles}
+                disabled={doodleCount === 0}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#BE123C] hover:bg-[#FFF1F2] disabled:opacity-40 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Clear Doodles
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* TEXT TAB */}
+        {activeTab === 'text' && (
+          <div className="space-y-5">
+            <form onSubmit={handleCreateText} className="space-y-3">
+              <label
+                htmlFor="floating-text-input"
+                className="block text-sm font-semibold text-[#23191B]"
+              >
+                Add Floating Label
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="floating-text-input"
+                  type="text"
+                  maxLength={28}
+                  value={newTextInput}
+                  onChange={(e) => setNewTextInput(e.target.value)}
+                  placeholder="e.g., Tokyo 2026 ♥"
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] text-sm text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#E11D48] text-white text-sm font-medium hover:bg-[#BE123C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add
+                </button>
+              </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center gap-1.5">
+                    {DOODLE_COLORS.slice(0, 6).map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => setNewTextColor(c.hex)}
+                        style={{ backgroundColor: c.hex }}
+                        aria-label={c.label}
+                        className={`w-6 h-6 rounded-full border cursor-pointer ${
+                          newTextColor === c.hex
+                            ? 'ring-2 ring-[#E11D48] ring-offset-1 border-black/20'
+                            : 'border-black/15'
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                    {(['display', 'serif', 'mono'] as const).map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => setNewTextFont(f)}
+                        className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                          newTextFont === f
+                            ? 'bg-white text-[#23191B] shadow-xs'
+                            : 'text-[#6E5E61]'
+                        }`}
+                      >
+                        {f === 'display' ? 'Bold' : f === 'serif' ? 'Serif' : 'Mono'}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                    {(
+                      [
+                        { id: 'outline', label: 'Outline' },
+                        { id: 'pill', label: 'Pill' },
+                        { id: 'cream', label: 'Tag' },
+                      ] as const
+                    ).map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => setNewTextBadge(b.id)}
+                        className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                          newTextBadge === b.id
+                            ? 'bg-white text-[#BE123C] shadow-xs'
+                            : 'text-[#6E5E61]'
+                        }`}
+                      >
+                        {b.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </form>
+
+              <div>
+                <h4 className="text-xs font-semibold text-[#23191B] mb-2">
+                  Quick Stamps & Kaomoji
+                </h4>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    '♡ besties ♡',
+                    'xoxo ♥',
+                    'purikura ★',
+                    'main character',
+                    'sweetest day',
+                    '(｡•̀ᴗ-)✧',
+                    'angel energy',
+                    '(*˘︶˘*).｡.:*♡',
+                  ].map((stamp) => (
+                    <button
+                      key={stamp}
+                      type="button"
+                      onClick={() =>
+                        onAddTextOverlay(stamp, newTextColor, newTextFont, newTextBadge)
+                      }
+                      className="px-2.5 py-1 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] hover:bg-[#FFF1F2] hover:border-[#FECDD3] text-xs font-medium text-[#23191B] transition-colors cursor-pointer"
+                    >
+                      {stamp}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {selectedText && (
+                <div className="p-4 rounded-xl bg-[#FCF9F7] border border-[#E8DFD8] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#23191B]">
+                      Edit Selected Text
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onDuplicateText(selectedText)}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#E8DFD8] bg-white text-[11px] font-medium text-[#23191B] hover:bg-[#F5EFEA] cursor-pointer"
+                      >
+                        <Copy className="w-3 h-3" />
+                        Duplicate
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveText(selectedText.uid)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#BE123C] cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    maxLength={28}
+                    value={selectedText.text}
+                    onChange={(e) =>
+                      onUpdateText(selectedText.uid, { text: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-[#E8DFD8] bg-white text-sm text-[#23191B]"
+                  />
+                  <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                    {(
+                      [
+                        { id: 'outline', label: 'Outline' },
+                        { id: 'pill', label: 'Sticker Pill' },
+                        { id: 'cream', label: 'Cream Tag' },
+                      ] as const
+                    ).map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() =>
+                          onUpdateText(selectedText.uid, { badgeStyle: b.id })
+                        }
+                        className={`flex-1 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                          (selectedText.badgeStyle ?? 'outline') === b.id
+                            ? 'bg-white text-[#BE123C] shadow-xs'
+                            : 'text-[#6E5E61]'
+                        }`}
+                      >
+                        {b.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-[11px] text-[#6E5E61] block mb-1">
+                        Size
+                      </label>
+                      <input
+                        type="range"
+                        min={0.04}
+                        max={0.12}
+                        step={0.005}
+                        value={selectedText.sizeRatio}
+                        onChange={(e) =>
+                          onUpdateText(selectedText.uid, {
+                            sizeRatio: parseFloat(e.target.value),
+                          })
+                        }
+                        className="w-full accent-[#E11D48]"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] text-[#6E5E61] block mb-1 tabular-nums">
+                        Tilt ({selectedText.rotation}°)
+                      </label>
+                      <input
+                        type="range"
+                        min={-90}
+                        max={90}
+                        step={2}
+                        value={selectedText.rotation}
+                        onChange={(e) =>
+                          onUpdateText(selectedText.uid, {
+                            rotation: parseInt(e.target.value, 10),
+                          })
+                        }
+                        className="w-full accent-[#E11D48]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

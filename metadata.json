@@ -1,0 +1,6 @@
+{
+  "name": "MochiSnap",
+  "description": "A charming interactive photobooth studio to snap photos, apply film filters, pick cute strip templates, decorate with stickers and doodles, and download keepsake prints.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}
