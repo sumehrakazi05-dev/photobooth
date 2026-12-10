@@ -399,7 +399,9 @@ export function drawPhotoSlotWithBackdrop(
   bgShape: PhotoMaskShape,
   scale: number,
   vignette = 0,
-  filmGrain = false
+  filmGrain = false,
+  lightLeak = false,
+  sparkleDust = false
 ) {
   const paintFilteredPhoto = (
     targetCtx: CanvasRenderingContext2D,
@@ -477,6 +479,85 @@ export function drawPhotoSlotWithBackdrop(
         }
         targetCtx.restore();
       }
+    }
+    if (lightLeak) {
+      targetCtx.save();
+      targetCtx.globalCompositeOperation = 'screen';
+      const pinkFlare = targetCtx.createRadialGradient(
+        px + pw * 0.12,
+        py + ph * 0.14,
+        0,
+        px + pw * 0.12,
+        py + ph * 0.14,
+        Math.max(pw, ph) * 0.72
+      );
+      pinkFlare.addColorStop(0, 'rgba(255, 182, 213, 0.56)');
+      pinkFlare.addColorStop(0.45, 'rgba(253, 224, 138, 0.24)');
+      pinkFlare.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      targetCtx.fillStyle = pinkFlare;
+      targetCtx.fillRect(px, py, pw, ph);
+
+      const lavenderFlare = targetCtx.createRadialGradient(
+        px + pw * 0.92,
+        py + ph * 0.88,
+        0,
+        px + pw * 0.92,
+        py + ph * 0.88,
+        Math.max(pw, ph) * 0.58
+      );
+      lavenderFlare.addColorStop(0, 'rgba(196, 181, 253, 0.42)');
+      lavenderFlare.addColorStop(0.5, 'rgba(186, 230, 253, 0.18)');
+      lavenderFlare.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      targetCtx.fillStyle = lavenderFlare;
+      targetCtx.fillRect(px, py, pw, ph);
+      targetCtx.restore();
+    }
+
+    if (sparkleDust) {
+      targetCtx.save();
+      const stars: Array<[number, number, number, string, number]> = [
+        [0.14, 0.18, 0.045, '#FFFFFF', 0.9],
+        [0.86, 0.16, 0.052, '#FDE047', 0.85],
+        [0.24, 0.82, 0.04, '#FBCFE8', 0.88],
+        [0.82, 0.78, 0.046, '#FFFFFF', 0.9],
+        [0.52, 0.11, 0.032, '#BAE6FD', 0.82],
+        [0.11, 0.52, 0.03, '#DDD6FE', 0.82],
+        [0.9, 0.48, 0.034, '#FDE68A', 0.84],
+      ];
+      const baseDim = Math.min(pw, ph);
+      for (const [rx, ry, rr, color, alpha] of stars) {
+        const cx = px + pw * rx;
+        const cy = py + ph * ry;
+        const r = Math.max(4, baseDim * rr);
+        targetCtx.globalAlpha = alpha;
+        targetCtx.fillStyle = color;
+        targetCtx.shadowColor = 'rgba(255, 255, 255, 0.9)';
+        targetCtx.shadowBlur = r * 0.7;
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx, cy - r);
+        targetCtx.quadraticCurveTo(cx, cy, cx + r, cy);
+        targetCtx.quadraticCurveTo(cx, cy, cx, cy + r);
+        targetCtx.quadraticCurveTo(cx, cy, cx - r, cy);
+        targetCtx.quadraticCurveTo(cx, cy, cx, cy - r);
+        targetCtx.fill();
+      }
+      const dots: Array<[number, number, number, string]> = [
+        [0.19, 0.29, 2.4, '#FFFDF9'],
+        [0.78, 0.25, 2.2, '#FDE68A'],
+        [0.72, 0.86, 2.6, '#FBCFE8'],
+        [0.32, 0.72, 2.0, '#E0F2FE'],
+        [0.64, 0.16, 1.8, '#FFFFFF'],
+        [0.38, 0.14, 2.1, '#DDD6FE'],
+      ];
+      targetCtx.shadowBlur = 0;
+      for (const [dxRatio, dyRatio, rad, col] of dots) {
+        targetCtx.globalAlpha = 0.78;
+        targetCtx.fillStyle = col;
+        targetCtx.beginPath();
+        targetCtx.arc(px + pw * dxRatio, py + ph * dyRatio, rad * Math.max(0.8, scale * 0.7), 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+      targetCtx.restore();
     }
   };
 

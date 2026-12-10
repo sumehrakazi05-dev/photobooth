@@ -3,6 +3,7 @@ import { RotateCw, Trash2, X, Camera } from 'lucide-react';
 import {
   BoothTemplate,
   CaptionFontStyle,
+  DateStampFormat,
   DoodleStroke,
   FrameCornerStyle,
   FrameTheme,
@@ -10,23 +11,30 @@ import {
   PhotoFilter,
   PhotoMaskShape,
   PlacedSticker,
+  PolaroidFinish,
   SlotShapeOverride,
   TextOverlay,
 } from '../types/photobooth';
 import { STICKER_LIBRARY, StickerSvg } from './StickerSvg';
 import { PatternSvgLayer, PhotoBackdropFrame } from './BackgroundPatternSvg';
+import { formatBoothDateStamp } from '../utils/canvasExport';
 
 interface StripPreviewProps {
   template: BoothTemplate;
   theme: FrameTheme;
   cornerStyle: FrameCornerStyle;
   slotShapeOverride?: SlotShapeOverride;
+  polaroidFinish?: PolaroidFinish;
   filter: PhotoFilter;
   photoBg?: PhotoBackground | null;
   bgShape?: PhotoMaskShape;
   softGlow?: number;
   vignette?: number;
   filmGrain?: boolean;
+  lightLeak?: boolean;
+  sparkleDust?: boolean;
+  showFrameNumbers?: boolean;
+  dateFormat?: DateStampFormat;
   photos: Array<string | null>;
   caption: string;
   captionFont: CaptionFontStyle;
@@ -83,12 +91,17 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
   theme,
   cornerStyle,
   slotShapeOverride = 'auto',
+  polaroidFinish = 'none',
   filter,
   photoBg = null,
   bgShape = 'none',
   softGlow = 0,
   vignette = 0,
   filmGrain = false,
+  lightLeak = false,
+  sparkleDust = false,
+  showFrameNumbers = false,
+  dateFormat = 'full',
   photos,
   caption,
   captionFont,
@@ -129,14 +142,8 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
   }, [template.id]);
 
   const dateLabel = useMemo(() => {
-    return (
-      new Date().toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      }) + ' · MochiSnap'
-    );
-  }, []);
+    return formatBoothDateStamp(dateFormat);
+  }, [dateFormat]);
 
   const aspect = template.canvasWidth / template.canvasHeight;
   const maxWidthClass =
@@ -430,6 +437,68 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                     backgroundPosition: '0 0, 2px 3px',
                   }}
                 />
+              )}
+              {lightLeak && (
+                <div
+                  className="pointer-events-none absolute inset-0 mix-blend-screen"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 12% 14%, rgba(255, 182, 213, 0.56) 0%, rgba(253, 224, 138, 0.24) 45%, transparent 72%), radial-gradient(circle at 92% 88%, rgba(196, 181, 253, 0.42) 0%, rgba(186, 230, 253, 0.18) 50%, transparent 75%)',
+                  }}
+                />
+              )}
+              {sparkleDust && (
+                <svg
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none absolute inset-0 w-full h-full"
+                >
+                  <path d="M14 13 Q14 18 19 18 Q14 18 14 23 Q14 18 9 18 Q14 18 14 13 Z" fill="#FFFFFF" fillOpacity="0.92" />
+                  <path d="M86 11 Q86 16 91 16 Q86 16 86 21 Q86 16 81 16 Q86 16 86 11 Z" fill="#FDE047" fillOpacity="0.88" />
+                  <path d="M24 77 Q24 82 29 82 Q24 82 24 87 Q24 82 19 82 Q24 82 24 77 Z" fill="#FBCFE8" fillOpacity="0.9" />
+                  <path d="M82 73 Q82 78 87 78 Q82 78 82 83 Q82 78 77 78 Q82 78 82 73 Z" fill="#FFFFFF" fillOpacity="0.92" />
+                  <path d="M52 7 Q52 11 56 11 Q52 11 52 15 Q52 11 48 11 Q52 11 52 7 Z" fill="#BAE6FD" fillOpacity="0.84" />
+                  <path d="M11 48 Q11 52 15 52 Q11 52 11 56 Q11 52 7 52 Q11 52 11 48 Z" fill="#DDD6FE" fillOpacity="0.84" />
+                  <circle cx="19" cy="29" r="1.4" fill="#FFFDF9" fillOpacity="0.8" />
+                  <circle cx="78" cy="25" r="1.3" fill="#FDE68A" fillOpacity="0.8" />
+                  <circle cx="72" cy="86" r="1.5" fill="#FBCFE8" fillOpacity="0.8" />
+                  <circle cx="32" cy="72" r="1.2" fill="#E0F2FE" fillOpacity="0.8" />
+                </svg>
+              )}
+              {showFrameNumbers && !isHeartSlot && resolvedSlotShape !== 'circle' && (
+                <span className="pointer-events-none absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-[4px] bg-[#23191B]/58 text-[#FFFDF9] font-mono text-[9px] font-semibold tracking-tight tabular-nums">
+                  0{idx + 1} ♥
+                </span>
+              )}
+              {polaroidFinish !== 'none' && (
+                <>
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      boxShadow:
+                        'inset 0 3px 9px rgba(35,25,27,0.24), inset 0 -1px 4px rgba(255,255,255,0.35)',
+                    }}
+                  />
+                  {polaroidFinish === 'glossy' && (
+                    <div
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          'linear-gradient(125deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 28%, rgba(255,255,255,0) 48%, rgba(255,255,255,0.12) 100%)',
+                      }}
+                    />
+                  )}
+                  {polaroidFinish === 'vintage' && (
+                    <div
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          'radial-gradient(circle at center, rgba(251,233,204,0.08) 45%, rgba(120,76,42,0.26) 100%)',
+                        mixBlendMode: 'multiply',
+                      }}
+                    />
+                  )}
+                </>
               )}
             </PhotoBackdropFrame>
           ) : (

@@ -12,6 +12,8 @@ export type FrameCornerStyle = 'rounded' | 'classic' | 'scallop' | 'film';
 
 export type CaptionFontStyle = 'serif' | 'display' | 'mono';
 
+export type DateStampFormat = 'full' | 'dots' | 'brand';
+
 export type FilterCategory =
   | 'pastel'
   | 'fruit'
@@ -27,7 +29,10 @@ export type TemplateCategory =
   | 'duo'
   | 'single'
   | 'collage'
-  | 'heart';
+  | 'heart'
+  | 'polaroid';
+
+export type PolaroidFinish = 'none' | 'classic' | 'glossy' | 'vintage';
 
 export type StickerCategory =
   | 'animals'
@@ -97,7 +102,11 @@ export type CameraLensId =
   | 'bear-ears'
   | 'sparkle-halo'
   | 'berry-frame'
-  | 'retro-cam';
+  | 'retro-cam'
+  | 'kitty-whiskers'
+  | 'angel-halo'
+  | 'cherry-blush'
+  | 'rainbow-cloud';
 
 export type PoseMode = 'solo' | 'duo';
 
@@ -208,12 +217,31 @@ export interface TextOverlay {
   badgeStyle?: TextBadgeStyle;
 }
 
+export type WashiTapeStyle =
+  | 'pink-gingham'
+  | 'sakura-hearts'
+  | 'blush-stripes'
+  | 'pearl-lace'
+  | 'strawberry-dots';
+
+export type JournalPaperStyle =
+  | 'blush-lined'
+  | 'pink-grid'
+  | 'sakura-dots'
+  | 'cream-diary';
+
 export interface SavedStrip {
   id: string;
   dataUrl: string;
   createdAt: string;
   templateName: string;
   caption: string;
+  journalNote?: string;
+  moodTag?: string;
+  washiStyle?: WashiTapeStyle;
+  paperStyle?: JournalPaperStyle;
+  pageTilt?: number;
+  favorite?: boolean;
 }
 
 export interface DemoShotAsset {

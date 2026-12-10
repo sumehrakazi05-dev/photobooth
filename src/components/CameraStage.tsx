@@ -18,6 +18,11 @@ import {
   Shuffle,
   UserRound,
   ArrowLeftRight,
+  Video,
+  Square,
+  Download,
+  Play,
+  ArrowUpDown,
 } from 'lucide-react';
 import {
   BoothTemplate,
@@ -41,7 +46,12 @@ import {
   CameraLensOverlay,
   LensThumbnailIcon,
   drawCameraLensOnCanvas,
+  drawCameraLensSync,
 } from './CameraLensOverlay';
+import {
+  detectSupportedVideoFormat,
+  triggerVideoDownload,
+} from '../utils/videoExport';
 import { PoseGuideOverlay } from './PoseGuideOverlay';
 import {
   PatternSvgLayer,
@@ -65,9 +75,15 @@ interface CameraStageProps {
   onClearSlot: (slotIndex: number) => void;
   onSwapSlots: (indexA: number, indexB: number) => void;
   onFlipSlot: (slotIndex: number) => void;
+  onShuffleSlots: () => void;
+  onReverseSlots: () => void;
+  onFlipAllSlots: () => void;
   onClearAll: () => void;
   onLoadDemo: () => Promise<void>;
   onProceedToDesign: () => void;
+  btsVideoUrl?: string | null;
+  btsVideoExt?: 'mp4' | 'webm';
+  onBtsVideoReady?: (url: string | null, ext: 'mp4' | 'webm') => void;
 }
 
 export const CameraStage: React.FC<CameraStageProps> = ({
@@ -86,9 +102,15 @@ export const CameraStage: React.FC<CameraStageProps> = ({
   onClearSlot,
   onSwapSlots,
   onFlipSlot,
+  onShuffleSlots,
+  onReverseSlots,
+  onFlipAllSlots,
   onClearAll,
   onLoadDemo,
   onProceedToDesign,
+  btsVideoUrl = null,
+  btsVideoExt = 'webm',
+  onBtsVideoReady,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -99,11 +121,12 @@ export const CameraStage: React.FC<CameraStageProps> = ({
   const [cameraState, setCameraState] = useState<'idle' | 'requesting' | 'ready' | 'error'>('idle');
   const [cameraError, setCameraError] = useState<string>('');
   const [mirrored, setMirrored] = useState<boolean>(true);
-  const [timerSeconds, setTimerSeconds] = useState<0 | 3 | 5>(3);
+  const [timerSeconds, setTimerSeconds] = useState<0 | 3 | 5 | 10>(3);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [activeLens, setActiveLens] = useState<CameraLensId>('clean');
   const [filterCat, setFilterCat] = useState<'all' | FilterCategory>('all');
   const [bgCat, setBgCat] = useState<'all' | BackgroundCategory>('all');
+  const [liveTrayTab, setLiveTrayTab] = useState<'filters' | 'backgrounds'>('filters');
   const [targetSlot, setTargetSlot] = useState<number>(0);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [isAutoShooting, setIsAutoShooting] = useState<boolean>(false);
@@ -120,6 +143,35 @@ export const CameraStage: React.FC<CameraStageProps> = ({
   const [ringLightColor, setRingLightColor] = useState<RingLightColor>('blush');
   const [cameraZoom, setCameraZoom] = useState<1 | 1.25 | 1.5 | 2>(1);
   const [exposureLevel, setExposureLevel] = useState<0 | 1 | 2>(0);
+
+  // Live BTS Video Recording State
+  const [btsEnabled, setBtsEnabled] = useState<boolean>(true);
+  const [isRecordingBts, setIsRecordingBts] = useState<boolean>(false);
+  const [btsPlayerOpen, setBtsPlayerOpen] = useState<boolean>(false);
+  const btsRecorderRef = useRef<MediaRecorder | null>(null);
+  const btsChunksRef = useRef<BlobPart[]>([]);
+  const btsStreamRef = useRef<MediaStream | null>(null);
+  const btsRafRef = useRef<number | null>(null);
+  const btsSupported = useMemo(() => detectSupportedVideoFormat(), []);
+
+  const btsLiveConfigRef = useRef({
+    mirrored,
+    cameraZoom,
+    exposureLevel,
+    activeFilter,
+    softGlow,
+    activeLens,
+  });
+  useEffect(() => {
+    btsLiveConfigRef.current = {
+      mirrored,
+      cameraZoom,
+      exposureLevel,
+      activeFilter,
+      softGlow,
+      activeLens,
+    };
+  }, [mirrored, cameraZoom, exposureLevel, activeFilter, softGlow, activeLens]);
 
   const modePoses = useMemo(
     () => POSE_GUIDES.filter((p) => p.mode === poseMode),
@@ -141,13 +193,162 @@ export const CameraStage: React.FC<CameraStageProps> = ({
     }
   }, [photos, template.slotCount]);
 
+  const stopBtsRecording = useCallback(() => {
+    if (btsRafRef.current !== null) {
+      window.cancelAnimationFrame(btsRafRef.current);
+      btsRafRef.current = null;
+    }
+    const rec = btsRecorderRef.current;
+    if (rec && rec.state !== 'inactive') {
+      try {
+        rec.stop();
+      } catch {
+        // Ignore stop errors
+      }
+    } else {
+      if (btsStreamRef.current) {
+        btsStreamRef.current.getTracks().forEach((t) => t.stop());
+        btsStreamRef.current = null;
+      }
+      setIsRecordingBts(false);
+    }
+  }, []);
+
+  const startBtsRecording = useCallback(() => {
+    const video = videoRef.current;
+    if (!video || video.readyState < 2 || !btsSupported) return;
+    if (btsRecorderRef.current && btsRecorderRef.current.state === 'recording') return;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 480;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const stream = canvas.captureStream(24);
+    btsStreamRef.current = stream;
+    btsChunksRef.current = [];
+
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(stream, {
+        mimeType: btsSupported.mimeType,
+        videoBitsPerSecond: 1_800_000,
+      });
+    } catch {
+      recorder = new MediaRecorder(stream);
+    }
+
+    recorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) btsChunksRef.current.push(ev.data);
+    };
+
+    recorder.onstop = () => {
+      if (btsRafRef.current !== null) {
+        window.cancelAnimationFrame(btsRafRef.current);
+        btsRafRef.current = null;
+      }
+      if (btsStreamRef.current) {
+        btsStreamRef.current.getTracks().forEach((t) => t.stop());
+        btsStreamRef.current = null;
+      }
+      setIsRecordingBts(false);
+      if (btsChunksRef.current.length > 0 && onBtsVideoReady) {
+        const mime = recorder.mimeType || btsSupported.mimeType;
+        const blob = new Blob(btsChunksRef.current, { type: mime });
+        const url = URL.createObjectURL(blob);
+        const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+        onBtsVideoReady(url, ext);
+        setBtsPlayerOpen(true);
+      }
+      btsRecorderRef.current = null;
+    };
+
+    const drawTick = () => {
+      const v = videoRef.current;
+      if (!v || v.readyState < 2) return;
+      const cfg = btsLiveConfigRef.current;
+      const vw = v.videoWidth || 640;
+      const vh = v.videoHeight || 480;
+
+      ctx.save();
+      const filterParts: string[] = [];
+      if (cfg.activeFilter.cssFilter !== 'none') {
+        filterParts.push(cfg.activeFilter.cssFilter);
+      }
+      if (cfg.exposureLevel === 1) filterParts.push('brightness(1.1)');
+      if (cfg.exposureLevel === 2) filterParts.push('brightness(1.2) contrast(1.04)');
+      if (cfg.softGlow > 0) {
+        filterParts.push(
+          `brightness(${(1 + cfg.softGlow * 0.0014).toFixed(3)}) contrast(${(1 - cfg.softGlow * 0.0012).toFixed(3)})`
+        );
+      }
+      if (filterParts.length > 0) ctx.filter = filterParts.join(' ');
+
+      if (cfg.mirrored) {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
+      const srcW = vw / cfg.cameraZoom;
+      const srcH = vh / cfg.cameraZoom;
+      const srcX = (vw - srcW) / 2;
+      const srcY = (vh - srcH) / 2;
+      ctx.drawImage(v, srcX, srcY, srcW, srcH, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      if (cfg.activeFilter.tintColor) {
+        ctx.save();
+        ctx.fillStyle = cfg.activeFilter.tintColor;
+        ctx.globalAlpha = cfg.activeFilter.tintOpacity ?? 0.25;
+        ctx.globalCompositeOperation = cfg.activeFilter.tintBlend || 'soft-light';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      }
+
+      drawCameraLensSync(ctx, canvas.width, canvas.height, cfg.activeLens);
+
+      // Subtle BTS film badge on recorded clip
+      ctx.save();
+      ctx.fillStyle = 'rgba(35, 25, 27, 0.52)';
+      ctx.beginPath();
+      ctx.roundRect(16, canvas.height - 42, 166, 26, 8);
+      ctx.fill();
+      ctx.fillStyle = '#FB7185';
+      ctx.beginPath();
+      ctx.arc(30, canvas.height - 29, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFDF9';
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('BTS · MOCHISNAP', 42, canvas.height - 28.5);
+      ctx.restore();
+    };
+
+    drawTick();
+    recorder.start(250);
+    btsRecorderRef.current = recorder;
+    setIsRecordingBts(true);
+
+    let lastTime = 0;
+    const loop = (now: number) => {
+      if (!btsRecorderRef.current || btsRecorderRef.current.state !== 'recording') return;
+      if (now - lastTime >= 40) {
+        drawTick();
+        lastTime = now;
+      }
+      btsRafRef.current = window.requestAnimationFrame(loop);
+    };
+    btsRafRef.current = window.requestAnimationFrame(loop);
+  }, [btsSupported, onBtsVideoReady]);
+
   const stopCamera = useCallback(() => {
     autoAbortRef.current = true;
+    stopBtsRecording();
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
-  }, []);
+  }, [stopBtsRecording]);
 
   const startCamera = useCallback(async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -330,6 +531,9 @@ export const CameraStage: React.FC<CameraStageProps> = ({
     if (cameraState !== 'ready' || countdown !== null || isAutoShooting) return;
     autoAbortRef.current = false;
     setIsAutoShooting(true);
+    if (btsEnabled && btsSupported) {
+      startBtsRecording();
+    }
 
     const startIdx = photos.slice(0, template.slotCount).findIndex((p) => !p);
     const startFrom = startIdx === -1 ? 0 : startIdx;
@@ -353,6 +557,9 @@ export const CameraStage: React.FC<CameraStageProps> = ({
         await new Promise((r) => setTimeout(r, 850));
       }
     }
+    if (btsEnabled) {
+      window.setTimeout(() => stopBtsRecording(), 450);
+    }
     setIsAutoShooting(false);
   };
 
@@ -360,6 +567,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
     autoAbortRef.current = true;
     setCountdown(null);
     setIsAutoShooting(false);
+    stopBtsRecording();
   };
 
   const readFileAsDataUrl = (file: File): Promise<string> =>
@@ -404,9 +612,9 @@ export const CameraStage: React.FC<CameraStageProps> = ({
   const currentLensObj = CAMERA_LENSES.find((l) => l.id === activeLens);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
       {/* Left: Main Camera Viewfinder with Snapchat-style Lens Carousel */}
-      <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E8DFD8] p-5 sm:p-6 shadow-xs">
+      <div className="lg:col-span-7 bg-white/95 backdrop-blur-xs rounded-2xl border border-[#EBDDD7] p-5 sm:p-6 shadow-[0_14px_34px_-18px_rgba(190,18,60,0.12)]">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-[#23191B]">
@@ -424,7 +632,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               role="group"
               aria-label="Countdown timer"
             >
-              {([0, 3, 5] as const).map((sec) => (
+              {([0, 3, 5, 10] as const).map((sec) => (
                 <button
                   key={sec}
                   type="button"
@@ -454,6 +662,27 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               <UserRound className="w-3.5 h-3.5" />
               Pose Guide
             </button>
+
+            {btsSupported && (
+              <button
+                type="button"
+                onClick={() => setBtsEnabled((b) => !b)}
+                title={
+                  btsEnabled
+                    ? 'Auto-record behind-the-scenes video during Auto-Shoot'
+                    : 'Turn on BTS video recording'
+                }
+                className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  btsEnabled
+                    ? 'border-[#F43F5E]/30 bg-[#FFF1F2] text-[#BE123C]'
+                    : 'border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B]'
+                }`}
+                aria-label="Toggle BTS video auto-recording"
+              >
+                <Video className="w-3.5 h-3.5" />
+                BTS Video
+              </button>
+            )}
 
             <button
               type="button"
@@ -710,6 +939,14 @@ export const CameraStage: React.FC<CameraStageProps> = ({
             </div>
           )}
 
+          {/* Live BTS Recording Indicator */}
+          {isRecordingBts && (
+            <div className="pointer-events-none absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#23191B]/80 text-white text-[11px] font-semibold">
+              <span className="w-2 h-2 rounded-full bg-[#F43F5E] animate-pulse" />
+              REC BTS
+            </div>
+          )}
+
           {/* Countdown overlay */}
           {countdown !== null && (
             <div className="absolute inset-0 bg-black/25 flex items-center justify-center z-30">
@@ -859,181 +1096,222 @@ export const CameraStage: React.FC<CameraStageProps> = ({
           </div>
         </div>
 
-        {/* Live Color Tone Filter Swatches right beside Camera Controls */}
+        {/* Consolidated Live Filters & Photo Backdrops Drawer */}
         <div className="mt-3.5 pt-3.5 border-t border-[#EFE7E1] space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg overflow-x-auto max-w-full studio-scroll">
-              {(
-                [
-                  { id: 'all', label: `All (${PHOTO_FILTERS.length})` },
-                  { id: 'pastel', label: 'Pastel' },
-                  { id: 'fruit', label: 'Fruit' },
-                  { id: 'film', label: 'Film' },
-                  { id: 'dreamy', label: 'Dreamy' },
-                  { id: 'pop', label: 'Pop' },
-                  { id: 'mono', label: 'Mono' },
-                ] as const
-              ).map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setFilterCat(cat.id)}
-                  className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    filterCat === cat.id
-                      ? 'bg-white text-[#23191B] shadow-xs'
-                      : 'text-[#6E5E61] hover:text-[#23191B]'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
-            <span className="text-xs text-[#6E5E61]">
-              Active: {activeFilter.name}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 studio-scroll">
-            {(filterCat === 'all'
-              ? PHOTO_FILTERS
-              : PHOTO_FILTERS.filter((f) => f.category === filterCat)
-            ).map((f) => {
-              const active = activeFilter.id === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => onSelectFilter(f)}
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'border-[#E11D48] bg-[#FFF1F2] text-[#BE123C]'
-                      : 'border-[#E8DFD8] bg-[#FCF9F7] text-[#6E5E61] hover:text-[#23191B]'
-                  }`}
-                >
-                  <span
-                    className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                    style={{ background: f.previewBg }}
-                  />
-                  {f.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Live Photo Background & Framing Shape Selector (108 Photo Backdrops) */}
-        <div className="mt-3.5 pt-3.5 border-t border-[#EFE7E1] space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg overflow-x-auto max-w-full studio-scroll">
-              {(
-                [
-                  { id: 'all', label: `Photo BG (${PHOTO_BACKGROUNDS.length})` },
-                  { id: 'coquette', label: 'Coquette' },
-                  { id: 'floral', label: 'Lilies' },
-                  { id: 'studio', label: 'Studio' },
-                  { id: 'dreamy', label: 'Dreamy' },
-                  { id: 'retro', label: 'Y2K' },
-                  { id: 'editorial', label: 'Paper' },
-                ] as const
-              ).map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setBgCat(cat.id)}
-                  className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    bgCat === cat.id
-                      ? 'bg-white text-[#23191B] shadow-xs'
-                      : 'text-[#6E5E61] hover:text-[#23191B]'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg overflow-x-auto max-w-full studio-scroll">
-              {(
-                [
-                  { id: 'none', label: 'Full' },
-                  { id: 'halo', label: 'Halo' },
-                  { id: 'arch', label: 'Arch' },
-                  { id: 'oval', label: 'Oval' },
-                  { id: 'heart', label: 'Heart' },
-                  { id: 'curtain', label: 'Curtain' },
-                  { id: 'polaroid-mat', label: 'Mat' },
-                ] as const
-              ).map((sh) => (
-                <button
-                  key={sh.id}
-                  type="button"
-                  onClick={() => onSelectBgShape(sh.id)}
-                  className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    bgShape === sh.id
-                      ? 'bg-white text-[#BE123C] shadow-xs'
-                      : 'text-[#6E5E61] hover:text-[#23191B]'
-                  }`}
-                >
-                  {sh.label}
-                </button>
-              ))}
+            <div
+              className="flex items-center gap-1 p-1 bg-[#F7EEEC] rounded-xl"
+              role="tablist"
+              aria-label="Live booth effects"
+            >
               <button
                 type="button"
-                onClick={() => {
-                  const pool =
-                    bgCat === 'all'
-                      ? PHOTO_BACKGROUNDS
-                      : PHOTO_BACKGROUNDS.filter((b) => b.category === bgCat);
-                  const pick = pool[Math.floor(Math.random() * pool.length)];
-                  if (pick) {
-                    onSelectPhotoBg(pick);
-                    if (bgShape === 'none') onSelectBgShape('arch');
-                  }
-                }}
-                title="Random backdrop"
-                aria-label="Random backdrop"
-                className="p-1.5 rounded-md text-[#6E5E61] hover:text-[#E11D48] transition-colors shrink-0 cursor-pointer"
+                role="tab"
+                aria-selected={liveTrayTab === 'filters'}
+                onClick={() => setLiveTrayTab('filters')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  liveTrayTab === 'filters'
+                    ? 'bg-white text-[#23191B] shadow-xs'
+                    : 'text-[#6E5E61] hover:text-[#23191B]'
+                }`}
               >
-                <Shuffle className="w-3.5 h-3.5" />
+                Live Filters
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={liveTrayTab === 'backgrounds'}
+                onClick={() => setLiveTrayTab('backgrounds')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  liveTrayTab === 'backgrounds'
+                    ? 'bg-white text-[#23191B] shadow-xs'
+                    : 'text-[#6E5E61] hover:text-[#23191B]'
+                }`}
+              >
+                Photo Backdrops
               </button>
             </div>
+
+            <span className="text-xs text-[#6E5E61]">
+              {liveTrayTab === 'filters'
+                ? `Active: ${activeFilter.name}`
+                : bgShape === 'none' || !photoBg
+                  ? 'Full frame (pick a cutout shape)'
+                  : `${photoBg.name} · ${bgShape}`}
+            </span>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 studio-scroll">
-            {(bgCat === 'all'
-              ? PHOTO_BACKGROUNDS
-              : PHOTO_BACKGROUNDS.filter((b) => b.category === bgCat)
-            ).map((bg) => {
-              const active = bgShape !== 'none' && photoBg?.id === bg.id;
-              return (
-                <button
-                  key={bg.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectPhotoBg(bg);
-                    if (bgShape === 'none') onSelectBgShape('arch');
-                  }}
-                  className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'border-[#E11D48] bg-[#FFF1F2] text-[#BE123C]'
-                      : 'border-[#E8DFD8] bg-[#FCF9F7] text-[#6E5E61] hover:text-[#23191B]'
-                  }`}
-                >
-                  <span
-                    className="relative w-4 h-4 rounded-md border border-black/15 shrink-0 overflow-hidden"
-                    style={{ background: getPhotoBackgroundCss(bg) }}
+          {liveTrayTab === 'filters' ? (
+            <div className="space-y-2">
+              <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg overflow-x-auto max-w-full studio-scroll">
+                {(
+                  [
+                    { id: 'all', label: 'All' },
+                    { id: 'pastel', label: 'Pastel' },
+                    { id: 'fruit', label: 'Fruit' },
+                    { id: 'film', label: 'Film' },
+                    { id: 'dreamy', label: 'Dreamy' },
+                    { id: 'pop', label: 'Pop' },
+                    { id: 'mono', label: 'Mono' },
+                  ] as const
+                ).map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setFilterCat(cat.id)}
+                    className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      filterCat === cat.id
+                        ? 'bg-white text-[#23191B] shadow-xs'
+                        : 'text-[#6E5E61] hover:text-[#23191B]'
+                    }`}
                   >
-                    <PatternSvgLayer
-                      width={40}
-                      height={40}
-                      patternType={bg.patternType}
-                      patternColor={bg.patternColor}
-                      accentColor={bg.accentColor}
-                    />
-                  </span>
-                  {bg.name}
-                </button>
-              );
-            })}
-          </div>
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 studio-scroll">
+                {(filterCat === 'all'
+                  ? PHOTO_FILTERS
+                  : PHOTO_FILTERS.filter((f) => f.category === filterCat)
+                ).map((f) => {
+                  const active = activeFilter.id === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => onSelectFilter(f)}
+                      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                        active
+                          ? 'border-[#E11D48] bg-[#FFF1F2] text-[#BE123C]'
+                          : 'border-[#E8DFD8] bg-[#FCF9F7] text-[#6E5E61] hover:text-[#23191B]'
+                      }`}
+                    >
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                        style={{ background: f.previewBg }}
+                      />
+                      {f.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg overflow-x-auto max-w-full studio-scroll">
+                  {(
+                    [
+                      { id: 'all', label: 'All' },
+                      { id: 'coquette', label: 'Coquette' },
+                      { id: 'floral', label: 'Lilies' },
+                      { id: 'studio', label: 'Studio' },
+                      { id: 'dreamy', label: 'Dreamy' },
+                      { id: 'retro', label: 'Y2K' },
+                      { id: 'editorial', label: 'Paper' },
+                    ] as const
+                  ).map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setBgCat(cat.id)}
+                      className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        bgCat === cat.id
+                          ? 'bg-white text-[#23191B] shadow-xs'
+                          : 'text-[#6E5E61] hover:text-[#23191B]'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg overflow-x-auto max-w-full studio-scroll">
+                  {(
+                    [
+                      { id: 'none', label: 'Full' },
+                      { id: 'halo', label: 'Halo' },
+                      { id: 'arch', label: 'Arch' },
+                      { id: 'oval', label: 'Oval' },
+                      { id: 'heart', label: 'Heart' },
+                      { id: 'curtain', label: 'Curtain' },
+                      { id: 'polaroid-mat', label: 'Mat' },
+                    ] as const
+                  ).map((sh) => (
+                    <button
+                      key={sh.id}
+                      type="button"
+                      onClick={() => onSelectBgShape(sh.id)}
+                      className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        bgShape === sh.id
+                          ? 'bg-white text-[#BE123C] shadow-xs'
+                          : 'text-[#6E5E61] hover:text-[#23191B]'
+                      }`}
+                    >
+                      {sh.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const pool =
+                        bgCat === 'all'
+                          ? PHOTO_BACKGROUNDS
+                          : PHOTO_BACKGROUNDS.filter((b) => b.category === bgCat);
+                      const pick = pool[Math.floor(Math.random() * pool.length)];
+                      if (pick) {
+                        onSelectPhotoBg(pick);
+                        if (bgShape === 'none') onSelectBgShape('arch');
+                      }
+                    }}
+                    title="Random backdrop"
+                    aria-label="Random backdrop"
+                    className="p-1.5 rounded-md text-[#6E5E61] hover:text-[#E11D48] transition-colors shrink-0 cursor-pointer"
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 studio-scroll">
+                {(bgCat === 'all'
+                  ? PHOTO_BACKGROUNDS
+                  : PHOTO_BACKGROUNDS.filter((b) => b.category === bgCat)
+                ).map((bg) => {
+                  const active = bgShape !== 'none' && photoBg?.id === bg.id;
+                  return (
+                    <button
+                      key={bg.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectPhotoBg(bg);
+                        if (bgShape === 'none') onSelectBgShape('arch');
+                      }}
+                      className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                        active
+                          ? 'border-[#E11D48] bg-[#FFF1F2] text-[#BE123C]'
+                          : 'border-[#E8DFD8] bg-[#FCF9F7] text-[#6E5E61] hover:text-[#23191B]'
+                      }`}
+                    >
+                      <span
+                        className="relative w-4 h-4 rounded-md border border-black/15 shrink-0 overflow-hidden"
+                        style={{ background: getPhotoBackgroundCss(bg) }}
+                      >
+                        <PatternSvgLayer
+                          width={40}
+                          height={40}
+                          patternType={bg.patternType}
+                          patternColor={bg.patternColor}
+                          accentColor={bg.accentColor}
+                        />
+                      </span>
+                      {bg.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Camera Action Bar */}
@@ -1069,6 +1347,34 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] text-sm font-medium hover:bg-[#FFE4E6] transition-colors disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Auto-Shoot ({template.slotCount})
+                  </button>
+                )}
+
+                {btsSupported && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      isRecordingBts ? stopBtsRecording() : startBtsRecording()
+                    }
+                    disabled={cameraState !== 'ready' || countdown !== null}
+                    title="Record a standalone Behind-The-Scenes video clip"
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-sm font-medium transition-colors disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer ${
+                      isRecordingBts
+                        ? 'bg-[#23191B] border-[#23191B] text-white hover:bg-[#3A2B2E]'
+                        : 'bg-white border-[#E8DFD8] text-[#23191B] hover:bg-[#FBF4F2]'
+                    }`}
+                  >
+                    {isRecordingBts ? (
+                      <>
+                        <Square className="w-3.5 h-3.5 fill-current text-[#FDA4AF]" />
+                        Stop BTS
+                      </>
+                    ) : (
+                      <>
+                        <Video className="w-4 h-4 text-[#E11D48]" />
+                        Rec BTS
+                      </>
+                    )}
                   </button>
                 )}
               </>
@@ -1113,7 +1419,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
       </div>
 
       {/* Right: Photo Slots Tray */}
-      <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E8DFD8] p-5 sm:p-6 shadow-xs">
+      <div className="lg:col-span-5 bg-white/95 backdrop-blur-xs rounded-2xl border border-[#EBDDD7] p-5 sm:p-6 shadow-[0_14px_34px_-18px_rgba(190,18,60,0.12)]">
         <div className="flex items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-[#23191B]">
@@ -1125,14 +1431,47 @@ export const CameraStage: React.FC<CameraStageProps> = ({
           </div>
 
           {filledCount > 0 && (
-            <button
-              type="button"
-              onClick={onClearAll}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#6E5E61] hover:text-[#BE123C] hover:bg-[#FFF1F2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              Clear Roll
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {filledCount > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onShuffleSlots}
+                    title="Shuffle photo order"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs font-medium text-[#6E5E61] hover:text-[#23191B] hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Shuffle className="w-3 h-3" />
+                    Shuffle
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onReverseSlots}
+                    title="Reverse frame order"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs font-medium text-[#6E5E61] hover:text-[#23191B] hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <ArrowUpDown className="w-3 h-3" />
+                    Reverse
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={onFlipAllSlots}
+                title="Mirror all captured frames"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs font-medium text-[#6E5E61] hover:text-[#23191B] hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <FlipHorizontal2 className="w-3 h-3" />
+                Mirror All
+              </button>
+              <button
+                type="button"
+                onClick={onClearAll}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#6E5E61] hover:text-[#BE123C] hover:bg-[#FFF1F2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Clear Roll
+              </button>
+            </div>
           )}
         </div>
 
@@ -1266,6 +1605,52 @@ export const CameraStage: React.FC<CameraStageProps> = ({
             );
           })}
         </div>
+
+        {/* BTS Video Clip Drawer */}
+        {btsVideoUrl && (
+          <div className="mt-5 p-3.5 rounded-xl bg-[#FFF7F8] border border-[#FECDD3] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#BE123C]">
+                <Video className="w-4 h-4" />
+                <span>Behind-The-Scenes Clip Ready</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setBtsPlayerOpen((v) => !v)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E8DFD8] text-xs font-medium text-[#23191B] hover:bg-[#FBF4F2] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Play className="w-3 h-3" />
+                  {btsPlayerOpen ? 'Hide' : 'Watch'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerVideoDownload(
+                      btsVideoUrl,
+                      `mochisnap-bts-${Date.now()}.${btsVideoExt}`
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E11D48] text-white text-xs font-semibold hover:bg-[#BE123C] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Download className="w-3 h-3" />
+                  Save Video
+                </button>
+              </div>
+            </div>
+            {btsPlayerOpen && (
+              <video
+                src={btsVideoUrl}
+                controls
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full aspect-[4/3] rounded-lg bg-[#23191B] object-cover"
+              />
+            )}
+          </div>
+        )}
 
         {/* Proceed CTA */}
         <div className="mt-6 pt-5 border-t border-[#EFE7E1] flex items-center justify-between gap-4">

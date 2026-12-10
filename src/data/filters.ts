@@ -41,7 +41,7 @@ function buildCategoryFilters(
   });
 }
 
-// 18 Pastel & Milk filters
+// 24 Pastel & Milk filters
 const PASTEL_SEEDS: FilterSeed[] = [
   { name: 'Natural', b: 1, c: 1, s: 1, grad: ['#F8F4F1', '#EAE0D8'] },
   { name: 'Peach Milk', b: 1.06, c: 0.95, s: 1.12, sep: 0.12, tint: '#FFD6C9', op: 0.34, grad: ['#FFE4DC', '#FFC4B2'] },
@@ -61,9 +61,15 @@ const PASTEL_SEEDS: FilterSeed[] = [
   { name: 'Blush Mochi', b: 1.06, c: 0.93, s: 1.04, tint: '#FECDD3', op: 0.35, grad: ['#FFF1F2', '#FECDD3'] },
   { name: 'Sky Yogurt', b: 1.07, c: 0.93, s: 0.96, tint: '#CFFAFE', op: 0.3, grad: ['#ECFEFF', '#A5F3FC'] },
   { name: 'Almond Milk', b: 1.05, c: 0.95, s: 0.92, sep: 0.16, tint: '#FDE68A', op: 0.18, grad: ['#FDF8F0', '#E8D5C4'] },
+  { name: 'Sherbet Aura', b: 1.1, c: 0.94, s: 1.12, tint: '#FFD1E6', op: 0.28, blend: 'screen', grad: ['#FFE4F2', '#FFF3B0'] },
+  { name: 'Milky Macaron', b: 1.09, c: 0.92, s: 1.08, tint: '#D8F3DC', op: 0.26, grad: ['#E9FCEF', '#FBCFE8'] },
+  { name: 'Cotton Sorbet', b: 1.11, c: 0.91, s: 1.06, tint: '#C7E8FF', op: 0.25, blend: 'screen', grad: ['#E0F4FF', '#FCE7F3'] },
+  { name: 'Pastel Rainbow', b: 1.09, c: 0.95, s: 1.18, tint: '#F5D0FE', op: 0.24, grad: ['#FDE68A', '#BAE6FD'] },
+  { name: 'Cream Soda', b: 1.08, c: 0.96, s: 1.08, tint: '#A7F3D0', op: 0.24, grad: ['#D1FAE5', '#FEF9C3'] },
+  { name: 'Bunny Blush', b: 1.1, c: 0.92, s: 1.06, tint: '#FFB5C8', op: 0.32, grad: ['#FFF0F5', '#FFB5C8'] },
 ];
 
-// 18 Fruit & Candy filters
+// 24 Fruit & Candy filters
 const FRUIT_SEEDS: FilterSeed[] = [
   { name: 'Strawberry Jam', b: 1.04, c: 1.05, s: 1.18, tint: '#F9A8D4', op: 0.34, grad: ['#FFE4E6', '#FB7185'] },
   { name: 'Cherry Soda', b: 1.02, c: 1.12, s: 1.24, tint: '#FDA4AF', op: 0.32, grad: ['#FECDD3', '#E11D48'] },
@@ -83,9 +89,15 @@ const FRUIT_SEEDS: FilterSeed[] = [
   { name: 'Berry Punch', b: 1.03, c: 1.1, s: 1.28, tint: '#F9A8D4', op: 0.3, grad: ['#FCE7F3', '#DB2777'] },
   { name: 'Caramel Apple', b: 1.01, c: 1.08, s: 1.14, sep: 0.2, tint: '#FDE68A', op: 0.25, grad: ['#FEF3C7', '#D97706'] },
   { name: 'Soda Float', b: 1.07, c: 1.02, s: 1.12, tint: '#67E8F9', op: 0.26, grad: ['#CFFAFE', '#22D3EE'] },
+  { name: 'Peach Sorbet', b: 1.09, c: 0.97, s: 1.18, tint: '#FFC4B2', op: 0.3, grad: ['#FFE8DF', '#FDA4AF'] },
+  { name: 'Melon Cream', b: 1.08, c: 0.96, s: 1.14, tint: '#99F6E4', op: 0.26, grad: ['#DCFCE7', '#5EEAD4'] },
+  { name: 'Strawberry Mochi', b: 1.09, c: 0.94, s: 1.12, tint: '#FBCFE8', op: 0.32, grad: ['#FFF0F6', '#F472B6'] },
+  { name: 'Blueberry Macaron', b: 1.06, c: 0.98, s: 1.1, tint: '#BFDBFE', op: 0.3, grad: ['#EFF6FF', '#93C5FD'] },
+  { name: 'Pink Lemonade', b: 1.1, c: 0.99, s: 1.2, tint: '#FDA4AF', op: 0.24, grad: ['#FEF9C3', '#FDA4AF'] },
+  { name: 'Guava Glow', b: 1.07, c: 1.0, s: 1.22, tint: '#FF9EBB', op: 0.28, grad: ['#FFE4EE', '#FB7185'] },
 ];
 
-// 18 Film & Analog filters
+// 24 Film & Analog filters
 const FILM_SEEDS: FilterSeed[] = [
   { name: 'Honey Vintage', b: 1.02, c: 1.05, s: 1.18, sep: 0.28, tint: '#FDE68A', op: 0.25, grad: ['#FEF3C7', '#F59E0B'] },
   { name: 'Portra Warm', b: 1.04, c: 1.02, s: 1.08, sep: 0.15, tint: '#FED7AA', op: 0.2, grad: ['#FFEDD5', '#D97706'] },
@@ -105,9 +117,15 @@ const FILM_SEEDS: FilterSeed[] = [
   { name: 'Brooklyn 35mm', b: 0.99, c: 1.14, s: 1.04, sep: 0.12, grad: ['#E5E7EB', '#4B5563'] },
   { name: 'Matte Print', b: 1.06, c: 0.86, s: 0.92, sep: 0.1, tint: '#F5EFEA', op: 0.2, blend: 'screen', grad: ['#FAF7F5', '#D6CBC3'] },
   { name: 'Warm Negative', b: 1.02, c: 1.06, s: 1.1, sep: 0.3, tint: '#FECDD3', op: 0.22, grad: ['#FFE4E6', '#D97706'] },
+  { name: 'Pastel Polaroid', b: 1.09, c: 0.9, s: 1.04, sep: 0.12, tint: '#FBCFE8', op: 0.22, grad: ['#FDF2F8', '#C7D2FE'] },
+  { name: 'Cherry 400', b: 1.04, c: 1.06, s: 1.14, sep: 0.14, tint: '#FDA4AF', op: 0.2, grad: ['#FFE4E6', '#FB7185'] },
+  { name: 'Cream Kodachrome', b: 1.06, c: 1.02, s: 1.12, sep: 0.18, tint: '#FEF3C7', op: 0.22, grad: ['#FFFBEB', '#F59E0B'] },
+  { name: 'Sunlit Fuji', b: 1.07, c: 0.98, s: 1.1, tint: '#A7F3D0', op: 0.18, grad: ['#ECFDF5', '#6EE7B7'] },
+  { name: 'Spring Disposable', b: 1.06, c: 1.08, s: 1.14, tint: '#BAE6FD', op: 0.2, grad: ['#E0F2FE', '#FBCFE8'] },
+  { name: 'Honey Instax', b: 1.08, c: 0.92, s: 1.06, sep: 0.16, tint: '#FDE68A', op: 0.22, grad: ['#FEF3C7', '#FED7AA'] },
 ];
 
-// 18 Dreamy & Soft filters
+// 24 Dreamy & Soft filters
 const DREAMY_SEEDS: FilterSeed[] = [
   { name: 'Dreamy Soft', b: 1.11, c: 0.9, s: 0.94, tint: '#FFF5F8', op: 0.18, blend: 'screen', grad: ['#FFF5F8', '#E9E2F8'] },
   { name: 'Angel Glow', b: 1.14, c: 0.88, s: 0.96, tint: '#FFE4E6', op: 0.2, blend: 'screen', grad: ['#FFF1F2', '#FECDD3'] },
@@ -127,9 +145,15 @@ const DREAMY_SEEDS: FilterSeed[] = [
   { name: 'Swan Lake', b: 1.09, c: 0.92, s: 0.85, tint: '#E2E8F0', op: 0.24, grad: ['#F8FAFC', '#94A3B8'] },
   { name: 'Butterscotch', b: 1.05, c: 0.95, s: 1.12, sep: 0.22, tint: '#FDE68A', op: 0.24, grad: ['#FEF3C7', '#F59E0B'] },
   { name: 'Cloud Nine', b: 1.11, c: 0.9, s: 0.92, tint: '#DBEAFE', op: 0.26, grad: ['#EFF6FF', '#93C5FD'] },
+  { name: 'Pastel Prism', b: 1.12, c: 0.9, s: 1.1, tint: '#F5D0FE', op: 0.24, blend: 'screen', grad: ['#FCE7F3', '#BAE6FD'] },
+  { name: 'Crystal Dew', b: 1.13, c: 0.92, s: 1.02, tint: '#CFFAFE', op: 0.22, blend: 'screen', grad: ['#ECFEFF', '#DDD6FE'] },
+  { name: 'Angel Sherbet', b: 1.12, c: 0.89, s: 1.06, tint: '#FED7AA', op: 0.22, blend: 'screen', grad: ['#FFF7ED', '#FBCFE8'] },
+  { name: 'Opal Mist', b: 1.1, c: 0.91, s: 0.98, tint: '#E0E7FF', op: 0.24, blend: 'screen', grad: ['#EEF2FF', '#FDE68A'] },
+  { name: 'Starlight Aura', b: 1.09, c: 0.94, s: 1.08, tint: '#DDD6FE', op: 0.26, grad: ['#F5F3FF', '#FDE68A'] },
+  { name: 'Pearl Bloom', b: 1.14, c: 0.89, s: 0.98, tint: '#FFE4F0', op: 0.22, blend: 'screen', grad: ['#FFF5F8', '#FFFBEB'] },
 ];
 
-// 18 Pop & Y2K filters
+// 24 Pop & Y2K filters
 const POP_SEEDS: FilterSeed[] = [
   { name: 'Y2K Flash', b: 1.05, c: 1.22, s: 1.16, tint: '#E0F2FE', op: 0.18, grad: ['#E0F2FE', '#BAE6FD'] },
   { name: 'Purikura Bright', b: 1.14, c: 1.06, s: 1.14, tint: '#FCE7F3', op: 0.22, grad: ['#FDF2F8', '#F472B6'] },
@@ -149,9 +173,15 @@ const POP_SEEDS: FilterSeed[] = [
   { name: 'Flip Phone', b: 1.02, c: 1.25, s: 0.96, tint: '#A7F3D0', op: 0.2, grad: ['#D1FAE5', '#64748B'] },
   { name: 'Glitter Pop', b: 1.1, c: 1.14, s: 1.22, tint: '#FDE68A', op: 0.24, grad: ['#FEF3C7', '#F472B6'] },
   { name: 'Studio Ring', b: 1.1, c: 1.12, s: 1.1, grad: ['#FFFFFF', '#F3E8FF'] },
+  { name: 'Kawaii Purikura', b: 1.15, c: 1.03, s: 1.16, tint: '#FFD6EB', op: 0.24, blend: 'screen', grad: ['#FFF0F8', '#F9A8D4'] },
+  { name: 'Bubble Pop', b: 1.1, c: 1.08, s: 1.24, tint: '#99F6E4', op: 0.2, grad: ['#CCFBF1', '#F472B6'] },
+  { name: 'Mint Fizz', b: 1.09, c: 1.1, s: 1.18, tint: '#6EE7B7', op: 0.22, grad: ['#ECFDF5', '#34D399'] },
+  { name: 'Pastel Neon', b: 1.1, c: 1.12, s: 1.26, tint: '#D8B4FE', op: 0.24, grad: ['#F3E8FF', '#67E8F9'] },
+  { name: 'Candy Floss', b: 1.12, c: 1.04, s: 1.2, tint: '#FBCFE8', op: 0.28, grad: ['#FCE7F3', '#BAE6FD'] },
+  { name: 'Idol Glow', b: 1.14, c: 1.05, s: 1.14, tint: '#FEF08A', op: 0.2, blend: 'screen', grad: ['#FEFCE8', '#FBCFE8'] },
 ];
 
-// 18 Mono & Moody filters
+// 24 Mono & Moody filters
 const MONO_SEEDS: FilterSeed[] = [
   { name: 'Mono Noir', b: 1.02, c: 1.18, s: 1, gray: 1, grad: ['#E5E5E5', '#525252'] },
   { name: 'Soft B&W', b: 1.08, c: 0.96, s: 1, gray: 1, grad: ['#F5F5F5', '#A3A3A3'] },
@@ -171,6 +201,12 @@ const MONO_SEEDS: FilterSeed[] = [
   { name: 'Cocoa Film', b: 0.97, c: 1.12, s: 0.45, sep: 0.38, grad: ['#E7DDD6', '#3E2723'] },
   { name: 'Midnight Ink', b: 0.92, c: 1.24, s: 0.4, tint: '#38BDF8', op: 0.22, grad: ['#CBD5E1', '#0F172A'] },
   { name: 'Graphite', b: 1.03, c: 1.2, s: 1, gray: 1, grad: ['#D4D4D4', '#404040'] },
+  { name: 'Cotton Gray', b: 1.12, c: 0.9, s: 1, gray: 1, tint: '#FCE7F3', op: 0.14, grad: ['#FFF5F8', '#CBD5E1'] },
+  { name: 'Blush Tint Mono', b: 1.08, c: 0.98, s: 1, gray: 1, tint: '#FBCFE8', op: 0.24, grad: ['#FDF2F8', '#FDA4AF'] },
+  { name: 'Lilac Silver', b: 1.07, c: 1.0, s: 1, gray: 1, tint: '#DDD6FE', op: 0.22, grad: ['#F5F3FF', '#A78BFA'] },
+  { name: 'Ice Blue Mono', b: 1.09, c: 0.96, s: 1, gray: 1, tint: '#BAE6FD', op: 0.24, grad: ['#E0F2FE', '#7DD3FC'] },
+  { name: 'Honey Sepia', b: 1.06, c: 0.98, s: 0.25, sep: 0.36, tint: '#FDE68A', op: 0.2, grad: ['#FEF3C7', '#D97706'] },
+  { name: 'Porcelain B&W', b: 1.13, c: 0.92, s: 1, gray: 1, tint: '#FFFFFF', op: 0.12, blend: 'screen', grad: ['#FFFFFF', '#D4D4D8'] },
 ];
 
 export const PHOTO_FILTERS: PhotoFilter[] = [

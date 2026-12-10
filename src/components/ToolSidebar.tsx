@@ -20,6 +20,7 @@ import {
   BackgroundCategory,
   BoothTemplate,
   CaptionFontStyle,
+  DateStampFormat,
   DesignTab,
   FilterCategory,
   FrameCornerStyle,
@@ -28,6 +29,7 @@ import {
   PhotoFilter,
   PhotoMaskShape,
   PlacedSticker,
+  PolaroidFinish,
   SlotShapeOverride,
   StickerCategory,
   StickerDefinition,
@@ -52,6 +54,8 @@ interface ToolSidebarProps {
   onSelectTemplate: (template: BoothTemplate) => void;
   slotShapeOverride: SlotShapeOverride;
   onChangeSlotShapeOverride: (shape: SlotShapeOverride) => void;
+  polaroidFinish: PolaroidFinish;
+  onChangePolaroidFinish: (finish: PolaroidFinish) => void;
   onApplyMoodPack: (packId: string) => void;
   theme: FrameTheme;
   onSelectTheme: (theme: FrameTheme) => void;
@@ -71,6 +75,10 @@ interface ToolSidebarProps {
   onChangeVignette: (val: number) => void;
   filmGrain: boolean;
   onToggleFilmGrain: () => void;
+  lightLeak: boolean;
+  onToggleLightLeak: () => void;
+  sparkleDust: boolean;
+  onToggleSparkleDust: () => void;
   samplePhoto: string | null;
   caption: string;
   onChangeCaption: (val: string) => void;
@@ -78,6 +86,10 @@ interface ToolSidebarProps {
   onChangeCaptionFont: (font: CaptionFontStyle) => void;
   showDate: boolean;
   onToggleShowDate: () => void;
+  dateFormat: DateStampFormat;
+  onChangeDateFormat: (fmt: DateStampFormat) => void;
+  showFrameNumbers: boolean;
+  onToggleShowFrameNumbers: () => void;
   onAddSticker: (sticker: StickerDefinition) => void;
   onAutoDecorate: () => void;
   selectedSticker: PlacedSticker | null;
@@ -120,7 +132,8 @@ const TABS: Array<{
 ];
 
 const TEMPLATE_CATEGORIES: Array<{ id: 'all' | TemplateCategory; label: string }> = [
-  { id: 'all', label: `All (${BOOTH_TEMPLATES.length})` },
+  { id: 'all', label: 'All' },
+  { id: 'polaroid', label: 'Polaroid' },
   { id: 'heart', label: 'Heart Frames' },
   { id: '4-strip', label: '4-Strip' },
   { id: 'grid-2x2', label: '2×2 Grid' },
@@ -131,7 +144,7 @@ const TEMPLATE_CATEGORIES: Array<{ id: 'all' | TemplateCategory; label: string }
 ];
 
 const FILTER_CATEGORIES: Array<{ id: 'all' | FilterCategory; label: string }> = [
-  { id: 'all', label: `All (${PHOTO_FILTERS.length})` },
+  { id: 'all', label: 'All' },
   { id: 'pastel', label: 'Pastel' },
   { id: 'fruit', label: 'Fruit' },
   { id: 'film', label: 'Film' },
@@ -141,7 +154,7 @@ const FILTER_CATEGORIES: Array<{ id: 'all' | FilterCategory; label: string }> = 
 ];
 
 const BG_CATEGORIES: Array<{ id: 'all' | BackgroundCategory; label: string }> = [
-  { id: 'all', label: `All (${PHOTO_BACKGROUNDS.length})` },
+  { id: 'all', label: 'All' },
   { id: 'coquette', label: 'Coquette' },
   { id: 'floral', label: 'Lilies & Flora' },
   { id: 'studio', label: 'Studio' },
@@ -161,7 +174,7 @@ const BG_SHAPES: Array<{ id: PhotoMaskShape; label: string }> = [
 ];
 
 const STICKER_CATEGORIES: Array<{ id: 'all' | StickerCategory; label: string }> = [
-  { id: 'all', label: `All (${STICKER_LIBRARY.length})` },
+  { id: 'all', label: 'All' },
   { id: 'sky', label: 'Lilies & Flora' },
   { id: 'hearts', label: 'Coquette & Bows' },
   { id: 'animals', label: 'Critters' },
@@ -177,6 +190,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
   onSelectTemplate,
   slotShapeOverride,
   onChangeSlotShapeOverride,
+  polaroidFinish,
+  onChangePolaroidFinish,
   onApplyMoodPack,
   theme,
   onSelectTheme,
@@ -196,6 +211,10 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
   onChangeVignette,
   filmGrain,
   onToggleFilmGrain,
+  lightLeak,
+  onToggleLightLeak,
+  sparkleDust,
+  onToggleSparkleDust,
   samplePhoto,
   caption,
   onChangeCaption,
@@ -203,6 +222,10 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
   onChangeCaptionFont,
   showDate,
   onToggleShowDate,
+  dateFormat,
+  onChangeDateFormat,
+  showFrameNumbers,
+  onToggleShowFrameNumbers,
   onAddSticker,
   onAutoDecorate,
   selectedSticker,
@@ -299,9 +322,9 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E8DFD8] shadow-xs overflow-hidden">
+    <div className="bg-white/95 backdrop-blur-xs rounded-2xl border border-[#EBDDD7] shadow-[0_14px_34px_-18px_rgba(190,18,60,0.12)] overflow-hidden">
       {/* Studio Tabs */}
-      <div className="flex items-center gap-1 p-2 bg-[#F7F1ED] border-b border-[#E8DFD8] overflow-x-auto studio-scroll">
+      <div className="flex items-center gap-1 p-2 bg-[#FBF4F2]/95 border-b border-[#EBDDD7] overflow-x-auto studio-scroll">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -330,7 +353,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-[#23191B]">
-                  Photobooth Templates · {filteredTemplates.length}
+                  Photobooth Templates
                 </h3>
                 <div className="relative w-full sm:w-48">
                   <Search className="w-3.5 h-3.5 text-[#8B797C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -404,6 +427,23 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                               ))}
                             </div>
                           )
+                        ) : tpl.category === 'polaroid' ? (
+                          <div className="flex flex-col gap-1 h-full pb-1.5">
+                            {tpl.slotCount === 4 ? (
+                              <div className="grid grid-cols-2 gap-0.5 flex-1">
+                                {Array.from({ length: 4 }).map((_, i) => (
+                                  <span key={i} className="bg-black/15 rounded-[1px]" />
+                                ))}
+                              </div>
+                            ) : tpl.slotCount === 2 ? (
+                              <div className="flex flex-col gap-0.5 flex-1">
+                                <span className="w-full flex-1 bg-black/15 rounded-[1px]" />
+                                <span className="w-full flex-1 bg-black/15 rounded-[1px]" />
+                              </div>
+                            ) : (
+                              <span className="w-full flex-1 bg-black/15 rounded-[1px]" />
+                            )}
+                          </div>
                         ) : tpl.slotCount === 6 ? (
                           <div className="grid grid-cols-2 gap-0.5 h-8">
                             {Array.from({ length: 6 }).map((_, i) => (
@@ -444,7 +484,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
 
             <div>
               <h3 className="text-sm font-semibold text-[#23191B] mb-2.5">
-                Custom Frame Paper & Pattern ({FRAME_THEMES.length})
+                Custom Frame Paper & Pattern
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[168px] overflow-y-auto pr-1 studio-scroll">
                 {FRAME_THEMES.map((item) => {
@@ -481,6 +521,140 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               </div>
             </div>
 
+            {/* Polaroid Options Section */}
+            <div className="p-3.5 rounded-xl bg-[#FCF9F7] border border-[#E8DFD8] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[#23191B]">
+                  Polaroid Options
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setTemplateCat('polaroid')}
+                  className="text-[11px] font-semibold text-[#BE123C] hover:underline cursor-pointer"
+                >
+                  Browse Polaroids
+                </button>
+              </div>
+
+              <div>
+                <span className="block text-[11px] font-medium text-[#6E5E61] mb-1.5">
+                  Instant Format
+                </span>
+                <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+                  {(
+                    [
+                      { key: 'polaroid-600', label: '600 Square' },
+                      { key: 'polaroid-mini', label: 'Instax Mini' },
+                      { key: 'polaroid-wide', label: 'Instax Wide' },
+                      { key: 'polaroid-duo', label: 'Twin Duo' },
+                      { key: 'polaroid-collage-4', label: '4-Up Grid' },
+                    ] as const
+                  ).map((fmt) => {
+                    const isCurrent = template.id.includes(`-${fmt.key}-`);
+                    return (
+                      <button
+                        key={fmt.key}
+                        type="button"
+                        onClick={() => {
+                          const match = BOOTH_TEMPLATES.find((t) =>
+                            t.id.includes(`-${fmt.key}-`)
+                          );
+                          if (match) {
+                            onSelectTemplate(match);
+                            setTemplateCat('polaroid');
+                            if (polaroidFinish === 'none') {
+                              onChangePolaroidFinish('classic');
+                            }
+                          }
+                        }}
+                        className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          isCurrent
+                            ? 'bg-white text-[#BE123C] shadow-xs'
+                            : 'text-[#6E5E61] hover:text-[#23191B]'
+                        }`}
+                      >
+                        {fmt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span className="block text-[11px] font-medium text-[#6E5E61] mb-1.5">
+                    Instant Film Finish
+                  </span>
+                  <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                    {(
+                      [
+                        { id: 'none', label: 'Off' },
+                        { id: 'classic', label: 'Classic' },
+                        { id: 'glossy', label: 'Glossy' },
+                        { id: 'vintage', label: 'Vintage' },
+                      ] as const
+                    ).map((fin) => (
+                      <button
+                        key={fin.id}
+                        type="button"
+                        onClick={() => onChangePolaroidFinish(fin.id)}
+                        className={`flex-1 px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          polaroidFinish === fin.id
+                            ? 'bg-white text-[#BE123C] shadow-xs'
+                            : 'text-[#6E5E61] hover:text-[#23191B]'
+                        }`}
+                      >
+                        {fin.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-[11px] font-medium text-[#6E5E61] mb-1.5">
+                    Instant Border Color
+                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                    {(
+                      [
+                        { themeId: 'cream-paper', hex: '#FAF7F5', label: 'Classic Ivory' },
+                        { themeId: 'blush-gingham', hex: '#FFE4E6', label: 'Blush Pink' },
+                        { themeId: 'matcha-solid', hex: '#DCFCE7', label: 'Matcha Mint' },
+                        { themeId: 'sky-solid', hex: '#E0F2FE', label: 'Sky Film' },
+                        { themeId: 'lilac-solid', hex: '#F3E8FF', label: 'Lavender' },
+                        { themeId: 'cocoa-cream', hex: '#F3E5D8', label: 'Warm Cocoa' },
+                        { themeId: 'midnight-booth', hex: '#23191B', label: 'Midnight Black' },
+                      ] as const
+                    ).map((sw) => {
+                      const matched = FRAME_THEMES.find((ft) => ft.id === sw.themeId);
+                      if (!matched) return null;
+                      const active = theme.id === matched.id;
+                      return (
+                        <button
+                          key={sw.themeId}
+                          type="button"
+                          title={sw.label}
+                          aria-label={`Polaroid border ${sw.label}`}
+                          onClick={() => {
+                            onSelectTheme(matched);
+                            if (polaroidFinish === 'none') {
+                              onChangePolaroidFinish('classic');
+                            }
+                          }}
+                          style={{ backgroundColor: sw.hex }}
+                          className={`w-6 h-6 rounded-full border transition-transform cursor-pointer ${
+                            active
+                              ? 'scale-110 ring-2 ring-[#E11D48] border-black/25'
+                              : 'border-black/15 hover:scale-105'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <div>
               <h3 className="text-sm font-semibold text-[#23191B] mb-2">
                 One-Click Studio Mood Packs
@@ -489,11 +663,13 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                 {(
                   [
                     { id: 'coquette-lily', label: 'Coquette Lily', swatch: '#FCE7F3', dot: '#E11D48' },
+                    { id: 'polaroid-classic', label: 'Polaroid 600', swatch: '#FAF7F5', dot: '#23191B' },
                     { id: 'sweetheart-locket', label: 'Sweetheart', swatch: '#FFF1F2', dot: '#BE123C' },
+                    { id: 'pastel-rainbow', label: 'Pastel Rainbow', swatch: '#FEF3C7', dot: '#38BDF8' },
+                    { id: 'angel-core', label: 'Angel Core', swatch: '#F0F9FF', dot: '#F472B6' },
                     { id: 'strawberry-milk', label: 'Berry Milk', swatch: '#FFE4E6', dot: '#FB7185' },
                     { id: 'midnight-35mm', label: 'Midnight 35mm', swatch: '#23191B', dot: '#FDE047' },
                     { id: 'y2k-pop', label: 'Y2K Cyber', swatch: '#E0F2FE', dot: '#2563EB' },
-                    { id: 'matcha-garden', label: 'Matcha Tea', swatch: '#ECFDF5', dot: '#059669' },
                   ] as const
                 ).map((pack) => (
                   <button
@@ -582,19 +758,56 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
 
                 <div>
                   <label className="block text-sm font-semibold text-[#23191B] mb-2">
-                    Footer Stamp
+                    Stamps &amp; Numbers
                   </label>
-                  <button
-                    type="button"
-                    onClick={onToggleShowDate}
-                    className={`w-full px-3 py-2 rounded-lg border text-xs font-medium transition-colors text-left cursor-pointer ${
-                      showDate
-                        ? 'border-[#E11D48]/30 bg-[#FFF1F2] text-[#BE123C]'
-                        : 'border-[#E8DFD8] bg-white text-[#6E5E61]'
-                    }`}
-                  >
-                    {showDate ? 'Date & Brand Stamp: Shown' : 'Date & Brand Stamp: Hidden'}
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={onToggleShowDate}
+                      className={`flex-1 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors text-center whitespace-nowrap cursor-pointer ${
+                        showDate
+                          ? 'border-[#E11D48]/30 bg-[#FFF1F2] text-[#BE123C]'
+                          : 'border-[#E8DFD8] bg-white text-[#6E5E61]'
+                      }`}
+                    >
+                      {showDate ? 'Date On' : 'Date Off'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onToggleShowFrameNumbers}
+                      className={`flex-1 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors text-center whitespace-nowrap cursor-pointer ${
+                        showFrameNumbers
+                          ? 'border-[#E11D48]/30 bg-[#FFF1F2] text-[#BE123C]'
+                          : 'border-[#E8DFD8] bg-white text-[#6E5E61]'
+                      }`}
+                    >
+                      {showFrameNumbers ? '01 ♥ On' : '01 ♥ Off'}
+                    </button>
+                  </div>
+                  {showDate && (
+                    <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg mt-2">
+                      {(
+                        [
+                          { id: 'full', label: 'Full Date' },
+                          { id: 'dots', label: '26·12·10' },
+                          { id: 'brand', label: 'Studio Tag' },
+                        ] as const
+                      ).map((fmt) => (
+                        <button
+                          key={fmt.id}
+                          type="button"
+                          onClick={() => onChangeDateFormat(fmt.id)}
+                          className={`flex-1 px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            dateFormat === fmt.id
+                              ? 'bg-white text-[#BE123C] shadow-xs'
+                              : 'text-[#6E5E61] hover:text-[#23191B]'
+                          }`}
+                        >
+                          {fmt.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -630,6 +843,29 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                 placeholder="Write a cute caption (e.g., Sunday Coffee ♥)"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] text-sm text-[#23191B] focus:outline-none focus:border-[#E11D48]"
               />
+              <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                {[
+                  'Sweetest Day ♥',
+                  'Besties Forever ♡',
+                  'Main Character ★',
+                  'Core Memory ✿',
+                  'Purikura Club',
+                  'Soft Pastel Era',
+                ].map((presetCap) => (
+                  <button
+                    key={presetCap}
+                    type="button"
+                    onClick={() => onChangeCaption(presetCap)}
+                    className={`px-2 py-1 rounded-lg border text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      caption === presetCap
+                        ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
+                        : 'bg-[#FCF9F7] border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
+                    }`}
+                  >
+                    {presetCap}
+                  </button>
+                ))}
+              </div>
             </div>
           </>
         )}
@@ -640,7 +876,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold text-[#23191B]">
-                  Film & Pastel Filters · {filteredFilters.length}
+                  Film & Pastel Filters
                 </h3>
                 <p className="text-xs text-[#6E5E61]">
                   Live preview on your photos and printed strip
@@ -711,26 +947,72 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-4 pt-2.5 border-t border-[#EFE7E1]">
-                <div>
-                  <span className="text-xs font-semibold text-[#23191B] block">
-                    35mm Film Grain
-                  </span>
-                  <span className="text-[11px] text-[#6E5E61]">
-                    Subtle vintage analog texture
-                  </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5 border-t border-[#EFE7E1]">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-semibold text-[#23191B] block">
+                      35mm Grain
+                    </span>
+                    <span className="text-[11px] text-[#6E5E61]">
+                      Analog texture
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onToggleFilmGrain}
+                    className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      filmGrain
+                        ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
+                        : 'bg-white border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
+                    }`}
+                  >
+                    {filmGrain ? 'On' : 'Off'}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={onToggleFilmGrain}
-                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    filmGrain
-                      ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
-                      : 'bg-white border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
-                  }`}
-                >
-                  {filmGrain ? 'Grain On' : 'Off'}
-                </button>
+
+                <div className="flex items-center justify-between gap-2 sm:border-l sm:border-[#EFE7E1] sm:pl-3">
+                  <div>
+                    <span className="text-xs font-semibold text-[#23191B] block">
+                      Light Leak
+                    </span>
+                    <span className="text-[11px] text-[#6E5E61]">
+                      Pastel flare
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onToggleLightLeak}
+                    className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      lightLeak
+                        ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
+                        : 'bg-white border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
+                    }`}
+                  >
+                    {lightLeak ? 'On' : 'Off'}
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 sm:border-l sm:border-[#EFE7E1] sm:pl-3">
+                  <div>
+                    <span className="text-xs font-semibold text-[#23191B] block">
+                      Sparkle Dust
+                    </span>
+                    <span className="text-[11px] text-[#6E5E61]">
+                      Starry shimmer
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onToggleSparkleDust}
+                    className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      sparkleDust
+                        ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
+                        : 'bg-white border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
+                    }`}
+                  >
+                    {sparkleDust ? 'On' : 'Off'}
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -828,7 +1110,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       : 'text-[#6E5E61] hover:text-[#23191B]'
                   }`}
                 >
-                  Photo Backdrop ({PHOTO_BACKGROUNDS.length})
+                  Photo Backdrop
                 </button>
                 <button
                   type="button"
@@ -839,7 +1121,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       : 'text-[#6E5E61] hover:text-[#23191B]'
                   }`}
                 >
-                  Strip Paper ({FRAME_THEMES.length})
+                  Strip Paper
                 </button>
               </div>
 
@@ -991,7 +1273,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
             ) : (
               <div className="space-y-2.5">
                 <p className="text-xs text-[#6E5E61]">
-                  Pick from {filteredPaperThemes.length} textured strip papers (lilies, bows, lace, gingham, pearls)
+                  Textured strip papers (lilies, bows, lace, gingham, pearls)
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[420px] overflow-y-auto pr-1 studio-scroll">
                   {filteredPaperThemes.map((item) => {
@@ -1035,8 +1317,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
         {activeTab === 'stickers' && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-[#23191B] tabular-nums">
-                Die-Cut Stickers · {filteredStickers.length}
+              <h3 className="text-sm font-semibold text-[#23191B]">
+                Die-Cut Stickers
               </h3>
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <div className="relative flex-1 sm:w-44">
@@ -1048,7 +1330,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       setStickerSearch(e.target.value);
                       setStickerLimit(60);
                     }}
-                    placeholder={`Search ${STICKER_LIBRARY.length} stickers…`}
+                    placeholder="Search stickers…"
                     className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs text-[#23191B] focus:outline-none focus:border-[#E11D48]"
                   />
                 </div>
@@ -1112,9 +1394,9 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               <button
                 type="button"
                 onClick={() => setStickerLimit((n) => n + 80)}
-                className="w-full py-2.5 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] hover:bg-[#FFF1F2] hover:border-[#FECDD3] text-xs font-semibold text-[#23191B] transition-colors cursor-pointer tabular-nums"
+                className="w-full py-2.5 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] hover:bg-[#FFF1F2] hover:border-[#FECDD3] text-xs font-semibold text-[#23191B] transition-colors cursor-pointer"
               >
-                Load More Stickers ({filteredStickers.length - stickerLimit} remaining)
+                Load More Stickers
               </button>
             )}
 

@@ -137,6 +137,20 @@ const SEEDS: BgSeed[] = [
   { id: 'edt-sandstone', name: 'Warm Sandstone', category: 'editorial', base: '#F2E8DF', grad: ['#F8F2EC', '#E7D7C8'], angle: 145, pat: 'polka', patColor: '#DFC9B5', accent: '#6E5542' },
   { id: 'edt-monogram-herring', name: 'Herringbone Cream', category: 'editorial', base: '#FAF7F4', pat: 'diagonal', patColor: '#ECE3DA', accent: '#6E5E61' },
   { id: 'edt-ink-vellum', name: 'Midnight Ink Grid', category: 'editorial', base: '#161822', pat: 'grid', patColor: '#2B3042', accent: '#CBD5E1' },
+
+  // 7. EXTRA BRIGHT PASTEL AESTHETIC BACKDROPS (12)
+  { id: 'coq-cotton-ribbon', name: 'Cotton Candy Ribbon', category: 'coquette', base: '#FFE6F2', grad: ['#FFF0F7', '#FFD0E8'], angle: 135, pat: 'bows', patColor: '#F472B6', accent: '#E11D48' },
+  { id: 'coq-macaron-lace', name: 'Macaron Lace Mint', category: 'coquette', base: '#E9FFF5', grad: ['#F2FFFA', '#D1FAE5'], angle: 145, pat: 'lace', patColor: '#6EE7B7', accent: '#10B981' },
+  { id: 'coq-lemon-chiffon', name: 'Lemon Chiffon Lace', category: 'coquette', base: '#FFFBEB', grad: ['#FFFDF0', '#FEF08A'], angle: 150, pat: 'pearls', patColor: '#FFFFFF', accent: '#F59E0B' },
+  { id: 'flr-sherbet-daisy', name: 'Sherbet Daisy Dew', category: 'floral', base: '#FFF0F6', grad: ['#FFF6FA', '#FDE68A'], angle: 140, pat: 'lilies', patColor: '#FFFFFF', accent: '#FB7185' },
+  { id: 'flr-pastel-meadow', name: 'Pastel Rainbow Blooms', category: 'floral', base: '#F0F9FF', grad: ['#FCE7F3', '#DCFCE7'], angle: 130, pat: 'lilies', patColor: '#FFFFFF', accent: '#A855F7' },
+  { id: 'flr-berry-lily', name: 'Berry Milk Lilies', category: 'floral', base: '#FFEAF2', grad: ['#FFF5F9', '#FBCFE8'], angle: 155, pat: 'lilies', patColor: '#FFFFFF', accent: '#E11D48' },
+  { id: 'drm-pastel-rainbow', name: 'Pastel Rainbow Sky', category: 'dreamy', base: '#FFE6F3', grad: ['#FDE68A', '#BAE6FD'], angle: 130, pat: 'clouds', patColor: '#FFFFFF', accent: '#F472B6' },
+  { id: 'drm-peach-sorbet', name: 'Peach Milk Clouds', category: 'dreamy', base: '#FFEDE3', grad: ['#FFD6E5', '#FFF3B0'], angle: 140, pat: 'clouds', patColor: '#FFFFFF', accent: '#FB7185' },
+  { id: 'drm-idol-glitter', name: 'Idol Glitter Aura', category: 'dreamy', base: '#F5EAFF', grad: ['#FBCFE8', '#CCFBF1'], angle: 125, pat: 'stars', patColor: '#FFFFFF', accent: '#EC4899' },
+  { id: 'ret-bunny-gingham', name: 'Bunny Pink Gingham', category: 'retro', base: '#FFF2F7', pat: 'gingham', patColor: '#FDA4AF', accent: '#E11D48' },
+  { id: 'ret-sherbet-confetti', name: 'Pastel Party Confetti', category: 'retro', base: '#FFFDF5', pat: 'confetti', patColor: '#F472B6', accent: '#38BDF8' },
+  { id: 'ret-mint-sorbet-hearts', name: 'Mint Sorbet Hearts', category: 'retro', base: '#ECFFF7', pat: 'hearts', patColor: '#6EE7B7', accent: '#F472B6' },
 ];
 
 export const PHOTO_BACKGROUNDS: PhotoBackground[] = SEEDS.map((s) => ({

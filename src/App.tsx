@@ -10,12 +10,15 @@ import {
   RotateCcw,
   Scissors,
   Shuffle,
+  Smartphone,
   Undo2,
+  Video,
 } from 'lucide-react';
 import {
   BackgroundApplyTarget,
   BoothTemplate,
   CaptionFontStyle,
+  DateStampFormat,
   DesignTab,
   DoodleStroke,
   FrameCornerStyle,
@@ -24,6 +27,7 @@ import {
   PhotoFilter,
   PhotoMaskShape,
   PlacedSticker,
+  PolaroidFinish,
   SavedStrip,
   SlotShapeOverride,
   StickerDefinition,
@@ -36,7 +40,6 @@ import {
   FRAME_THEMES,
   PHOTO_BACKGROUNDS,
   PHOTO_FILTERS,
-  STICKER_LIBRARY,
   photoBgToFrameTheme,
 } from './data/presets';
 import {
@@ -48,14 +51,20 @@ import { StripPreview } from './components/StripPreview';
 import { ToolSidebar } from './components/ToolSidebar';
 import { GalleryView } from './components/GalleryView';
 import { BoothDispenserModal } from './components/BoothDispenserModal';
+import { CuteStudioBackdrop } from './components/CuteStudioBackdrop';
 import { loadCroppedDemoShots } from './utils/demoLoader';
 import {
   copyPngDataUrlToClipboard,
   renderDoubleSheetToDataUrl,
+  renderStoryWallpaperToDataUrl,
   renderStripToDataUrl,
   triggerPngDownload,
 } from './utils/canvasExport';
 import { renderAnimatedGifDataUrl } from './utils/gifExport';
+import {
+  renderBoothMotionVideo,
+  triggerVideoDownload,
+} from './utils/videoExport';
 import { buildAutoDecorations } from './utils/autoDecorate';
 import { playDispenseSound } from './utils/sound';
 
@@ -71,6 +80,7 @@ export default function App() {
   const [cornerStyle, setCornerStyle] = useState<FrameCornerStyle>('rounded');
   const [slotShapeOverride, setSlotShapeOverride] =
     useState<SlotShapeOverride>('auto');
+  const [polaroidFinish, setPolaroidFinish] = useState<PolaroidFinish>('none');
   const [filter, setFilter] = useState<PhotoFilter>(PHOTO_FILTERS[1]);
   const [photoBg, setPhotoBg] = useState<PhotoBackground | null>(PHOTO_BACKGROUNDS[0]);
   const [bgShape, setBgShape] = useState<PhotoMaskShape>('none');
@@ -78,6 +88,8 @@ export default function App() {
   const [softGlow, setSoftGlow] = useState<number>(0);
   const [vignette, setVignette] = useState<number>(0);
   const [filmGrain, setFilmGrain] = useState<boolean>(false);
+  const [lightLeak, setLightLeak] = useState<boolean>(false);
+  const [sparkleDust, setSparkleDust] = useState<boolean>(false);
   const [photos, setPhotos] = useState<Array<string | null>>([
     null,
     null,
@@ -91,6 +103,8 @@ export default function App() {
   const [caption, setCaption] = useState<string>('Sweetest Day ♥');
   const [captionFont, setCaptionFont] = useState<CaptionFontStyle>('serif');
   const [showDate, setShowDate] = useState<boolean>(true);
+  const [dateFormat, setDateFormat] = useState<DateStampFormat>('full');
+  const [showFrameNumbers, setShowFrameNumbers] = useState<boolean>(false);
   const [stickers, setStickers] = useState<PlacedSticker[]>([]);
   const [doodles, setDoodles] = useState<DoodleStroke[]>([]);
   const [textOverlays, setTextOverlays] = useState<TextOverlay[]>([]);
@@ -121,6 +135,10 @@ export default function App() {
   // Export & Gallery State
   const [exporting, setExporting] = useState<boolean>(false);
   const [gifExporting, setGifExporting] = useState<boolean>(false);
+  const [videoExporting, setVideoExporting] = useState<boolean>(false);
+  const [btsVideoUrl, setBtsVideoUrl] = useState<string | null>(null);
+  const [btsVideoExt, setBtsVideoExt] = useState<'mp4' | 'webm'>('webm');
+  const [btsIsLiveClip, setBtsIsLiveClip] = useState<boolean>(false);
   const [copiedNotice, setCopiedNotice] = useState<boolean>(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [dispenserStripUrl, setDispenserStripUrl] = useState<string | null>(null);
@@ -133,6 +151,12 @@ export default function App() {
       return [];
     }
   });
+
+  useEffect(() => {
+    return () => {
+      if (btsVideoUrl) URL.revokeObjectURL(btsVideoUrl);
+    };
+  }, [btsVideoUrl]);
 
   useEffect(() => {
     try {
@@ -220,6 +244,51 @@ export default function App() {
     setPhotos([null, null, null, null, null, null]);
   };
 
+  const handleShuffleSlots = () => {
+    setPhotos((prev) => {
+      const next = [...prev];
+      const activeIndices: number[] = [];
+      for (let i = 0; i < template.slotCount; i++) {
+        if (next[i]) activeIndices.push(i);
+      }
+      if (activeIndices.length < 2) return prev;
+      const values = activeIndices.map((idx) => next[idx]);
+      for (let i = values.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = values[i];
+        values[i] = values[j];
+        values[j] = tmp;
+      }
+      activeIndices.forEach((slotIdx, i) => {
+        next[slotIdx] = values[i];
+      });
+      return next;
+    });
+    showToast('Shuffled film roll order');
+  };
+
+  const handleReverseSlots = () => {
+    setPhotos((prev) => {
+      const next = [...prev];
+      const slice = next.slice(0, template.slotCount).reverse();
+      for (let i = 0; i < template.slotCount; i++) {
+        next[i] = slice[i] ?? null;
+      }
+      return next;
+    });
+    showToast('Reversed film roll order');
+  };
+
+  const handleFlipAllSlots = () => {
+    const activeSlots = photos
+      .slice(0, template.slotCount)
+      .map((src, idx) => ({ src, idx }))
+      .filter((x): x is { src: string; idx: number } => Boolean(x.src));
+    if (activeSlots.length === 0) return;
+    activeSlots.forEach(({ idx }) => handleFlipSlot(idx));
+    showToast('Mirrored all frames in roll');
+  };
+
   const handleLoadDemo = async () => {
     const demoUrls = await loadCroppedDemoShots(6);
     setPhotos(demoUrls);
@@ -229,6 +298,11 @@ export default function App() {
   const handleSelectTemplate = (tpl: BoothTemplate) => {
     setTemplate(tpl);
     setSlotShapeOverride('auto');
+    if (tpl.category === 'polaroid') {
+      setPolaroidFinish((prev) => (prev === 'none' ? 'classic' : prev));
+    } else {
+      setPolaroidFinish('none');
+    }
     const matchedTheme = FRAME_THEMES.find((t) => t.id === tpl.defaultThemeId);
     if (matchedTheme) setTheme(matchedTheme);
     setCornerStyle(tpl.defaultCornerStyle);
@@ -446,9 +520,12 @@ export default function App() {
     let nextGlow = 25;
     let nextVignette = 0;
     let nextGrain = false;
+    let nextLightLeak = false;
+    let nextSparkleDust = false;
     let nextCaption = caption;
     let addDecor = true;
 
+    let nextPolaroidFinish: PolaroidFinish = 'none';
     if (packId === 'coquette-lily') {
       nextTpl = pickTpl((t) => t.name.includes('Lily Hearts'), 110);
       nextSlotShape = 'heart';
@@ -458,6 +535,16 @@ export default function App() {
       nextGlow = 35;
       nextVignette = 10;
       nextCaption = 'Lily & Bow ♥';
+    } else if (packId === 'polaroid-classic') {
+      nextTpl = pickTpl((t) => t.category === 'polaroid', 124);
+      nextSlotShape = 'rect';
+      nextPolaroidFinish = 'classic';
+      nextFilter = pickFilter('film', 0);
+      nextBg = pickBg('editorial', 0);
+      nextBgShape = 'none';
+      nextGlow = 15;
+      nextVignette = 20;
+      nextCaption = 'Core Memory ♥';
     } else if (packId === 'sweetheart-locket') {
       nextTpl = pickTpl((t) => t.name.includes('Love Letter 2×2 Hearts'), 113);
       nextSlotShape = 'heart';
@@ -467,6 +554,26 @@ export default function App() {
       nextGlow = 40;
       nextVignette = 15;
       nextCaption = 'Sweetheart ♥';
+    } else if (packId === 'pastel-rainbow') {
+      nextTpl = pickTpl((t) => t.category === '4-strip', 0);
+      nextSlotShape = 'arch';
+      nextFilter = pickFilter('pastel', 21);
+      nextBg = PHOTO_BACKGROUNDS.find((b) => b.id === 'drm-pastel-rainbow') ?? pickBg('dreamy', 0);
+      nextBgShape = 'arch';
+      nextGlow = 30;
+      nextLightLeak = true;
+      nextSparkleDust = true;
+      nextCaption = 'Pastel Rainbow ★';
+    } else if (packId === 'angel-core') {
+      nextTpl = pickTpl((t) => t.category === 'heart', 108);
+      nextSlotShape = 'heart';
+      nextFilter = pickFilter('dreamy', 23);
+      nextBg = PHOTO_BACKGROUNDS.find((b) => b.id === 'coq-lemon-chiffon') ?? pickBg('coquette', 0);
+      nextBgShape = 'halo';
+      nextGlow = 45;
+      nextLightLeak = true;
+      nextSparkleDust = true;
+      nextCaption = 'Angel Core ♡';
     } else if (packId === 'strawberry-milk') {
       nextTpl = pickTpl((t) => t.category === '4-strip', 0);
       nextSlotShape = 'rect';
@@ -493,6 +600,7 @@ export default function App() {
       nextBg = pickBg('retro', 0);
       nextBgShape = 'oval';
       nextGlow = 20;
+      nextSparkleDust = true;
       nextCaption = 'Y2K POP ★';
     } else if (packId === 'matcha-garden') {
       nextTpl = pickTpl((t) => t.defaultThemeId === 'mint-gingham', 46);
@@ -510,12 +618,15 @@ export default function App() {
     if (matchedTheme) setTheme(matchedTheme);
     setCornerStyle(nextTpl.defaultCornerStyle);
     setSlotShapeOverride(nextSlotShape);
+    setPolaroidFinish(nextPolaroidFinish);
     setFilter(nextFilter);
     setPhotoBg(nextBg);
     setBgShape(nextBgShape);
     setSoftGlow(nextGlow);
     setVignette(nextVignette);
     setFilmGrain(nextGrain);
+    setLightLeak(nextLightLeak);
+    setSparkleDust(nextSparkleDust);
     setCaption(nextCaption);
     setStickers(addDecor ? buildAutoDecorations(nextTpl) : []);
     setIsDrawingMode(false);
@@ -591,16 +702,21 @@ export default function App() {
         theme,
         cornerStyle,
         slotShapeOverride,
+        polaroidFinish,
         filter,
         photoBg,
         bgShape,
         softGlow,
         vignette,
         filmGrain,
+        lightLeak,
+        sparkleDust,
         photos,
         caption,
         captionFont,
         showDate,
+        dateFormat,
+        showFrameNumbers,
         stickers,
         doodles,
         textOverlays,
@@ -626,16 +742,21 @@ export default function App() {
               theme,
               cornerStyle,
               slotShapeOverride,
+              polaroidFinish,
               filter,
               photoBg,
               bgShape,
               softGlow,
               vignette,
               filmGrain,
+              lightLeak,
+              sparkleDust,
               photos,
               caption,
               captionFont,
               showDate,
+              dateFormat,
+              showFrameNumbers,
               stickers,
               doodles,
               textOverlays,
@@ -643,14 +764,24 @@ export default function App() {
             })
           : dataUrl;
 
+      const washiPool = [
+        'pink-gingham',
+        'sakura-hearts',
+        'blush-stripes',
+        'pearl-lace',
+        'strawberry-dots',
+      ] as const;
       const entry: SavedStrip = {
         id: `${Date.now()}`,
         dataUrl: galleryDataUrl,
         createdAt: new Date().toISOString(),
         templateName: template.name,
         caption: caption.trim(),
+        washiStyle: washiPool[savedStrips.length % washiPool.length],
+        paperStyle: 'blush-lined',
+        pageTilt: savedStrips.length % 2 === 0 ? -1.5 : 1.5,
       };
-      setSavedStrips((prev) => [entry, ...prev].slice(0, 12));
+      setSavedStrips((prev) => [entry, ...prev].slice(0, 16));
     } finally {
       setExporting(false);
     }
@@ -664,16 +795,21 @@ export default function App() {
         theme,
         cornerStyle,
         slotShapeOverride,
+        polaroidFinish,
         filter,
         photoBg,
         bgShape,
         softGlow,
         vignette,
         filmGrain,
+        lightLeak,
+        sparkleDust,
         photos,
         caption,
         captionFont,
         showDate,
+        dateFormat,
+        showFrameNumbers,
         stickers,
         doodles,
         textOverlays,
@@ -689,6 +825,44 @@ export default function App() {
     }
   };
 
+  const handleDownloadStoryWallpaper = async () => {
+    setExporting(true);
+    try {
+      const storyUrl = await renderStoryWallpaperToDataUrl({
+        template,
+        theme,
+        cornerStyle,
+        slotShapeOverride,
+        polaroidFinish,
+        filter,
+        photoBg,
+        bgShape,
+        softGlow,
+        vignette,
+        filmGrain,
+        lightLeak,
+        sparkleDust,
+        photos,
+        caption,
+        captionFont,
+        showDate,
+        dateFormat,
+        showFrameNumbers,
+        stickers,
+        doodles,
+        textOverlays,
+        scale: 2.2,
+      });
+      triggerPngDownload(
+        storyUrl,
+        `mochisnap-story-9x16-${template.id}-${Date.now()}.png`
+      );
+      showToast('9:16 Story & Wallpaper PNG downloaded');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const handleCopyStripPng = async (existingUrl?: string | null) => {
     setExporting(true);
     try {
@@ -699,16 +873,21 @@ export default function App() {
           theme,
           cornerStyle,
           slotShapeOverride,
+          polaroidFinish,
           filter,
           photoBg,
           bgShape,
           softGlow,
           vignette,
           filmGrain,
+          lightLeak,
+          sparkleDust,
           photos,
           caption,
           captionFont,
           showDate,
+          dateFormat,
+          showFrameNumbers,
           stickers,
           doodles,
           textOverlays,
@@ -754,6 +933,72 @@ export default function App() {
     }
   };
 
+  const handleBtsVideoReady = (url: string | null, ext: 'mp4' | 'webm') => {
+    setBtsVideoUrl(url);
+    setBtsVideoExt(ext);
+    setBtsIsLiveClip(Boolean(url));
+    if (url) {
+      showToast('Live BTS video clip recorded');
+    }
+  };
+
+  const handleExportVideo = async () => {
+    if (videoExporting) return;
+    if (btsIsLiveClip && btsVideoUrl) {
+      triggerVideoDownload(
+        btsVideoUrl,
+        `mochisnap-bts-live-${Date.now()}.${btsVideoExt}`
+      );
+      showToast('Live BTS video downloaded');
+      return;
+    }
+
+    const activePhotos = photos.slice(0, template.slotCount).filter(Boolean);
+    if (activePhotos.length === 0) return;
+
+    setVideoExporting(true);
+    try {
+      const result = await renderBoothMotionVideo({
+        template,
+        theme,
+        cornerStyle,
+        slotShapeOverride,
+        polaroidFinish,
+        filter,
+        photoBg,
+        bgShape,
+        softGlow,
+        vignette,
+        filmGrain,
+        lightLeak,
+        sparkleDust,
+        photos,
+        caption,
+        captionFont,
+        showDate,
+        dateFormat,
+        showFrameNumbers,
+        stickers,
+        doodles,
+        textOverlays,
+      });
+      if (result) {
+        setBtsVideoUrl(result.blobUrl);
+        setBtsVideoExt(result.ext);
+        setBtsIsLiveClip(false);
+        triggerVideoDownload(
+          result.blobUrl,
+          `mochisnap-bts-reel-${Date.now()}.${result.ext}`
+        );
+        showToast('BTS motion video downloaded');
+      } else {
+        showToast('Video export is unsupported in this browser');
+      }
+    } finally {
+      setVideoExporting(false);
+    }
+  };
+
   const filledCount = photos.slice(0, template.slotCount).filter(Boolean).length;
   const firstAvailablePhoto = photos.find(Boolean) ?? null;
 
@@ -778,9 +1023,11 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FCF9F7] text-[#23191B]">
-      {/* Top Navigation Bar — 3-Zone Contract */}
-      <header className="sticky top-0 z-40 bg-[#FCF9F7]/92 backdrop-blur-md border-b border-[#E8DFD8]">
+    <div className="relative min-h-screen flex flex-col bg-[#FFF0F6] text-[#3B1826] overflow-x-clip">
+      <CuteStudioBackdrop />
+
+      {/* Top Navigation Bar — 3-Zone Contract in Pink Aesthetic */}
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#FFF0F6]/92 via-[#FFE3EF]/90 to-[#FFF0F6]/92 backdrop-blur-md border-b border-[#F9BFD6] shadow-[0_6px_24px_-12px_rgba(219,39,119,0.22)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <a
@@ -790,21 +1037,23 @@ export default function App() {
               setMode('capture');
               setIsDrawingMode(false);
             }}
-            className="font-display text-xl font-bold tracking-tight text-[#23191B] whitespace-nowrap shrink-0"
+            className="font-display text-xl font-bold tracking-tight text-[#9D174D] hover:text-[#BE185D] transition-colors whitespace-nowrap shrink-0"
           >
             MochiSnap
           </a>
 
           {/* Zone 2: Clean single-line text links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#6E5E61]">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#7A3E57]">
             <button
               type="button"
               onClick={() => {
                 setMode('capture');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#23191B] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                mode === 'capture' ? 'text-[#23191B] underline underline-offset-8 decoration-[#E11D48] decoration-2' : ''
+              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                mode === 'capture'
+                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
+                  : ''
               }`}
             >
               Booth
@@ -816,9 +1065,9 @@ export default function App() {
                 setDesignTab('templates');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#23191B] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'design' && designTab === 'templates'
-                  ? 'text-[#23191B] underline underline-offset-8 decoration-[#E11D48] decoration-2'
+                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
                   : ''
               }`}
             >
@@ -831,9 +1080,9 @@ export default function App() {
                 setDesignTab('filters');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#23191B] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'design' && designTab === 'filters'
-                  ? 'text-[#23191B] underline underline-offset-8 decoration-[#E11D48] decoration-2'
+                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
                   : ''
               }`}
             >
@@ -846,9 +1095,9 @@ export default function App() {
                 setDesignTab('backgrounds');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#23191B] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'design' && designTab === 'backgrounds'
-                  ? 'text-[#23191B] underline underline-offset-8 decoration-[#E11D48] decoration-2'
+                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
                   : ''
               }`}
             >
@@ -861,12 +1110,12 @@ export default function App() {
                 setDesignTab('stickers');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#23191B] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'design' &&
                 (designTab === 'stickers' ||
                   designTab === 'doodle' ||
                   designTab === 'text')
-                  ? 'text-[#23191B] underline underline-offset-8 decoration-[#E11D48] decoration-2'
+                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
                   : ''
               }`}
             >
@@ -878,8 +1127,10 @@ export default function App() {
                 setMode('gallery');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#23191B] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                mode === 'gallery' ? 'text-[#23191B] underline underline-offset-8 decoration-[#E11D48] decoration-2' : ''
+              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                mode === 'gallery'
+                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
+                  : ''
               }`}
             >
               My Strips
@@ -892,7 +1143,7 @@ export default function App() {
               type="button"
               onClick={handlePrimaryHeaderAction}
               disabled={exporting}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E11D48] text-white text-xs sm:text-sm font-semibold hover:bg-[#BE123C] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#E11D48] text-white text-xs sm:text-sm font-semibold shadow-[0_6px_18px_-6px_rgba(236,72,153,0.55)] hover:from-[#DB2777] hover:to-[#BE123C] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
             >
               <Download className="w-4 h-4" />
               {exporting
@@ -906,24 +1157,24 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6">
         {/* Compact Studio Sub-header & Mobile Nav */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#23191B]">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#3B1826]">
               {mode === 'capture'
                 ? 'Snap your photobooth roll'
                 : mode === 'design'
                   ? 'Style & decorate your print'
                   : 'Your keepsake collection'}
             </h1>
-            <p className="text-sm text-[#6E5E61] mt-1">
+            <p className="text-sm font-medium text-[#7A3E57] mt-1">
               {template.name} · {filter.name} filter · {theme.name}
             </p>
           </div>
 
           {/* Mobile mode switcher */}
-          <div className="flex md:hidden items-center gap-1 p-1 bg-[#F5EFEA] rounded-xl overflow-x-auto max-w-full studio-scroll">
+          <div className="flex md:hidden items-center gap-1 p-1 bg-[#FFE6F1]/90 backdrop-blur-xs border border-[#F9BFD6] rounded-xl overflow-x-auto max-w-full studio-scroll">
             <button
               type="button"
               onClick={() => {
@@ -931,7 +1182,9 @@ export default function App() {
                 setIsDrawingMode(false);
               }}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
-                mode === 'capture' ? 'bg-white text-[#23191B] shadow-xs' : 'text-[#6E5E61]'
+                mode === 'capture'
+                  ? 'bg-white text-[#9D174D] font-semibold shadow-xs'
+                  : 'text-[#7A3E57]'
               }`}
             >
               Booth
@@ -945,8 +1198,8 @@ export default function App() {
               }}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
                 mode === 'design' && designTab === 'backgrounds'
-                  ? 'bg-white text-[#23191B] shadow-xs'
-                  : 'text-[#6E5E61]'
+                  ? 'bg-white text-[#9D174D] font-semibold shadow-xs'
+                  : 'text-[#7A3E57]'
               }`}
             >
               Backgrounds
@@ -959,8 +1212,8 @@ export default function App() {
               }}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
                 mode === 'design' && designTab !== 'backgrounds'
-                  ? 'bg-white text-[#23191B] shadow-xs'
-                  : 'text-[#6E5E61]'
+                  ? 'bg-white text-[#9D174D] font-semibold shadow-xs'
+                  : 'text-[#7A3E57]'
               }`}
             >
               Decorate
@@ -972,7 +1225,9 @@ export default function App() {
                 setIsDrawingMode(false);
               }}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
-                mode === 'gallery' ? 'bg-white text-[#23191B] shadow-xs' : 'text-[#6E5E61]'
+                mode === 'gallery'
+                  ? 'bg-white text-[#9D174D] font-semibold shadow-xs'
+                  : 'text-[#7A3E57]'
               }`}
             >
               Saved ({savedStrips.length})
@@ -999,15 +1254,21 @@ export default function App() {
               onClearSlot={handleClearSlot}
               onSwapSlots={handleSwapSlots}
               onFlipSlot={handleFlipSlot}
+              onShuffleSlots={handleShuffleSlots}
+              onReverseSlots={handleReverseSlots}
+              onFlipAllSlots={handleFlipAllSlots}
               onClearAll={handleClearAllPhotos}
               onLoadDemo={handleLoadDemo}
               onProceedToDesign={() => setMode('design')}
+              btsVideoUrl={btsVideoUrl}
+              btsVideoExt={btsVideoExt}
+              onBtsVideoReady={handleBtsVideoReady}
             />
 
             {/* Compact Layout Bar right below Booth Mode */}
-            <div className="bg-white rounded-2xl border border-[#E8DFD8] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-              <div className="text-xs text-[#6E5E61] tabular-nums">
-                {BOOTH_TEMPLATES.length} templates · {PHOTO_FILTERS.length} filters · {PHOTO_BACKGROUNDS.length} backgrounds · {STICKER_LIBRARY.length} stickers
+            <div className="bg-white/92 backdrop-blur-md rounded-2xl border border-[#F4D0DF] shadow-[0_12px_32px_-16px_rgba(225,29,72,0.16)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="text-xs font-medium text-[#57454A]">
+                Curated templates, Polaroids, film filters & backdrops
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -1019,11 +1280,11 @@ export default function App() {
                   BOOTH_TEMPLATES[24],
                   BOOTH_TEMPLATES[46],
                   BOOTH_TEMPLATES[64],
-                  BOOTH_TEMPLATES[80],
-                  BOOTH_TEMPLATES[101],
+                  BOOTH_TEMPLATES.find((t) => t.category === 'polaroid'),
+                  BOOTH_TEMPLATES.find((t) => t.id.includes('polaroid-collage-4')),
                   BOOTH_TEMPLATES[108],
                 ]
-                  .filter(Boolean)
+                  .filter((x): x is BoothTemplate => Boolean(x))
                   .map((tpl) => (
                     <button
                       key={tpl.id}
@@ -1046,7 +1307,7 @@ export default function App() {
                   }}
                   className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#E11D48] hover:bg-[#FFF1F2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  All {BOOTH_TEMPLATES.length} →
+                  Browse All →
                 </button>
               </div>
             </div>
@@ -1055,11 +1316,11 @@ export default function App() {
 
         {/* DESIGN & DECORATE MODE */}
         {mode === 'design' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
             {/* Left: Interactive Photo Strip Mat */}
-            <div className="lg:col-span-6 xl:col-span-5 flex flex-col gap-4">
+            <div className="lg:col-span-6 xl:col-span-5 flex flex-col gap-4 lg:sticky lg:top-20">
               <div
-                className="relative overflow-hidden bg-[#F3EBE5] rounded-2xl border border-[#E8DFD8] p-6 sm:p-8 flex items-center justify-center transition-colors"
+                className="relative overflow-hidden bg-white/88 backdrop-blur-md rounded-2xl border border-[#F4D0DF] shadow-[0_14px_34px_-18px_rgba(225,29,72,0.18)] p-5 sm:p-7 flex items-center justify-center transition-colors"
                 style={
                   photoBg && (bgShape !== 'none' || bgApplyTarget !== 'photos')
                     ? { background: getPhotoBackgroundCss(photoBg) }
@@ -1082,16 +1343,21 @@ export default function App() {
                     theme={theme}
                     cornerStyle={cornerStyle}
                     slotShapeOverride={slotShapeOverride}
+                    polaroidFinish={polaroidFinish}
                     filter={filter}
                     photoBg={photoBg}
                     bgShape={bgShape}
                     softGlow={softGlow}
                     vignette={vignette}
                     filmGrain={filmGrain}
+                    lightLeak={lightLeak}
+                    sparkleDust={sparkleDust}
                     photos={photos}
                     caption={caption}
                     captionFont={captionFont}
                     showDate={showDate}
+                    dateFormat={dateFormat}
+                    showFrameNumbers={showFrameNumbers}
                     stickers={stickers}
                     doodles={doodles}
                     textOverlays={textOverlays}
@@ -1116,39 +1382,42 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Action Strip below preview */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white rounded-2xl border border-[#E8DFD8] p-4">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode('capture');
-                      setIsDrawingMode(false);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8DFD8] text-xs sm:text-sm font-medium text-[#23191B] hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Camera className="w-4 h-4" />
-                    Retake
-                  </button>
+              {/* Organized 2-Row Action Card below preview */}
+              <div className="bg-white/92 backdrop-blur-md rounded-2xl border border-[#F4D0DF] shadow-[0_12px_32px_-16px_rgba(225,29,72,0.16)] p-3.5 sm:p-4 space-y-2.5">
+                {/* Row 1: Editing & Canvas History */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#FCE7F3]">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('capture');
+                        setIsDrawingMode(false);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#FBF4F2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      Retake
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={handleLuckyMix}
-                    title="Randomize template, filter, backdrop, and border stickers"
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Shuffle className="w-3.5 h-3.5" />
-                    Lucky Mix
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleLuckyMix}
+                      title="Randomize template, filter, backdrop, and border stickers"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Shuffle className="w-3.5 h-3.5" />
+                      Lucky Mix
+                    </button>
+                  </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={handleUndoDesign}
                       disabled={pastSnapshots.length === 0}
                       title="Undo decoration (Ctrl+Z)"
                       aria-label="Undo decoration"
-                      className="p-2 rounded-xl border border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B] disabled:opacity-35 cursor-pointer"
+                      className="p-1.5 rounded-xl border border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B] disabled:opacity-35 cursor-pointer"
                     >
                       <Undo2 className="w-3.5 h-3.5" />
                     </button>
@@ -1158,91 +1427,121 @@ export default function App() {
                       disabled={futureSnapshots.length === 0}
                       title="Redo decoration (Ctrl+Shift+Z)"
                       aria-label="Redo decoration"
-                      className="p-2 rounded-xl border border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B] disabled:opacity-35 cursor-pointer"
+                      className="p-1.5 rounded-xl border border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B] disabled:opacity-35 cursor-pointer"
                     >
                       <Redo2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        recordDecorationSnapshot();
+                        setStickers([]);
+                        setDoodles([]);
+                        setTextOverlays([]);
+                        setSelectedItem(null);
+                      }}
+                      disabled={
+                        stickers.length === 0 &&
+                        doodles.length === 0 &&
+                        textOverlays.length === 0
+                      }
+                      title="Reset decorations"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#6E5E61] hover:text-[#23191B] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Reset
                     </button>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      recordDecorationSnapshot();
-                      setStickers([]);
-                      setDoodles([]);
-                      setTextOverlays([]);
-                      setSelectedItem(null);
-                    }}
-                    disabled={
-                      stickers.length === 0 &&
-                      doodles.length === 0 &&
-                      textOverlays.length === 0
-                    }
-                    title="Reset decorations"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8DFD8] text-xs font-medium text-[#6E5E61] hover:text-[#23191B] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    Reset
-                  </button>
+                {/* Row 2: Export & Share Launcher */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleExportGif}
+                      disabled={gifExporting || filledCount === 0}
+                      title="Export animated GIF flipbook of your frames"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Film className="w-3.5 h-3.5" />
+                      {gifExporting ? 'GIF…' : 'GIF'}
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={handleExportGif}
-                    disabled={gifExporting || filledCount === 0}
-                    title="Export animated GIF flipbook of your frames"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Film className="w-3.5 h-3.5" />
-                    {gifExporting ? 'GIF…' : 'GIF'}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleExportVideo}
+                      disabled={videoExporting || (filledCount === 0 && !btsVideoUrl)}
+                      title="Export or save Behind-The-Scenes video"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Video className="w-3.5 h-3.5" />
+                      {videoExporting
+                        ? 'Video…'
+                        : btsIsLiveClip && btsVideoUrl
+                          ? 'Live BTS'
+                          : 'BTS Video'}
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={handleDownloadDoubleSheet}
-                    disabled={exporting || filledCount === 0}
-                    title="Download 2-up side-by-side cut sheet"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#F5EFEA] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Scissors className="w-3.5 h-3.5" />
-                    2× Sheet
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadDoubleSheet}
+                      disabled={exporting || filledCount === 0}
+                      title="Download 2-up side-by-side cut sheet"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#FBF4F2] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Scissors className="w-3.5 h-3.5" />
+                      2× Sheet
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleCopyStripPng(null)}
-                    disabled={exporting || filledCount === 0}
-                    title="Copy PNG to clipboard"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#F5EFEA] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    {copiedNotice ? (
-                      <Check className="w-3.5 h-3.5 text-[#15803D]" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                    {copiedNotice ? 'Copied' : 'Copy'}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadStoryWallpaper}
+                      disabled={exporting || filledCount === 0}
+                      title="Download 9:16 Phone Wallpaper & Story graphic"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#FBF4F2] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Smartphone className="w-3.5 h-3.5" />
+                      Story 9:16
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleSaveAndDownload(false)}
-                    disabled={exporting || filledCount === 0}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8DFD8] bg-white text-xs sm:text-sm font-medium text-[#23191B] hover:bg-[#F5EFEA] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <BookmarkPlus className="w-4 h-4" />
-                    Save
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyStripPng(null)}
+                      disabled={exporting || filledCount === 0}
+                      title="Copy PNG to clipboard"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#FBF4F2] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {copiedNotice ? (
+                        <Check className="w-3.5 h-3.5 text-[#15803D]" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      {copiedNotice ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleSaveAndDownload(true)}
-                    disabled={exporting || filledCount === 0}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E11D48] text-white text-xs sm:text-sm font-semibold hover:bg-[#BE123C] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Download className="w-4 h-4" />
-                    {exporting ? 'Exporting…' : 'Download'}
-                  </button>
+                  <div className="flex items-center gap-2 ml-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleSaveAndDownload(false)}
+                      disabled={exporting || filledCount === 0}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8DFD8] bg-white text-xs sm:text-sm font-medium text-[#23191B] hover:bg-[#FBF4F2] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <BookmarkPlus className="w-4 h-4" />
+                      Save
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSaveAndDownload(true)}
+                      disabled={exporting || filledCount === 0}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E11D48] text-white text-xs sm:text-sm font-semibold hover:bg-[#BE123C] shadow-xs disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Download className="w-4 h-4" />
+                      {exporting ? 'Exporting…' : 'Download & Share'}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1256,6 +1555,8 @@ export default function App() {
                 onSelectTemplate={handleSelectTemplate}
                 slotShapeOverride={slotShapeOverride}
                 onChangeSlotShapeOverride={setSlotShapeOverride}
+                polaroidFinish={polaroidFinish}
+                onChangePolaroidFinish={setPolaroidFinish}
                 onApplyMoodPack={handleApplyMoodPack}
                 theme={theme}
                 onSelectTheme={setTheme}
@@ -1275,6 +1576,10 @@ export default function App() {
                 onChangeVignette={setVignette}
                 filmGrain={filmGrain}
                 onToggleFilmGrain={() => setFilmGrain((g) => !g)}
+                lightLeak={lightLeak}
+                onToggleLightLeak={() => setLightLeak((l) => !l)}
+                sparkleDust={sparkleDust}
+                onToggleSparkleDust={() => setSparkleDust((s) => !s)}
                 samplePhoto={firstAvailablePhoto}
                 caption={caption}
                 onChangeCaption={setCaption}
@@ -1282,6 +1587,10 @@ export default function App() {
                 onChangeCaptionFont={setCaptionFont}
                 showDate={showDate}
                 onToggleShowDate={() => setShowDate((d) => !d)}
+                dateFormat={dateFormat}
+                onChangeDateFormat={setDateFormat}
+                showFrameNumbers={showFrameNumbers}
+                onToggleShowFrameNumbers={() => setShowFrameNumbers((n) => !n)}
                 onAddSticker={handleAddSticker}
                 onAutoDecorate={handleAutoDecorate}
                 selectedSticker={selectedStickerObj}
@@ -1318,13 +1627,33 @@ export default function App() {
           </div>
         )}
 
-        {/* GALLERY MODE */}
+        {/* GALLERY / SCRAPBOOK MODE */}
         {mode === 'gallery' && (
           <GalleryView
             strips={savedStrips}
+            onUpdateStrip={(id, patch) =>
+              setSavedStrips((prev) =>
+                prev.map((s) => (s.id === id ? { ...s, ...patch } : s))
+              )
+            }
+            onAddScrapbookPhoto={(dataUrl, title) => {
+              const entry: SavedStrip = {
+                id: `${Date.now()}`,
+                dataUrl,
+                createdAt: new Date().toISOString(),
+                templateName: 'Scrapbook Snapshot',
+                caption: title,
+                washiStyle: 'sakura-hearts',
+                paperStyle: 'blush-lined',
+                pageTilt: -1,
+              };
+              setSavedStrips((prev) => [entry, ...prev].slice(0, 16));
+              showToast('Added photo to your scrapbook journal');
+            }}
             onDeleteStrip={(id) =>
               setSavedStrips((prev) => prev.filter((s) => s.id !== id))
             }
+            onClearAllStrips={() => setSavedStrips([])}
             onStartNewBooth={() => setMode('capture')}
           />
         )}
@@ -1335,6 +1664,7 @@ export default function App() {
         isOpen={dispenserOpen}
         stripDataUrl={dispenserStripUrl}
         templateName={template.name}
+        caption={caption}
         onDownloadAgain={() => {
           if (dispenserStripUrl) {
             triggerPngDownload(
@@ -1344,10 +1674,15 @@ export default function App() {
           }
         }}
         onDownloadDoubleSheet={filledCount > 0 ? handleDownloadDoubleSheet : undefined}
+        onDownloadStoryWallpaper={filledCount > 0 ? handleDownloadStoryWallpaper : undefined}
         onCopyPng={() => handleCopyStripPng(dispenserStripUrl)}
         copied={copiedNotice}
         onExportGif={filledCount > 0 ? handleExportGif : undefined}
         gifExporting={gifExporting}
+        btsVideoUrl={btsVideoUrl}
+        btsVideoExt={btsVideoExt}
+        onExportVideo={filledCount > 0 || btsVideoUrl ? handleExportVideo : undefined}
+        videoExporting={videoExporting}
         onClose={() => setDispenserOpen(false)}
       />
 
@@ -1363,9 +1698,10 @@ export default function App() {
       )}
 
       {/* Clean Minimal Footer */}
-      <footer className="border-t border-[#E8DFD8] mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-[#6E5E61]">
+      <footer className="relative z-10 border-t border-[#F9BFD6] bg-gradient-to-r from-[#FFF0F6]/85 via-[#FFE3EF]/85 to-[#FFF0F6]/85 backdrop-blur-md mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 text-xs font-medium text-[#7A3E57]">
           <span>MochiSnap Photo Booth Studio</span>
+          <span>Created by summikaz</span>
           <span>Photos stay private in your browser</span>
         </div>
       </footer>

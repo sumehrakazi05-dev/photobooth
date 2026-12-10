@@ -1,6 +1,7 @@
 import {
   BoothTemplate,
   CaptionFontStyle,
+  DateStampFormat,
   DoodleStroke,
   FrameCornerStyle,
   FrameTheme,
@@ -8,12 +9,14 @@ import {
   PhotoFilter,
   PhotoMaskShape,
   PlacedSticker,
+  PolaroidFinish,
   SlotShapeOverride,
   TextOverlay,
 } from '../types/photobooth';
 import { buildStickerSvgMarkup, STICKER_LIBRARY } from '../components/StickerSvg';
 import {
   drawPatternOnCanvas,
+  drawPhotoBackgroundOnCanvas,
   drawPhotoSlotWithBackdrop,
 } from './backgroundCanvas';
 
@@ -22,6 +25,7 @@ interface RenderStripOptions {
   theme: FrameTheme;
   cornerStyle: FrameCornerStyle;
   slotShapeOverride?: SlotShapeOverride;
+  polaroidFinish?: PolaroidFinish;
   filter: PhotoFilter;
   photoBg?: PhotoBackground | null;
   bgShape?: PhotoMaskShape;
@@ -35,7 +39,30 @@ interface RenderStripOptions {
   softGlow?: number;
   vignette?: number;
   filmGrain?: boolean;
+  lightLeak?: boolean;
+  sparkleDust?: boolean;
+  showFrameNumbers?: boolean;
+  dateFormat?: DateStampFormat;
   scale?: number;
+}
+
+export function formatBoothDateStamp(format: DateStampFormat = 'full'): string {
+  const now = new Date();
+  if (format === 'dots') {
+    const yy = String(now.getFullYear()).slice(-2);
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    return `${yy} · ${mm} · ${dd} ♥`;
+  }
+  if (format === 'brand') {
+    return 'MochiSnap Studio ♥';
+  }
+  const dateLabel = now.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  return `${dateLabel} · MochiSnap`;
 }
 
 function loadImageElement(src: string): Promise<HTMLImageElement> {
@@ -165,6 +192,7 @@ export async function renderStripToDataUrl({
   theme,
   cornerStyle,
   slotShapeOverride = 'auto',
+  polaroidFinish = 'none',
   filter,
   photoBg = null,
   bgShape = 'none',
@@ -178,6 +206,10 @@ export async function renderStripToDataUrl({
   softGlow = 0,
   vignette = 0,
   filmGrain = false,
+  lightLeak = false,
+  sparkleDust = false,
+  showFrameNumbers = false,
+  dateFormat = 'full',
   scale = 2.4,
 }: RenderStripOptions): Promise<string> {
   const width = Math.round(template.canvasWidth * scale);
@@ -288,7 +320,9 @@ export async function renderStripToDataUrl({
           bgShape,
           scale,
           vignette,
-          filmGrain
+          filmGrain,
+          lightLeak,
+          sparkleDust
         );
       } catch {
         ctx.fillStyle = '#EFE6E1';
@@ -298,6 +332,42 @@ export async function renderStripToDataUrl({
       ctx.fillStyle = '#EFE6E1';
       ctx.fillRect(sx, sy, sw, sh);
     }
+
+    if (polaroidFinish !== 'none') {
+      if (polaroidFinish === 'glossy') {
+        const glossGrad = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+        glossGrad.addColorStop(0, 'rgba(255,255,255,0.28)');
+        glossGrad.addColorStop(0.28, 'rgba(255,255,255,0.06)');
+        glossGrad.addColorStop(0.48, 'rgba(255,255,255,0)');
+        glossGrad.addColorStop(1, 'rgba(255,255,255,0.12)');
+        ctx.fillStyle = glossGrad;
+        ctx.fillRect(sx, sy, sw, sh);
+      } else if (polaroidFinish === 'vintage') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        const vintGrad = ctx.createRadialGradient(
+          sx + sw / 2,
+          sy + sh / 2,
+          Math.min(sw, sh) * 0.25,
+          sx + sw / 2,
+          sy + sh / 2,
+          Math.max(sw, sh) * 0.72
+        );
+        vintGrad.addColorStop(0, 'rgba(251,233,204,0.92)');
+        vintGrad.addColorStop(1, 'rgba(180,136,98,0.84)');
+        ctx.fillStyle = vintGrad;
+        ctx.fillRect(sx, sy, sw, sh);
+        ctx.restore();
+      }
+
+      // Recessed instant pocket shadow inside top/left edges
+      const topBevel = ctx.createLinearGradient(sx, sy, sx, sy + 12 * scale);
+      topBevel.addColorStop(0, 'rgba(35,25,27,0.22)');
+      topBevel.addColorStop(1, 'rgba(35,25,27,0)');
+      ctx.fillStyle = topBevel;
+      ctx.fillRect(sx, sy, sw, 12 * scale);
+    }
+
     ctx.restore();
 
     ctx.save();
@@ -306,6 +376,26 @@ export async function renderStripToDataUrl({
     ctx.lineWidth = (isHeartSlot ? 2.4 : 2) * scale;
     ctx.stroke();
     ctx.restore();
+
+    if (showFrameNumbers && photoSrc && !isHeartSlot && resolvedSlotShape !== 'circle') {
+      ctx.save();
+      const badgeText = `0${i + 1} ♥`;
+      const badgeFontSize = Math.round(9.5 * scale);
+      ctx.font = `600 ${badgeFontSize}px "JetBrains Mono", monospace`;
+      const tw = ctx.measureText(badgeText).width;
+      const bw = tw + 10 * scale;
+      const bh = 16 * scale;
+      const bx = sx + 8 * scale;
+      const by = sy + sh - bh - 8 * scale;
+      drawRoundedRectPath(ctx, bx, by, bw, bh, 5 * scale);
+      ctx.fillStyle = 'rgba(35, 25, 27, 0.56)';
+      ctx.fill();
+      ctx.fillStyle = '#FFFDF9';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, bx + bw / 2, by + bh / 2 + 0.5 * scale);
+      ctx.restore();
+    }
   }
 
   // 3. Footer Caption & Date
@@ -333,13 +423,8 @@ export async function renderStripToDataUrl({
     ctx.fillStyle = theme.subtleTextColor;
     const dateFontSize = Math.round(11.5 * scale);
     ctx.font = `500 ${dateFontSize}px "JetBrains Mono", monospace`;
-    const dateLabel = new Date().toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
     ctx.fillText(
-      `${dateLabel} · MochiSnap`,
+      formatBoothDateStamp(dateFormat),
       footerCenterX,
       footerY + (trimmedCaption ? 16 * scale : 0)
     );
@@ -497,6 +582,91 @@ export async function renderDoubleSheetToDataUrl(
   ctx.moveTo(cutX, Math.round(margin * 0.45));
   ctx.lineTo(cutX, canvas.height - Math.round(margin * 0.45));
   ctx.stroke();
+  ctx.restore();
+
+  return canvas.toDataURL('image/png');
+}
+
+export async function renderStoryWallpaperToDataUrl(
+  options: RenderStripOptions
+): Promise<string> {
+  const stripDataUrl = await renderStripToDataUrl({
+    ...options,
+    scale: options.scale ?? 2.2,
+  });
+  const stripImg = await loadImageElement(stripDataUrl);
+
+  const w = 1080;
+  const h = 1920;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return stripDataUrl;
+
+  if (options.photoBg) {
+    drawPhotoBackgroundOnCanvas(ctx, options.photoBg, 0, 0, w, h, 2.2);
+  } else {
+    drawFramePattern(ctx, options.theme, w, h, 2.2);
+  }
+
+  // Dreamy pastel wash & bokeh glow so the centered strip always stands out cleanly
+  const veil = ctx.createLinearGradient(0, 0, w, h);
+  veil.addColorStop(0, 'rgba(255, 241, 246, 0.36)');
+  veil.addColorStop(0.5, 'rgba(255, 255, 255, 0.16)');
+  veil.addColorStop(1, 'rgba(243, 232, 255, 0.36)');
+  ctx.fillStyle = veil;
+  ctx.fillRect(0, 0, w, h);
+
+  const topGlow = ctx.createRadialGradient(w * 0.25, h * 0.18, 20, w * 0.25, h * 0.18, 520);
+  topGlow.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
+  topGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = topGlow;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle top header label
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = options.theme.textColor || '#23191B';
+  ctx.globalAlpha = 0.72;
+  ctx.font = '600 26px "JetBrains Mono", monospace';
+  ctx.fillText('MOCHISNAP · STORY EDITION', w / 2, 118);
+  ctx.restore();
+
+  // Center the decorated strip cleanly within Story safe zones
+  const maxStripW = w - 160;
+  const maxStripH = h - 420;
+  const ratio = Math.min(
+    maxStripW / stripImg.naturalWidth,
+    maxStripH / stripImg.naturalHeight
+  );
+  const drawW = stripImg.naturalWidth * ratio;
+  const drawH = stripImg.naturalHeight * ratio;
+  const drawX = (w - drawW) / 2;
+  const drawY = (h - drawH) / 2 - 12;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(35, 25, 27, 0.24)';
+  ctx.shadowBlur = 46;
+  ctx.shadowOffsetY = 18;
+  ctx.drawImage(stripImg, drawX, drawY, drawW, drawH);
+  ctx.restore();
+
+  // Subtle footer caption / credit
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = options.theme.textColor || '#23191B';
+  ctx.globalAlpha = 0.78;
+  ctx.font = '600 32px "Fraunces", Georgia, serif';
+  ctx.fillText(
+    options.caption.trim() || options.template.name,
+    w / 2,
+    h - 130,
+    w - 160
+  );
+  ctx.globalAlpha = 0.58;
+  ctx.font = '500 22px "JetBrains Mono", monospace';
+  ctx.fillText('Created by summikaz', w / 2, h - 86);
   ctx.restore();
 
   return canvas.toDataURL('image/png');

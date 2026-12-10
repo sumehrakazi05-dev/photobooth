@@ -136,6 +136,64 @@ export function buildLensOverlayInnerSvg(lensId: CameraLensId): string {
         <text x="742" y="546" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="22" font-weight="600" fill="#FDE047" opacity="0.92">${today}</text>
       `;
     }
+    case 'kitty-whiskers':
+      return `
+        <g transform="translate(400, 126)">
+          <path d="M-138 28 L-108 -54 L-44 6 Z" fill="#FFFDF9" stroke="#F472B6" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M-120 14 L-102 -30 L-62 4 Z" fill="#FBCFE8"/>
+          <path d="M138 28 L108 -54 L44 6 Z" fill="#FFFDF9" stroke="#F472B6" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M120 14 L102 -30 L62 4 Z" fill="#FBCFE8"/>
+        </g>
+        <ellipse cx="255" cy="340" rx="46" ry="22" fill="#FDA4AF" fill-opacity="0.46"/>
+        <ellipse cx="545" cy="340" rx="46" ry="22" fill="#FDA4AF" fill-opacity="0.46"/>
+        <path d="M170 326 L232 336 M166 348 L230 348 M174 368 L234 360" stroke="#FFFDF9" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+        <path d="M630 326 L568 336 M634 348 L570 348 M626 368 L566 360" stroke="#FFFDF9" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+      `;
+    case 'angel-halo':
+      return `
+        <ellipse cx="400" cy="78" rx="112" ry="26" fill="none" stroke="#FDE047" stroke-width="10"/>
+        <ellipse cx="400" cy="78" rx="112" ry="26" fill="none" stroke="#FFFDF9" stroke-width="4" opacity="0.9"/>
+        <g opacity="0.92">
+          <path d="M176 286 C112 240 88 268 122 308 C92 310 100 346 144 352 C126 368 148 390 192 370" fill="#FFFDF9" stroke="#BAE6FD" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M624 286 C688 240 712 268 678 308 C708 310 700 346 656 352 C674 368 652 390 608 370" fill="#FFFDF9" stroke="#BAE6FD" stroke-width="5" stroke-linejoin="round"/>
+        </g>
+        <ellipse cx="265" cy="342" rx="42" ry="18" fill="#FBCFE8" fill-opacity="0.45"/>
+        <ellipse cx="535" cy="342" rx="42" ry="18" fill="#FBCFE8" fill-opacity="0.45"/>
+      `;
+    case 'cherry-blush':
+      return `
+        <g transform="translate(152, 128) rotate(-10)">
+          <path d="M-8 14 C-4 -14 14 -32 28 -38 C24 -18 24 0 28 16" fill="none" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/>
+          <path d="M28 -38 C42 -40 50 -32 46 -22 C36 -20 29 -27 28 -38Z" fill="#86EFAC" stroke="#FFFDF9" stroke-width="3"/>
+          <circle cx="-10" cy="22" r="18" fill="#FB7185" stroke="#FFFDF9" stroke-width="4"/>
+          <circle cx="28" cy="26" r="18" fill="#E11D48" stroke="#FFFDF9" stroke-width="4"/>
+          <circle cx="-15" cy="16" r="4" fill="#FFFDF9"/>
+          <circle cx="23" cy="20" r="4" fill="#FFFDF9"/>
+        </g>
+        <g transform="translate(648, 128) rotate(10)">
+          <path d="M-8 14 C-4 -14 14 -32 28 -38 C24 -18 24 0 28 16" fill="none" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/>
+          <path d="M28 -38 C42 -40 50 -32 46 -22 C36 -20 29 -27 28 -38Z" fill="#86EFAC" stroke="#FFFDF9" stroke-width="3"/>
+          <circle cx="-10" cy="22" r="18" fill="#FB7185" stroke="#FFFDF9" stroke-width="4"/>
+          <circle cx="28" cy="26" r="18" fill="#E11D48" stroke="#FFFDF9" stroke-width="4"/>
+          <circle cx="-15" cy="16" r="4" fill="#FFFDF9"/>
+          <circle cx="23" cy="20" r="4" fill="#FFFDF9"/>
+        </g>
+        <ellipse cx="255" cy="340" rx="46" ry="22" fill="#FB7185" fill-opacity="0.4"/>
+        <ellipse cx="545" cy="340" rx="46" ry="22" fill="#FB7185" fill-opacity="0.4"/>
+        <circle cx="242" cy="336" r="3" fill="#FFFDF9" opacity="0.9"/>
+        <circle cx="266" cy="344" r="2.5" fill="#FFFDF9" opacity="0.9"/>
+        <circle cx="536" cy="344" r="2.5" fill="#FFFDF9" opacity="0.9"/>
+        <circle cx="558" cy="336" r="3" fill="#FFFDF9" opacity="0.9"/>
+      `;
+    case 'rainbow-cloud':
+      return `
+        <path d="M135 150 C220 40 580 40 665 150" fill="none" stroke="#FDA4AF" stroke-width="14" stroke-linecap="round" opacity="0.82"/>
+        <path d="M150 156 C230 56 570 56 650 156" fill="none" stroke="#FDE68A" stroke-width="14" stroke-linecap="round" opacity="0.82"/>
+        <path d="M165 162 C240 72 560 72 635 162" fill="none" stroke="#A7F3D0" stroke-width="14" stroke-linecap="round" opacity="0.82"/>
+        <path d="M180 168 C250 88 550 88 620 168" fill="none" stroke="#BAE6FD" stroke-width="12" stroke-linecap="round" opacity="0.85"/>
+        <path d="M84 176 H178 C190 176 198 168 198 158 C198 148 191 140 181 139 C178 126 166 118 152 118 C142 118 134 122 128 128 C122 124 115 122 108 122 C92 122 80 134 79 149 C69 150 62 158 62 167 C62 173 70 176 84 176Z" fill="#FFFDF9" stroke="#F472B6" stroke-width="4"/>
+        <path d="M622 176 H716 C728 176 736 168 736 158 C736 148 729 140 719 139 C716 126 704 118 690 118 C680 118 672 122 666 128 C660 124 653 122 646 122 C630 122 618 134 617 149 C607 150 600 158 600 167 C600 173 608 176 622 176Z" fill="#FFFDF9" stroke="#F472B6" stroke-width="4"/>
+      `;
     case 'clean':
     default:
       return '';
@@ -251,8 +309,77 @@ export const LensThumbnailIcon: React.FC<{ lensId: CameraLensId }> = ({ lensId }
           <circle cx="20" cy="20" r="3.5" fill="#E11D48" />
         </svg>
       );
+    case 'kitty-whiskers':
+      return (
+        <svg viewBox="0 0 40 40" className="w-7 h-7">
+          <path d="M9 17 L13 7 L19 13 Z" fill="#FFFDF9" stroke="#EC4899" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M31 17 L27 7 L21 13 Z" fill="#FFFDF9" stroke="#EC4899" strokeWidth="1.8" strokeLinejoin="round" />
+          <circle cx="20" cy="23" r="10" fill="#FFFDF9" stroke="#EC4899" strokeWidth="1.8" />
+          <ellipse cx="14" cy="25" rx="2.4" ry="1.5" fill="#FDA4AF" />
+          <ellipse cx="26" cy="25" rx="2.4" ry="1.5" fill="#FDA4AF" />
+          <circle cx="20" cy="24" r="1.4" fill="#F43F5E" />
+        </svg>
+      );
+    case 'angel-halo':
+      return (
+        <svg viewBox="0 0 40 40" className="w-7 h-7">
+          <ellipse cx="20" cy="12" rx="11" ry="3.5" fill="none" stroke="#F59E0B" strokeWidth="2.4" />
+          <path d="M12 22 C7 19 6 24 10 27 C7 29 9 32 14 31" fill="#FFFDF9" stroke="#7DD3FC" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M28 22 C33 19 34 24 30 27 C33 29 31 32 26 31" fill="#FFFDF9" stroke="#7DD3FC" strokeWidth="1.8" strokeLinejoin="round" />
+          <circle cx="20" cy="25" r="4" fill="#FBCFE8" />
+        </svg>
+      );
+    case 'cherry-blush':
+      return (
+        <svg viewBox="0 0 40 40" className="w-6 h-6">
+          <path d="M14 23 C15 16 19 10 24 8 C23 14 24 19 26 24" fill="none" stroke="#16A34A" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="13" cy="27" r="5.5" fill="#FB7185" stroke="#E11D48" strokeWidth="1.4" />
+          <circle cx="26" cy="28" r="5.5" fill="#E11D48" stroke="#9F1239" strokeWidth="1.4" />
+        </svg>
+      );
+    case 'rainbow-cloud':
+      return (
+        <svg viewBox="0 0 40 40" className="w-7 h-7">
+          <path d="M8 25 C8 16 13 11 20 11 C27 11 32 16 32 25" fill="none" stroke="#FB7185" strokeWidth="3" strokeLinecap="round" />
+          <path d="M12 25 C12 19 15 15 20 15 C25 15 28 19 28 25" fill="none" stroke="#FDE047" strokeWidth="3" strokeLinecap="round" />
+          <path d="M16 25 C16 21 18 19 20 19 C22 19 24 21 24 25" fill="none" stroke="#7DD3FC" strokeWidth="3" strokeLinecap="round" />
+          <rect x="7" y="24" width="26" height="7" rx="3.5" fill="#FFFDF9" stroke="#F472B6" strokeWidth="1.4" />
+        </svg>
+      );
   }
 };
+
+const lensImageCache = new Map<CameraLensId, HTMLImageElement>();
+
+function getOrLoadLensImage(lensId: CameraLensId): HTMLImageElement | null {
+  if (lensId === 'clean') return null;
+  const cached = lensImageCache.get(lensId);
+  if (cached) return cached.complete && cached.naturalWidth > 0 ? cached : null;
+  const inner = buildLensOverlayInnerSvg(lensId);
+  if (!inner) return null;
+  const markup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LENS_VIEWBOX}" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
+  const uri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+  const img = new Image();
+  img.src = uri;
+  lensImageCache.set(lensId, img);
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
+export function drawCameraLensSync(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  lensId: CameraLensId
+): void {
+  const img = getOrLoadLensImage(lensId);
+  if (!img) return;
+  const scale = Math.max(width / 800, height / 600);
+  const dw = 800 * scale;
+  const dh = 600 * scale;
+  const dx = (width - dw) / 2;
+  const dy = (height - dh) / 2;
+  ctx.drawImage(img, dx, dy, dw, dh);
+}
 
 export async function drawCameraLensOnCanvas(
   ctx: CanvasRenderingContext2D,
@@ -268,6 +395,7 @@ export async function drawCameraLensOnCanvas(
   await new Promise<void>((resolve) => {
     const img = new Image();
     img.onload = () => {
+      lensImageCache.set(lensId, img);
       // Match xMidYMid slice over 800x600
       const scale = Math.max(width / 800, height / 600);
       const dw = 800 * scale;
