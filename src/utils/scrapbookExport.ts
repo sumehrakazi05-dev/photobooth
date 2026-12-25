@@ -31,31 +31,39 @@ function drawPaperTexture(
   h: number
 ) {
   ctx.save();
-  drawRoundedRect(ctx, x, y, w, h, 20);
+  drawRoundedRect(ctx, x, y, w, h, 14);
   ctx.clip();
 
-  ctx.fillStyle = paper === 'cream-diary' ? '#FFFDF8' : '#FFF8FB';
+  ctx.fillStyle = paper === 'cream-diary' ? '#FFF8EF' : '#FFFBF6';
   ctx.fillRect(x, y, w, h);
 
+  // Subtle warm paper grain dots
+  ctx.fillStyle = 'rgba(83, 54, 61, 0.028)';
+  for (let py = y + 18; py < y + h - 10; py += 26) {
+    for (let px = x + (((py - y) / 26) % 2) * 13 + 12; px < x + w - 10; px += 26) {
+      ctx.fillRect(px, py, 1.5, 1.5);
+    }
+  }
+
   if (paper === 'blush-lined' || paper === 'cream-diary') {
-    ctx.strokeStyle = paper === 'cream-diary' ? '#F3DFE7' : '#FAD6E6';
-    ctx.lineWidth = 1.4;
-    for (let ly = y + 92; ly < y + h - 36; ly += 38) {
+    ctx.strokeStyle = paper === 'cream-diary' ? '#EEDEC8' : '#F0D5DC';
+    ctx.lineWidth = 1.2;
+    for (let ly = y + 96; ly < y + h - 38; ly += 38) {
       ctx.beginPath();
       ctx.moveTo(x + 28, ly);
       ctx.lineTo(x + w - 28, ly);
       ctx.stroke();
     }
-    // Left pink margin rule
-    ctx.strokeStyle = '#F9A8D4';
-    ctx.lineWidth = 1.5;
+    // Delicate cherry-rose margin rule
+    ctx.strokeStyle = paper === 'cream-diary' ? 'rgba(200, 75, 99, 0.25)' : '#EAB5C1';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(x + 48, y + 24);
-    ctx.lineTo(x + 48, y + h - 24);
+    ctx.moveTo(x + 52, y + 24);
+    ctx.lineTo(x + 52, y + h - 24);
     ctx.stroke();
   } else if (paper === 'pink-grid') {
-    ctx.strokeStyle = '#FCE1EE';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#F5DCE2';
+    ctx.lineWidth = 1.1;
     const step = 30;
     for (let gx = x + step; gx < x + w; gx += step) {
       ctx.beginPath();
@@ -70,13 +78,13 @@ function drawPaperTexture(
       ctx.stroke();
     }
   } else if (paper === 'sakura-dots') {
-    ctx.fillStyle = '#F9A8D4';
-    ctx.globalAlpha = 0.48;
+    ctx.fillStyle = '#E8C5CC';
+    ctx.globalAlpha = 0.7;
     const step = 28;
-    for (let dy = y + 24; dy < y + h - 16; dy += step) {
-      for (let dx = x + 24; dx < x + w - 16; dx += step) {
+    for (let dy = y + 26; dy < y + h - 18; dy += step) {
+      for (let dx = x + 26; dx < x + w - 18; dx += step) {
         ctx.beginPath();
-        ctx.arc(dx, dy, 2, 0, Math.PI * 2);
+        ctx.arc(dx, dy, 1.9, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -97,17 +105,17 @@ function drawWashiTape(
   ctx.translate(cx, cy);
   ctx.rotate((angleDeg * Math.PI) / 180);
 
-  ctx.globalAlpha = 0.88;
+  ctx.globalAlpha = 0.9;
   ctx.fillStyle =
     style === 'pink-gingham'
-      ? '#FFD1E6'
+      ? '#F5DCE2'
       : style === 'sakura-hearts'
-        ? '#FFE0EE'
+        ? '#FFF1F3'
         : style === 'blush-stripes'
-          ? '#FBCFE8'
+          ? '#F3D4DC'
           : style === 'pearl-lace'
-            ? '#FFF0F6'
-            : '#FFC2DC';
+            ? '#FFF8EF'
+            : '#F5E5B9';
 
   ctx.fillRect(-w / 2, -h / 2, w, h);
 
@@ -117,11 +125,11 @@ function drawWashiTape(
   ctx.clip();
 
   if (style === 'pink-gingham') {
-    ctx.fillStyle = 'rgba(236, 72, 153, 0.28)';
+    ctx.fillStyle = 'rgba(200, 75, 99, 0.24)';
     for (let px = -w / 2; px < w / 2; px += 16) ctx.fillRect(px, -h / 2, 8, h);
     ctx.fillRect(-w / 2, -h / 4, w, h / 2);
   } else if (style === 'blush-stripes') {
-    ctx.strokeStyle = 'rgba(219, 39, 119, 0.32)';
+    ctx.strokeStyle = 'rgba(200, 75, 99, 0.28)';
     ctx.lineWidth = 6;
     for (let px = -w; px < w; px += 16) {
       ctx.beginPath();
@@ -130,15 +138,17 @@ function drawWashiTape(
       ctx.stroke();
     }
   } else if (style === 'strawberry-dots' || style === 'pearl-lace') {
-    ctx.fillStyle = style === 'pearl-lace' ? '#FFFFFF' : '#E11D48';
+    ctx.fillStyle = style === 'pearl-lace' ? '#E8C5CC' : '#C84B63';
     ctx.globalAlpha = 0.65;
+    let dotIdx = 0;
     for (let px = -w / 2 + 12; px < w / 2; px += 18) {
       ctx.beginPath();
-      ctx.arc(px, (px % 36 === 0 ? -4 : 4), 3.5, 0, Math.PI * 2);
+      ctx.arc(px, dotIdx % 2 === 0 ? -4 : 4, 3.2, 0, Math.PI * 2);
       ctx.fill();
+      dotIdx += 1;
     }
   } else if (style === 'sakura-hearts') {
-    ctx.fillStyle = '#EC4899';
+    ctx.fillStyle = '#C84B63';
     ctx.font = 'bold 14px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -148,9 +158,36 @@ function drawWashiTape(
   }
   ctx.restore();
 
-  ctx.strokeStyle = 'rgba(219, 39, 119, 0.2)';
+  ctx.strokeStyle = 'rgba(83, 54, 61, 0.14)';
   ctx.lineWidth = 1;
   ctx.strokeRect(-w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+
+function drawBrassCorner(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  flipX: number,
+  flipY: number
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(flipX, flipY);
+  const grad = ctx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, '#E9C59F');
+  grad.addColorStop(0.5, '#C7966F');
+  grad.addColorStop(1, '#8F5E3F');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(size, 0);
+  ctx.lineTo(size, 10);
+  ctx.quadraticCurveTo(14, 10, 10, size);
+  ctx.lineTo(0, size);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 }
 
@@ -187,6 +224,17 @@ export async function renderScrapbookSpreadToDataUrl(
   strip: SavedStrip,
   pageNumber: number
 ): Promise<string> {
+  try {
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      await Promise.race([
+        document.fonts.ready,
+        new Promise((r) => window.setTimeout(r, 900)),
+      ]);
+    }
+  } catch {
+    // Proceed even if fonts API times out
+  }
+
   const w = 1440;
   const h = 940;
   const canvas = document.createElement('canvas');
@@ -195,75 +243,149 @@ export async function renderScrapbookSpreadToDataUrl(
   const ctx = canvas.getContext('2d');
   if (!ctx) return strip.dataUrl;
 
-  // Soft pink aesthetic outer mat
-  const outerGrad = ctx.createLinearGradient(0, 0, w, h);
-  outerGrad.addColorStop(0, '#FFE4F0');
-  outerGrad.addColorStop(1, '#FFD2E7');
-  ctx.fillStyle = outerGrad;
+  // Warm vanilla cream outer desk mat
+  ctx.fillStyle = '#FFF8EF';
   ctx.fillRect(0, 0, w, h);
 
-  // Hardcover pink notebook shell
+  const glow1 = ctx.createRadialGradient(w * 0.14, h * 0.16, 40, w * 0.14, h * 0.16, 560);
+  glow1.addColorStop(0, 'rgba(245, 220, 226, 0.72)');
+  glow1.addColorStop(1, 'rgba(245, 220, 226, 0)');
+  ctx.fillStyle = glow1;
+  ctx.fillRect(0, 0, w, h);
+
+  const glow2 = ctx.createRadialGradient(w * 0.88, h * 0.86, 40, w * 0.88, h * 0.86, 540);
+  glow2.addColorStop(0, 'rgba(245, 229, 185, 0.5)');
+  glow2.addColorStop(1, 'rgba(245, 229, 185, 0)');
+  ctx.fillStyle = glow2;
+  ctx.fillRect(0, 0, w, h);
+
+  // Unified brown leatherette hardcover shell
   const bookX = 56;
   const bookY = 48;
   const bookW = w - 112;
   const bookH = h - 96;
 
   ctx.save();
-  ctx.shadowColor = 'rgba(131, 24, 67, 0.22)';
-  ctx.shadowBlur = 36;
-  ctx.shadowOffsetY = 16;
-  ctx.fillStyle = '#FBCFE8';
-  drawRoundedRect(ctx, bookX, bookY, bookW, bookH, 28);
+  ctx.shadowColor = 'rgba(58, 30, 22, 0.28)';
+  ctx.shadowBlur = 42;
+  ctx.shadowOffsetY = 18;
+  const coverGrad = ctx.createLinearGradient(bookX, bookY, bookX + bookW, bookY + bookH);
+  coverGrad.addColorStop(0, '#7C5038');
+  coverGrad.addColorStop(0.5, '#633C29');
+  coverGrad.addColorStop(1, '#482A1B');
+  ctx.fillStyle = coverGrad;
+  drawRoundedRect(ctx, bookX, bookY, bookW, bookH, 26);
   ctx.fill();
   ctx.restore();
 
-  const pageGap = 16;
-  const pageW = (bookW - 44 - pageGap) / 2;
-  const pageH = bookH - 40;
-  const leftPageX = bookX + 22;
+  // Dashed cream leather stitching around cover edge
+  ctx.save();
+  ctx.strokeStyle = 'rgba(245, 229, 185, 0.34)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([7, 7]);
+  drawRoundedRect(ctx, bookX + 10, bookY + 10, bookW - 20, bookH - 20, 20);
+  ctx.stroke();
+  ctx.restore();
+
+  // Subtle rose-gold corner guards
+  drawBrassCorner(ctx, bookX + 2, bookY + 2, 28, 1, 1);
+  drawBrassCorner(ctx, bookX + bookW - 2, bookY + 2, 28, -1, 1);
+  drawBrassCorner(ctx, bookX + 2, bookY + bookH - 2, 28, 1, -1);
+  drawBrassCorner(ctx, bookX + bookW - 2, bookY + bookH - 2, 28, -1, -1);
+
+  const pageGap = 18;
+  const pageW = (bookW - 52 - pageGap) / 2;
+  const pageH = bookH - 46;
+  const leftPageX = bookX + 26;
   const rightPageX = leftPageX + pageW + pageGap;
-  const pageY = bookY + 20;
+  const pageY = bookY + 23;
   const paperStyle: JournalPaperStyle = strip.paperStyle ?? 'blush-lined';
+
+  // Stacked cream paper edges beneath left & right pages
+  ctx.fillStyle = '#EFE1D6';
+  drawRoundedRect(ctx, leftPageX - 5, pageY + 4, pageW, pageH, 14);
+  ctx.fill();
+  ctx.fillStyle = '#E8D5C8';
+  drawRoundedRect(ctx, leftPageX - 2, pageY + 2, pageW, pageH, 14);
+  ctx.fill();
+  ctx.fillStyle = '#EFE1D6';
+  drawRoundedRect(ctx, rightPageX + 5, pageY + 4, pageW, pageH, 14);
+  ctx.fill();
+  ctx.fillStyle = '#E8D5C8';
+  drawRoundedRect(ctx, rightPageX + 2, pageY + 2, pageW, pageH, 14);
+  ctx.fill();
+
+  // Cherry satin ribbon bookmark peeking below center spine
+  const spineCenterX = rightPageX - pageGap / 2;
+  ctx.save();
+  ctx.fillStyle = '#C84B63';
+  ctx.beginPath();
+  ctx.moveTo(spineCenterX - 11, pageY + pageH - 8);
+  ctx.lineTo(spineCenterX + 11, pageY + pageH - 8);
+  ctx.lineTo(spineCenterX + 11, bookY + bookH + 22);
+  ctx.lineTo(spineCenterX, bookY + bookH + 10);
+  ctx.lineTo(spineCenterX - 11, bookY + bookH + 22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 
   drawPaperTexture(ctx, paperStyle, leftPageX, pageY, pageW, pageH);
   drawPaperTexture(ctx, paperStyle, rightPageX, pageY, pageW, pageH);
 
-  // Spine crease shadow
-  const spineGrad = ctx.createLinearGradient(rightPageX - 24, 0, rightPageX + 18, 0);
-  spineGrad.addColorStop(0, 'rgba(157, 23, 77, 0)');
-  spineGrad.addColorStop(0.55, 'rgba(157, 23, 77, 0.14)');
-  spineGrad.addColorStop(1, 'rgba(157, 23, 77, 0)');
+  // Subtle center spine crease shadow
+  const spineGrad = ctx.createLinearGradient(rightPageX - 30, 0, rightPageX + 22, 0);
+  spineGrad.addColorStop(0, 'rgba(72, 42, 27, 0)');
+  spineGrad.addColorStop(0.48, 'rgba(72, 42, 27, 0.2)');
+  spineGrad.addColorStop(0.62, 'rgba(72, 42, 27, 0.12)');
+  spineGrad.addColorStop(1, 'rgba(72, 42, 27, 0)');
   ctx.fillStyle = spineGrad;
-  ctx.fillRect(rightPageX - 24, pageY, 42, pageH);
+  ctx.fillRect(rightPageX - 30, pageY, 52, pageH);
 
-  // Spiral binding rings along spine
-  for (let ry = pageY + 58; ry < pageY + pageH - 40; ry += 64) {
-    ctx.save();
-    ctx.strokeStyle = '#DB2777';
-    ctx.lineWidth = 5;
+  // 6 Rose-gold metallic binding rings along center spine
+  const ringCount = 6;
+  const ringSpan = pageH - 130;
+  for (let i = 0; i < ringCount; i++) {
+    const ry = pageY + 65 + (ringSpan / (ringCount - 1)) * i;
+    // Punch holes on both pages
+    ctx.fillStyle = '#482A1B';
+    ctx.beginPath();
+    ctx.arc(leftPageX + pageW - 14, ry, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(rightPageX + 14, ry, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Metallic ring arc
+    const ringGrad = ctx.createLinearGradient(spineCenterX - 20, ry - 6, spineCenterX + 20, ry + 6);
+    ringGrad.addColorStop(0, '#8F5E3F');
+    ringGrad.addColorStop(0.45, '#ECC8A6');
+    ringGrad.addColorStop(0.65, '#C7966F');
+    ringGrad.addColorStop(1, '#6E4229');
+    ctx.strokeStyle = ringGrad;
+    ctx.lineWidth = 7;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(rightPageX - pageGap / 2, ry, 14, -Math.PI * 0.85, Math.PI * 0.85);
+    ctx.moveTo(leftPageX + pageW - 12, ry);
+    ctx.quadraticCurveTo(spineCenterX, ry - 9, rightPageX + 12, ry);
     ctx.stroke();
-    ctx.restore();
   }
 
   // Left page: Taped photo strip
   try {
     const stripImg = await loadImage(strip.dataUrl);
-    const maxW = pageW - 140;
+    const maxW = pageW - 146;
     const maxH = pageH - 150;
     const ratio = Math.min(maxW / stripImg.naturalWidth, maxH / stripImg.naturalHeight);
     const dw = stripImg.naturalWidth * ratio;
     const dh = stripImg.naturalHeight * ratio;
-    const cx = leftPageX + pageW / 2;
+    const cx = leftPageX + pageW / 2 - 4;
     const cy = pageY + pageH / 2 + 8;
     const tiltRad = ((strip.pageTilt ?? -1.5) * Math.PI) / 180;
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(tiltRad);
-    ctx.shadowColor = 'rgba(59, 24, 38, 0.24)';
+    ctx.shadowColor = 'rgba(83, 54, 61, 0.22)';
     ctx.shadowBlur = 24;
     ctx.shadowOffsetY = 10;
     ctx.drawImage(stripImg, -dw / 2, -dh / 2, dw, dh);
@@ -276,18 +398,19 @@ export async function renderScrapbookSpreadToDataUrl(
   }
 
   // Right page: Memory entry
-  const textX = rightPageX + 68;
-  const textMaxW = pageW - 116;
+  const textX = rightPageX + 72;
+  const textMaxW = pageW - 118;
+  const paddedEntry = String(pageNumber).padStart(2, '0');
 
   ctx.fillStyle = '#C84B63';
-  ctx.font = '600 18px "JetBrains Mono", monospace';
+  ctx.font = '600 17px "JetBrains Mono", monospace';
   const dateStr = new Date(strip.createdAt).toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
   });
   ctx.fillText(
-    `ENTRY 0${pageNumber} · ${dateStr.toUpperCase()}`,
+    `ENTRY ${paddedEntry} · ${dateStr.toUpperCase()}`,
     textX,
     pageY + 72
   );
@@ -310,7 +433,7 @@ export async function renderScrapbookSpreadToDataUrl(
     strip.journalNote?.trim() ||
     'Saved in my KISS & CAPTURE keepsake scrapbook — Love at first flash. ♥';
   ctx.fillStyle = '#53363D';
-  ctx.font = '500 24px "Caveat", cursive';
+  ctx.font = '500 26px "Caveat", cursive';
   const lines = wrapTextLines(ctx, noteBody, textMaxW);
   let ly = pageY + 224;
   for (const line of lines.slice(0, 14)) {
@@ -320,13 +443,14 @@ export async function renderScrapbookSpreadToDataUrl(
 
   // Footer signature
   ctx.fillStyle = '#C84B63';
-  ctx.globalAlpha = 0.8;
+  ctx.globalAlpha = 0.85;
   ctx.font = '600 15px "Playfair Display", Georgia, serif';
   ctx.fillText(
     'KISS & CAPTURE · Created by summikaz',
     textX,
-    pageY + pageH - 38
+    pageY + pageH - 36
   );
 
   return canvas.toDataURL('image/png');
 }
+

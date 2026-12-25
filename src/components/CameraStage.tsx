@@ -23,6 +23,7 @@ import {
   Download,
   Play,
   ArrowUpDown,
+  SwitchCamera,
 } from 'lucide-react';
 import {
   BoothTemplate,
@@ -121,6 +122,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
   const [cameraState, setCameraState] = useState<'idle' | 'requesting' | 'ready' | 'error'>('idle');
   const [cameraError, setCameraError] = useState<string>('');
   const [mirrored, setMirrored] = useState<boolean>(true);
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
+  const [hasMultipleCameras, setHasMultipleCameras] = useState<boolean>(false);
   const [timerSeconds, setTimerSeconds] = useState<0 | 3 | 5 | 10>(3);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [activeLens, setActiveLens] = useState<CameraLensId>('clean');
@@ -350,7 +353,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
     }
   }, [stopBtsRecording]);
 
-  const startCamera = useCallback(async () => {
+  const startCamera = useCallback(async (preferredFacing: 'user' | 'environment' = facingMode) => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setCameraState('error');
       setCameraError(
@@ -358,12 +361,16 @@ export const CameraStage: React.FC<CameraStageProps> = ({
       );
       return;
     }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
     setCameraState('requesting');
     setCameraError('');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
-          facingMode: 'user',
+          facingMode: preferredFacing,
           width: { ideal: 1280 },
           height: { ideal: 960 },
         },
@@ -371,20 +378,35 @@ export const CameraStage: React.FC<CameraStageProps> = ({
       });
       streamRef.current = stream;
       setCameraState('ready');
+      if (navigator.mediaDevices.enumerateDevices) {
+        navigator.mediaDevices
+          .enumerateDevices()
+          .then((devices) => {
+            const videoInputs = devices.filter((d) => d.kind === 'videoinput');
+            setHasMultipleCameras(videoInputs.length > 1);
+          })
+          .catch(() => {});
+      }
     } catch {
       setCameraState('error');
       setCameraError(
         'Camera permission was declined or no webcam was found. Upload photos from your device or load demo portraits.'
       );
     }
-  }, []);
+  }, [facingMode]);
+
+  const handleToggleFacingMode = useCallback(() => {
+    const nextFacing = facingMode === 'user' ? 'environment' : 'user';
+    setFacingMode(nextFacing);
+    setMirrored(nextFacing === 'user');
+  }, [facingMode]);
 
   useEffect(() => {
-    startCamera();
+    startCamera(facingMode);
     return () => {
       stopCamera();
     };
-  }, [startCamera, stopCamera]);
+  }, [startCamera, stopCamera, facingMode]);
 
   useEffect(() => {
     if (cameraState === 'ready' && videoRef.current && streamRef.current) {
@@ -613,22 +635,22 @@ export const CameraStage: React.FC<CameraStageProps> = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-      {/* Left: Large Prominent Camera Viewfinder with Lens Carousel */}
-      <div className="lg:col-span-8 bg-[#FFF1F3]/95 backdrop-blur-md rounded-3xl border border-[#E8C5CC] p-5 sm:p-6 shadow-[0_18px_40px_-20px_rgba(83,54,61,0.18)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
+      {/* Left: Large Prominent Camera Viewfinder with Clean Non-Clipping Controls */}
+      <div className="lg:col-span-8 bg-[#FFF1F3]/95 backdrop-blur-md rounded-3xl border border-[#E8C5CC] p-4 sm:p-6 shadow-[0_18px_40px_-20px_rgba(83,54,61,0.18)]">
+        <div className="space-y-3 mb-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 className="font-display text-2xl font-bold tracking-tight text-[#53363D]">
               Booth Camera
             </h2>
-            <p className="text-sm text-[#916C75]">
-              Slot {targetSlot + 1} of {template.slotCount} · {currentLensObj?.name} Lens · {activeFilter.name}
+            <p className="text-xs sm:text-sm text-[#916C75]">
+              Slot {targetSlot + 1}/{template.slotCount} · {currentLensObj?.name} · {activeFilter.name}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Segmented timer selector */}
             <div
-              className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg"
+              className="flex items-center gap-0.5 p-1 bg-[#F5DCE2] rounded-xl"
               role="group"
               aria-label="Countdown timer"
             >
@@ -637,13 +659,13 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   key={sec}
                   type="button"
                   onClick={() => setTimerSeconds(sec)}
-                  className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     timerSeconds === sec
                       ? 'bg-white text-[#53363D] shadow-xs'
                       : 'text-[#916C75] hover:text-[#53363D]'
                   }`}
                 >
-                  {sec === 0 ? 'No Timer' : `${sec}s`}
+                  {sec === 0 ? 'Off' : `${sec}s`}
                 </button>
               ))}
             </div>
@@ -652,9 +674,9 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               type="button"
               onClick={() => setPoseGuideEnabled((p) => !p)}
               title="Toggle pose silhouette guide"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 poseGuideEnabled
-                  ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
+                  ? 'border-[#C84B63]/40 bg-[#FFF8EF] text-[#C84B63]'
                   : 'border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D]'
               }`}
               aria-label="Toggle pose guide"
@@ -663,34 +685,13 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               Pose Guide
             </button>
 
-            {btsSupported && (
-              <button
-                type="button"
-                onClick={() => setBtsEnabled((b) => !b)}
-                title={
-                  btsEnabled
-                    ? 'Auto-record behind-the-scenes video during Auto-Shoot'
-                    : 'Turn on BTS video recording'
-                }
-                className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  btsEnabled
-                    ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
-                    : 'border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D]'
-                }`}
-                aria-label="Toggle BTS video auto-recording"
-              >
-                <Video className="w-3.5 h-3.5" />
-                BTS Video
-              </button>
-            )}
-
             <button
               type="button"
               onClick={() => setShowGrid((g) => !g)}
               title="Framing grid overlay"
-              className={`p-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+              className={`p-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                 showGrid
-                  ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
+                  ? 'border-[#C84B63]/40 bg-[#FFF8EF] text-[#C84B63]'
                   : 'border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D]'
               }`}
               aria-label="Toggle framing grid"
@@ -702,9 +703,9 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               type="button"
               onClick={() => setRingLightOn((r) => !r)}
               title={ringLightOn ? 'Ring light on' : 'Ring light off'}
-              className={`p-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+              className={`p-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                 ringLightOn
-                  ? 'border-[#F59E0B]/40 bg-[#FEF3C7] text-[#B45309]'
+                  ? 'border-[#F59E0B]/45 bg-[#FEF3C7] text-[#B45309]'
                   : 'border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D]'
               }`}
               aria-label="Toggle studio ring light"
@@ -714,7 +715,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
 
             {ringLightOn && (
               <div
-                className="flex items-center gap-1 p-1 rounded-lg bg-[#F5DCE2]"
+                className="flex items-center gap-1 p-1 rounded-xl bg-[#F5DCE2]"
                 role="group"
                 aria-label="Ring light color"
               >
@@ -747,9 +748,9 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               type="button"
               onClick={() => setMirrored((m) => !m)}
               title={mirrored ? 'Mirror mode on' : 'Mirror mode off'}
-              className={`p-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+              className={`p-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                 mirrored
-                  ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
+                  ? 'border-[#C84B63]/40 bg-[#FFF8EF] text-[#C84B63]'
                   : 'border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D]'
               }`}
               aria-label="Toggle mirror camera"
@@ -757,21 +758,62 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               <FlipHorizontal2 className="w-4 h-4" />
             </button>
 
+            {hasMultipleCameras && (
+              <button
+                type="button"
+                onClick={handleToggleFacingMode}
+                title={
+                  facingMode === 'user'
+                    ? 'Switch to rear camera'
+                    : 'Switch to front camera'
+                }
+                className="p-2 rounded-xl border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D] transition-colors cursor-pointer shrink-0"
+                aria-label={
+                  facingMode === 'user'
+                    ? 'Switch to rear camera'
+                    : 'Switch to front camera'
+                }
+              >
+                <SwitchCamera className="w-4 h-4" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setSoundEnabled((s) => !s)}
               title={soundEnabled ? 'Mute shutter sound' : 'Unmute shutter sound'}
-              className="p-2 rounded-lg border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D] transition-colors cursor-pointer shrink-0"
+              className="p-2 rounded-xl border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D] transition-colors cursor-pointer shrink-0"
               aria-label={soundEnabled ? 'Mute shutter sound' : 'Unmute shutter sound'}
             >
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
+
+            {btsSupported && (
+              <button
+                type="button"
+                onClick={() => setBtsEnabled((b) => !b)}
+                title={
+                  btsEnabled
+                    ? 'Auto-record behind-the-scenes video during Auto-Shoot'
+                    : 'Turn on BTS video recording'
+                }
+                className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ml-auto ${
+                  btsEnabled
+                    ? 'border-[#C84B63]/35 bg-[#FFF8EF] text-[#C84B63]'
+                    : 'border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D]'
+                }`}
+                aria-label="Toggle BTS video auto-recording"
+              >
+                <Video className="w-3.5 h-3.5" />
+                BTS
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Viewfinder Container */}
+        {/* Viewfinder Container — square on phones for full portrait framing, 4:3 on desktop */}
         <div
-          className={`relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#53363D] transition-all ${
+          className={`relative aspect-square sm:aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#53363D] transition-all isolate ${
             ringLightOn
               ? ringLightColor === 'peach'
                 ? 'ring-8 ring-[#FFF7ED] border-4 border-[#FFEDD5] shadow-[0_0_40px_rgba(255,237,213,0.95)]'
@@ -785,135 +827,98 @@ export const CameraStage: React.FC<CameraStageProps> = ({
         >
           {cameraState === 'ready' ? (
             <>
-              <PhotoBackdropFrame photoBg={photoBg} shape={bgShape}>
-                <video
-                  ref={videoRef}
-                  playsInline
-                  muted
-                  autoPlay
-                  style={{
-                    filter:
-                      [
-                        activeFilter.cssFilter === 'none' ? '' : activeFilter.cssFilter,
-                        exposureLevel === 1
-                          ? 'brightness(1.1)'
-                          : exposureLevel === 2
-                            ? 'brightness(1.2) contrast(1.04)'
+              <div className="relative w-full h-full z-0">
+                <PhotoBackdropFrame photoBg={photoBg} shape={bgShape}>
+                  <video
+                    ref={videoRef}
+                    playsInline
+                    muted
+                    autoPlay
+                    style={{
+                      filter:
+                        [
+                          activeFilter.cssFilter === 'none' ? '' : activeFilter.cssFilter,
+                          exposureLevel === 1
+                            ? 'brightness(1.1)'
+                            : exposureLevel === 2
+                              ? 'brightness(1.2) contrast(1.04)'
+                              : '',
+                          softGlow > 0
+                            ? `brightness(${(1 + softGlow * 0.0014).toFixed(3)}) contrast(${(1 - softGlow * 0.0012).toFixed(3)}) saturate(${(1 + softGlow * 0.001).toFixed(3)})`
                             : '',
-                        softGlow > 0
-                          ? `brightness(${(1 + softGlow * 0.0014).toFixed(3)}) contrast(${(1 - softGlow * 0.0012).toFixed(3)}) saturate(${(1 + softGlow * 0.001).toFixed(3)})`
-                          : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ') || undefined,
-                    transform: `${mirrored ? 'scaleX(-1) ' : ''}scale(${cameraZoom})`,
-                  }}
-                  className="w-full h-full object-cover transition-[filter,transform] duration-150"
-                />
-                {softGlow > 0 && (
-                  <div
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      backgroundColor: '#FFF1F3',
-                      opacity: Math.min(0.32, softGlow * 0.0032),
-                      mixBlendMode: 'soft-light',
+                        ]
+                          .filter(Boolean)
+                          .join(' ') || undefined,
+                      transform: `${mirrored ? 'scaleX(-1) ' : ''}scale(${cameraZoom})`,
                     }}
+                    className="w-full h-full object-cover transition-[filter,transform] duration-150"
                   />
-                )}
-                {activeFilter.tintColor && (
-                  <div
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      backgroundColor: activeFilter.tintColor,
-                      opacity: activeFilter.tintOpacity ?? 0.25,
-                      mixBlendMode:
-                        (activeFilter.tintBlend as React.CSSProperties['mixBlendMode']) ||
-                        'soft-light',
-                    }}
-                  />
-                )}
-              </PhotoBackdropFrame>
+                  {softGlow > 0 && (
+                    <div
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        backgroundColor: '#FFF1F3',
+                        opacity: Math.min(0.32, softGlow * 0.0032),
+                        mixBlendMode: 'soft-light',
+                      }}
+                    />
+                  )}
+                  {activeFilter.tintColor && (
+                    <div
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        backgroundColor: activeFilter.tintColor,
+                        opacity: activeFilter.tintOpacity ?? 0.25,
+                        mixBlendMode:
+                          (activeFilter.tintBlend as React.CSSProperties['mixBlendMode']) ||
+                          'soft-light',
+                      }}
+                    />
+                  )}
+                </PhotoBackdropFrame>
+              </div>
 
-              {/* Pose Guide Silhouette & Rule-of-Thirds Overlay */}
+              {/* Pose Guide Silhouette & Rule-of-Thirds Overlay (hardware-composited above video) */}
               <PoseGuideOverlay
                 pose={poseGuideEnabled ? currentPose : null}
                 showGrid={showGrid}
               />
 
-              {/* Live Snapchat-style AR Lens Overlay */}
+              {/* Live AR Lens Overlay */}
               <CameraLensOverlay lensId={activeLens} />
 
-              {/* Pose Prompt Top Scrim */}
+              {/* Compact Top Pose Title Badge (never blocks the face) */}
               {poseGuideEnabled && currentPose && (
-                <div className="pointer-events-none absolute inset-x-0 top-0 p-3 bg-gradient-to-b from-black/65 via-black/25 to-transparent flex items-center justify-between gap-2 z-20">
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-white truncate">
-                      {poseMode === 'duo' ? 'Besties Pose' : 'Solo Pose'} · {currentPose.title}
-                    </div>
-                    <div className="text-[11px] text-white/85 truncate">
-                      {currentPose.tip}
+                <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-30">
+                  <div className="max-w-[85%] px-2.5 py-1 rounded-lg bg-[#2B1B1F]/70 backdrop-blur-xs text-[#FFF8EF]">
+                    <div className="text-[11px] font-semibold truncate">
+                      {poseMode === 'duo' ? 'Duo' : 'Solo'} · {currentPose.title}
                     </div>
                   </div>
                 </div>
               )}
-
-              {/* Snapchat-style Circular Lens Carousel overlaid at bottom of viewfinder */}
-              <div className="absolute inset-x-0 bottom-0 pt-10 pb-3 px-3 bg-gradient-to-t from-black/65 via-black/25 to-transparent flex flex-col items-center gap-2 z-20">
-                <div className="flex items-center gap-2.5 overflow-x-auto max-w-full px-2 py-1 studio-scroll">
-                  {CAMERA_LENSES.map((lens) => {
-                    const isSelected = activeLens === lens.id;
-                    return (
-                      <button
-                        key={lens.id}
-                        type="button"
-                        onClick={() => setActiveLens(lens.id)}
-                        title={`${lens.name} lens`}
-                        aria-label={`${lens.name} camera lens`}
-                        className="flex flex-col items-center gap-1 shrink-0 cursor-pointer group"
-                      >
-                        <span
-                          className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all ${
-                            isSelected
-                              ? 'bg-white scale-110 ring-3 ring-[#C84B63] shadow-md'
-                              : 'bg-white/85 hover:bg-white hover:scale-105'
-                          }`}
-                        >
-                          <LensThumbnailIcon lensId={lens.id} />
-                        </span>
-                        <span
-                          className={`text-[10px] font-medium whitespace-nowrap drop-shadow-xs ${
-                            isSelected ? 'text-white font-semibold' : 'text-white/80'
-                          }`}
-                        >
-                          {lens.name}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
             </>
           ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#FFF8EF]">
-              <div className="w-14 h-14 rounded-2xl bg-white border border-[#E8C5CC] flex items-center justify-center mb-4 text-[#C84B63]">
-                <Camera className="w-7 h-7" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center p-5 sm:p-6 text-center bg-[#FFF8EF]">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border border-[#E8C5CC] flex items-center justify-center mb-3.5 text-[#C84B63]">
+                <Camera className="w-6 h-6 sm:w-7 sm:h-7" />
               </div>
               <h3 className="text-base font-semibold text-[#53363D] mb-1.5">
                 {cameraState === 'requesting'
                   ? 'Connecting your camera…'
                   : 'Ready to pose?'}
               </h3>
-              <p className="text-sm text-[#916C75] max-w-sm mb-5">
+              <p className="text-xs sm:text-sm text-[#916C75] max-w-sm mb-4">
                 {cameraState === 'requesting'
                   ? 'Please allow camera access in your browser prompt.'
                   : cameraError ||
                     'Start your webcam, upload favorite pictures, or try our sample studio portraits.'}
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
-                  onClick={startCamera}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#53363D] text-white text-sm font-medium hover:bg-[#3F272D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  onClick={() => startCamera(facingMode)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#53363D] text-white text-xs sm:text-sm font-medium hover:bg-[#3F272D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                   Retry Camera
@@ -921,7 +926,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E8C5CC] text-[#53363D] text-sm font-medium hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#E8C5CC] text-[#53363D] text-xs sm:text-sm font-medium hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
                   Upload Photos
@@ -930,7 +935,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   type="button"
                   onClick={handleLoadDemoClick}
                   disabled={demoLoading}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C84B63] text-white text-sm font-medium hover:bg-[#A93B50] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                  className="btn-cherry-capture inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[#FFF8EF] text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
                 >
                   <Sparkles className="w-4 h-4" />
                   {demoLoading ? 'Loading…' : 'Use Demo Portraits'}
@@ -962,69 +967,113 @@ export const CameraStage: React.FC<CameraStageProps> = ({
           )}
         </div>
 
-        {/* Pose Guide & Beauty Glow Control Bar */}
-        <div className="mt-4 pt-3.5 border-t border-[#E8C5CC] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 p-0.5 bg-[#F5DCE2] rounded-lg">
-              {(['solo', 'duo'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => {
-                    setPoseMode(m);
-                    setPoseIndex(0);
-                    setPoseGuideEnabled(true);
-                  }}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    poseMode === m && poseGuideEnabled
-                      ? 'bg-white text-[#53363D] shadow-xs'
-                      : 'text-[#916C75] hover:text-[#53363D]'
+        {/* Clean AR Lens Carousel BELOW Viewfinder (never hides face or pose guides on iPhone) */}
+        <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1 studio-scroll">
+          {CAMERA_LENSES.map((lens) => {
+            const isSelected = activeLens === lens.id;
+            return (
+              <button
+                key={lens.id}
+                type="button"
+                onClick={() => setActiveLens(lens.id)}
+                title={`${lens.name} lens`}
+                aria-label={`${lens.name} camera lens`}
+                className={`flex flex-col items-center gap-1 px-1.5 py-1 rounded-xl shrink-0 cursor-pointer transition-colors ${
+                  isSelected ? 'bg-[#F5DCE2]/80' : 'hover:bg-[#FFF8EF]'
+                }`}
+              >
+                <span
+                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all border ${
+                    isSelected
+                      ? 'bg-white border-[#C84B63] ring-2 ring-[#C84B63]/30 shadow-xs'
+                      : 'bg-white border-[#E8C5CC]'
                   }`}
                 >
-                  {m === 'solo' ? 'Solo Poses' : 'Besties / Duo'}
-                </button>
-              ))}
+                  <LensThumbnailIcon lensId={lens.id} />
+                </span>
+                <span
+                  className={`text-[10px] whitespace-nowrap ${
+                    isSelected ? 'text-[#C84B63] font-semibold' : 'text-[#916C75] font-medium'
+                  }`}
+                >
+                  {lens.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Pose Guide & Camera Polish Bar */}
+        <div className="mt-3 pt-3.5 border-t border-[#E8C5CC] space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 p-0.5 bg-[#F5DCE2] rounded-xl">
+                {(['solo', 'duo'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => {
+                      setPoseMode(m);
+                      setPoseIndex(0);
+                      setPoseGuideEnabled(true);
+                    }}
+                    className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      poseMode === m && poseGuideEnabled
+                        ? 'bg-white text-[#53363D] shadow-xs'
+                        : 'text-[#916C75] hover:text-[#53363D]'
+                    }`}
+                  >
+                    {m === 'solo' ? 'Solo Poses' : 'Besties / Duo'}
+                  </button>
+                ))}
+              </div>
+
+              {poseGuideEnabled && currentPose && (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPoseIndex((i) => (i - 1 + modePoses.length) % modePoses.length)
+                    }
+                    aria-label="Previous pose"
+                    className="p-1.5 rounded-lg border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D] cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="px-1.5 text-xs font-medium text-[#53363D] whitespace-nowrap">
+                    {currentPose.title}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPoseIndex((i) => (i + 1) % modePoses.length)}
+                    aria-label="Next pose"
+                    className="p-1.5 rounded-lg border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D] cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPoseIndex((i) => (i + 1 + Math.floor(Math.random() * (modePoses.length - 1))) % modePoses.length)
+                    }
+                    title="Shuffle pose idea"
+                    aria-label="Shuffle pose idea"
+                    className="p-1.5 rounded-lg border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#C84B63] cursor-pointer"
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
 
             {poseGuideEnabled && currentPose && (
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPoseIndex((i) => (i - 1 + modePoses.length) % modePoses.length)
-                  }
-                  aria-label="Previous pose"
-                  className="p-1.5 rounded-lg border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D] cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <span className="px-2 text-xs font-medium text-[#53363D] whitespace-nowrap">
-                  {currentPose.title}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPoseIndex((i) => (i + 1) % modePoses.length)}
-                  aria-label="Next pose"
-                  className="p-1.5 rounded-lg border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D] cursor-pointer"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPoseIndex((i) => (i + 1 + Math.floor(Math.random() * (modePoses.length - 1))) % modePoses.length)
-                  }
-                  title="Shuffle pose idea"
-                  aria-label="Shuffle pose idea"
-                  className="p-1.5 rounded-lg border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#C84B63] cursor-pointer"
-                >
-                  <Shuffle className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              <p className="text-[11px] text-[#916C75] truncate max-w-full sm:max-w-[260px]">
+                {currentPose.tip}
+              </p>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {/* Live Camera Zoom */}
             <div
               className="flex items-center gap-0.5 p-0.5 bg-[#F5DCE2] rounded-lg"
@@ -1075,9 +1124,9 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 ml-auto">
               <label htmlFor="booth-soft-glow" className="text-xs font-medium text-[#916C75] whitespace-nowrap">
-                Soft Glow
+                Glow
               </label>
               <input
                 id="booth-soft-glow"
@@ -1419,8 +1468,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
       </div>
 
       {/* Right: Photo Slots Tray */}
-      <div className="lg:col-span-4 bg-[#FFF1F3]/95 backdrop-blur-md rounded-3xl border border-[#E8C5CC] p-5 sm:p-6 shadow-[0_18px_40px_-20px_rgba(83,54,61,0.16)]">
-        <div className="flex items-center justify-between gap-3 mb-4">
+      <div className="lg:col-span-4 bg-[#FFF1F3]/95 backdrop-blur-md rounded-3xl border border-[#E8C5CC] p-4 sm:p-6 shadow-[0_18px_40px_-20px_rgba(83,54,61,0.16)]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4">
           <div>
             <h2 className="font-display text-xl font-bold tracking-tight text-[#53363D]">
               Your Film Roll

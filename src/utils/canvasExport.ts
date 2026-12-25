@@ -16,7 +16,6 @@ import {
 import { buildStickerSvgMarkup, STICKER_LIBRARY } from '../components/StickerSvg';
 import {
   drawPatternOnCanvas,
-  drawPhotoBackgroundOnCanvas,
   drawPhotoSlotWithBackdrop,
 } from './backgroundCanvas';
 
@@ -212,6 +211,17 @@ export async function renderStripToDataUrl({
   dateFormat = 'full',
   scale = 2.4,
 }: RenderStripOptions): Promise<string> {
+  try {
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      await Promise.race([
+        document.fonts.ready,
+        new Promise((r) => window.setTimeout(r, 800)),
+      ]);
+    }
+  } catch {
+    // Proceed even if fonts API times out
+  }
+
   const width = Math.round(template.canvasWidth * scale);
   const height = Math.round(template.canvasHeight * scale);
 
@@ -594,86 +604,11 @@ export async function renderStoryWallpaperToDataUrl(
     ...options,
     scale: options.scale ?? 2.2,
   });
-  const stripImg = await loadImageElement(stripDataUrl);
-
-  const w = 1080;
-  const h = 1920;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return stripDataUrl;
-
-  if (options.photoBg) {
-    drawPhotoBackgroundOnCanvas(ctx, options.photoBg, 0, 0, w, h, 2.2);
-  } else {
-    drawFramePattern(ctx, options.theme, w, h, 2.2);
-  }
-
-  // Dreamy vanilla-cream, blush & buttercream wash so the centered strip stands out cleanly
-  const veil = ctx.createLinearGradient(0, 0, w, h);
-  veil.addColorStop(0, 'rgba(255, 248, 239, 0.42)');
-  veil.addColorStop(0.5, 'rgba(245, 220, 226, 0.24)');
-  veil.addColorStop(1, 'rgba(245, 229, 185, 0.34)');
-  ctx.fillStyle = veil;
-  ctx.fillRect(0, 0, w, h);
-
-  const topGlow = ctx.createRadialGradient(w * 0.25, h * 0.18, 20, w * 0.25, h * 0.18, 520);
-  topGlow.addColorStop(0, 'rgba(255, 248, 239, 0.5)');
-  topGlow.addColorStop(1, 'rgba(255, 248, 239, 0)');
-  ctx.fillStyle = topGlow;
-  ctx.fillRect(0, 0, w, h);
-
-  // Subtle top brand logo label
-  ctx.save();
-  ctx.textAlign = 'center';
-  ctx.fillStyle = options.theme.textColor || '#53363D';
-  ctx.globalAlpha = 0.85;
-  ctx.font = '700 30px "Playfair Display", Georgia, serif';
-  ctx.fillText('KISS & CAPTURE', w / 2, 114);
-  ctx.globalAlpha = 0.72;
-  ctx.font = '600 28px "Caveat", cursive';
-  ctx.fillStyle = '#C84B63';
-  ctx.fillText('Love at first flash.', w / 2, 152);
-  ctx.restore();
-
-  // Center the decorated strip cleanly within Story safe zones
-  const maxStripW = w - 160;
-  const maxStripH = h - 440;
-  const ratio = Math.min(
-    maxStripW / stripImg.naturalWidth,
-    maxStripH / stripImg.naturalHeight
-  );
-  const drawW = stripImg.naturalWidth * ratio;
-  const drawH = stripImg.naturalHeight * ratio;
-  const drawX = (w - drawW) / 2;
-  const drawY = (h - drawH) / 2 + 8;
-
-  ctx.save();
-  ctx.shadowColor = 'rgba(83, 54, 61, 0.22)';
-  ctx.shadowBlur = 46;
-  ctx.shadowOffsetY = 18;
-  ctx.drawImage(stripImg, drawX, drawY, drawW, drawH);
-  ctx.restore();
-
-  // Subtle footer caption / credit
-  ctx.save();
-  ctx.textAlign = 'center';
-  ctx.fillStyle = options.theme.textColor || '#53363D';
-  ctx.globalAlpha = 0.82;
-  ctx.font = '600 32px "Playfair Display", Georgia, serif';
-  ctx.fillText(
-    options.caption.trim() || options.template.name,
-    w / 2,
-    h - 126,
-    w - 160
-  );
-  ctx.globalAlpha = 0.6;
-  ctx.font = '500 21px "DM Sans", sans-serif';
-  ctx.fillText('Created by summikaz', w / 2, h - 84);
-  ctx.restore();
-
-  return canvas.toDataURL('image/png');
+  const { composeInstagramStoryCard } = await import('./shareStrip');
+  return composeInstagramStoryCard(stripDataUrl, {
+    caption: options.caption,
+    templateName: options.template.name,
+  });
 }
 
 export function triggerPngDownload(dataUrl: string, filename: string) {

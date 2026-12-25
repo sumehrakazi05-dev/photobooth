@@ -248,6 +248,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
   onDuplicateText,
   onRemoveText,
 }) => {
+  const [templatesSubTab, setTemplatesSubTab] = useState<'layouts' | 'frame' | 'mood'>('layouts');
   const [templateCat, setTemplateCat] = useState<'all' | TemplateCategory>('all');
   const [templateSearch, setTemplateSearch] = useState('');
   const [filterCat, setFilterCat] = useState<'all' | FilterCategory>('all');
@@ -347,25 +348,55 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
       </div>
 
       <div className="p-5 sm:p-6 space-y-6">
-        {/* TEMPLATES TAB (108 Templates + 36 Frame Themes) */}
+        {/* TEMPLATES TAB — Clean 3-Sub-View Cohesive Studio */}
         {activeTab === 'templates' && (
-          <>
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[#53363D]">
-                  Photobooth Templates
-                </h3>
-                <div className="relative w-full sm:w-48">
-                  <Search className="w-3.5 h-3.5 text-[#916C75] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={templateSearch}
-                    onChange={(e) => setTemplateSearch(e.target.value)}
-                    placeholder="Search templates…"
-                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8C5CC] bg-[#FFF8EF] text-xs text-[#53363D] focus:outline-none focus:border-[#C84B63]"
-                  />
+          <div className="space-y-5">
+            {/* Calm 3-way sub-switcher so nothing feels cramped */}
+            <div className="flex items-center gap-1 p-1 bg-[#F5DCE2]/85 rounded-xl">
+              {(
+                [
+                  { id: 'layouts', label: 'Layouts' },
+                  { id: 'frame', label: 'Frame & Style' },
+                  { id: 'mood', label: 'Mood & Text' },
+                ] as const
+              ).map((sub) => (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => setTemplatesSubTab(sub.id)}
+                  className={`flex-1 px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    templatesSubTab === sub.id
+                      ? 'bg-white text-[#C84B63] shadow-xs'
+                      : 'text-[#916C75] hover:text-[#53363D]'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              ))}
+            </div>
+
+            {templatesSubTab === 'layouts' && (
+              <div className="space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#53363D]">
+                      Photobooth Layouts
+                    </h3>
+                    <p className="text-[11px] text-[#916C75]">
+                      {filteredTemplates.length} templates · active: {template.name}
+                    </p>
+                  </div>
+                  <div className="relative w-full sm:w-44">
+                    <Search className="w-3.5 h-3.5 text-[#916C75] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={templateSearch}
+                      onChange={(e) => setTemplateSearch(e.target.value)}
+                      placeholder="Search layouts…"
+                      className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8C5CC] bg-[#FFF8EF] text-xs text-[#53363D] focus:outline-none focus:border-[#C84B63]"
+                    />
+                  </div>
                 </div>
-              </div>
 
               <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg overflow-x-auto studio-scroll">
                 {TEMPLATE_CATEGORIES.map((cat) => (
@@ -384,7 +415,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[260px] overflow-y-auto pr-1 studio-scroll">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[430px] overflow-y-auto pr-1 studio-scroll">
                 {filteredTemplates.map((tpl) => {
                   const active = template.id === tpl.id;
                   const tplTheme = FRAME_THEMES.find((t) => t.id === tpl.defaultThemeId);
@@ -480,13 +511,16 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   );
                 })}
               </div>
-            </div>
+              </div>
+            )}
 
-            <div>
-              <h3 className="text-sm font-semibold text-[#53363D] mb-2.5">
-                Custom Frame Paper & Pattern
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[168px] overflow-y-auto pr-1 studio-scroll">
+            {templatesSubTab === 'frame' && (
+              <div className="space-y-5">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#53363D] mb-2.5">
+                    Frame Paper &amp; Pattern
+                  </h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[240px] overflow-y-auto pr-1 studio-scroll">
                 {FRAME_THEMES.map((item) => {
                   const active = theme.id === item.id;
                   return (
@@ -653,13 +687,78 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   </div>
                 </div>
               </div>
-            </div>
+              </div>
 
-            <div>
-              <h3 className="text-sm font-semibold text-[#53363D] mb-2">
-                One-Click Studio Mood Packs
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div className="space-y-4 pt-3 border-t border-[#E8C5CC]">
+                  <div>
+                    <label className="block text-sm font-semibold text-[#53363D] mb-2">
+                      Photo Slot Cutout Shape
+                    </label>
+                    <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-xl overflow-x-auto studio-scroll">
+                      {(
+                        [
+                          { id: 'auto', label: 'Auto' },
+                          { id: 'rect', label: 'Rect' },
+                          { id: 'heart', label: 'Heart ♥' },
+                          { id: 'circle', label: 'Circle' },
+                          { id: 'arch', label: 'Arch' },
+                        ] as const
+                      ).map((shapeOpt) => (
+                        <button
+                          key={shapeOpt.id}
+                          type="button"
+                          onClick={() => onChangeSlotShapeOverride(shapeOpt.id)}
+                          className={`flex-1 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            slotShapeOverride === shapeOpt.id
+                              ? 'bg-white text-[#C84B63] shadow-xs'
+                              : 'text-[#916C75] hover:text-[#53363D]'
+                          }`}
+                        >
+                          {shapeOpt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-[#53363D] mb-2">
+                      Edge Style
+                    </label>
+                    <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-xl">
+                      {(
+                        [
+                          { id: 'rounded', label: 'Soft' },
+                          { id: 'classic', label: 'Classic' },
+                          { id: 'scallop', label: 'Stitched' },
+                          { id: 'film', label: 'Film' },
+                        ] as const
+                      ).map((edge) => (
+                        <button
+                          key={edge.id}
+                          type="button"
+                          onClick={() => onSelectCornerStyle(edge.id)}
+                          className={`flex-1 px-2 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            cornerStyle === edge.id
+                              ? 'bg-white text-[#53363D] shadow-xs'
+                              : 'text-[#916C75] hover:text-[#53363D]'
+                          }`}
+                        >
+                          {edge.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {templatesSubTab === 'mood' && (
+              <div className="space-y-5">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#53363D] mb-2.5">
+                    One-Click Studio Mood Packs
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2.5">
                 {(
                   [
                     { id: 'coquette-lily', label: 'Coquette Lily', swatch: '#F5DCE2', dot: '#C84B63' },
@@ -695,122 +794,59 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               </div>
             </div>
 
-            <div className="space-y-4 pt-2 border-t border-[#E8C5CC]">
-              <div>
-                <label className="block text-sm font-semibold text-[#53363D] mb-2">
-                  Photo Slot Cutout Shape
-                </label>
-                <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg overflow-x-auto studio-scroll">
-                  {(
-                    [
-                      { id: 'auto', label: 'Auto' },
-                      { id: 'rect', label: 'Rect' },
-                      { id: 'heart', label: 'Heart ♥' },
-                      { id: 'circle', label: 'Circle' },
-                      { id: 'arch', label: 'Arch' },
-                    ] as const
-                  ).map((shapeOpt) => (
-                    <button
-                      key={shapeOpt.id}
-                      type="button"
-                      onClick={() => onChangeSlotShapeOverride(shapeOpt.id)}
-                      className={`flex-1 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        slotShapeOverride === shapeOpt.id
-                          ? 'bg-white text-[#A93B50] shadow-xs'
-                          : 'text-[#916C75] hover:text-[#53363D]'
-                      }`}
-                    >
-                      {shapeOpt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-[#53363D] mb-2">
-                    Edge Style
-                  </label>
-                  <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg">
-                    {(
-                      [
-                        { id: 'rounded', label: 'Soft' },
-                        { id: 'classic', label: 'Classic' },
-                        { id: 'scallop', label: 'Stitched' },
-                        { id: 'film', label: 'Film' },
-                      ] as const
-                    ).map((edge) => (
+                  <div className="pt-4 border-t border-[#E8C5CC]">
+                    <label className="block text-sm font-semibold text-[#53363D] mb-2">
+                      Stamps &amp; Frame Numbers
+                    </label>
+                    <div className="flex items-center gap-2">
                       <button
-                        key={edge.id}
                         type="button"
-                        onClick={() => onSelectCornerStyle(edge.id)}
-                        className={`flex-1 px-2 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                          cornerStyle === edge.id
-                            ? 'bg-white text-[#53363D] shadow-xs'
-                            : 'text-[#916C75] hover:text-[#53363D]'
+                        onClick={onToggleShowDate}
+                        className={`flex-1 px-3 py-2 rounded-xl border text-xs font-medium transition-colors text-center whitespace-nowrap cursor-pointer ${
+                          showDate
+                            ? 'border-[#C84B63]/35 bg-[#FFF8EF] text-[#C84B63]'
+                            : 'border-[#E8C5CC] bg-white text-[#916C75]'
                         }`}
                       >
-                        {edge.label}
+                        {showDate ? 'Date On' : 'Date Off'}
                       </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-[#53363D] mb-2">
-                    Stamps &amp; Numbers
-                  </label>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={onToggleShowDate}
-                      className={`flex-1 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors text-center whitespace-nowrap cursor-pointer ${
-                        showDate
-                          ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
-                          : 'border-[#E8C5CC] bg-white text-[#916C75]'
-                      }`}
-                    >
-                      {showDate ? 'Date On' : 'Date Off'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onToggleShowFrameNumbers}
-                      className={`flex-1 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors text-center whitespace-nowrap cursor-pointer ${
-                        showFrameNumbers
-                          ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
-                          : 'border-[#E8C5CC] bg-white text-[#916C75]'
-                      }`}
-                    >
-                      {showFrameNumbers ? '01 ♥ On' : '01 ♥ Off'}
-                    </button>
-                  </div>
-                  {showDate && (
-                    <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg mt-2">
-                      {(
-                        [
-                          { id: 'full', label: 'Full Date' },
-                          { id: 'dots', label: '26·12·10' },
-                          { id: 'brand', label: 'Studio Tag' },
-                        ] as const
-                      ).map((fmt) => (
-                        <button
-                          key={fmt.id}
-                          type="button"
-                          onClick={() => onChangeDateFormat(fmt.id)}
-                          className={`flex-1 px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                            dateFormat === fmt.id
-                              ? 'bg-white text-[#A93B50] shadow-xs'
-                              : 'text-[#916C75] hover:text-[#53363D]'
-                          }`}
-                        >
-                          {fmt.label}
-                        </button>
-                      ))}
+                      <button
+                        type="button"
+                        onClick={onToggleShowFrameNumbers}
+                        className={`flex-1 px-3 py-2 rounded-xl border text-xs font-medium transition-colors text-center whitespace-nowrap cursor-pointer ${
+                          showFrameNumbers
+                            ? 'border-[#C84B63]/35 bg-[#FFF8EF] text-[#C84B63]'
+                            : 'border-[#E8C5CC] bg-white text-[#916C75]'
+                        }`}
+                      >
+                        {showFrameNumbers ? '01 ♥ On' : '01 ♥ Off'}
+                      </button>
                     </div>
-                  )}
-                </div>
-              </div>
-            </div>
+                    {showDate && (
+                      <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-xl mt-2.5">
+                        {(
+                          [
+                            { id: 'full', label: 'Full Date' },
+                            { id: 'dots', label: '26·12·10' },
+                            { id: 'brand', label: 'Studio Tag' },
+                          ] as const
+                        ).map((fmt) => (
+                          <button
+                            key={fmt.id}
+                            type="button"
+                            onClick={() => onChangeDateFormat(fmt.id)}
+                            className={`flex-1 px-2 py-1.5 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                              dateFormat === fmt.id
+                                ? 'bg-white text-[#C84B63] shadow-xs'
+                                : 'text-[#916C75] hover:text-[#53363D]'
+                            }`}
+                          >
+                            {fmt.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
 
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
@@ -866,8 +902,10 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   </button>
                 ))}
               </div>
-            </div>
-          </>
+              </div>
+              </div>
+            )}
+          </div>
         )}
 
         {/* FILTERS TAB (108 Filters) */}

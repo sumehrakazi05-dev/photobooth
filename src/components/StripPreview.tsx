@@ -240,10 +240,12 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
     const handleUp = () => {
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
+      window.removeEventListener('pointercancel', handleUp);
     };
 
     window.addEventListener('pointermove', handleMove);
     window.addEventListener('pointerup', handleUp);
+    window.addEventListener('pointercancel', handleUp);
   };
 
   const startTransformItem = (
@@ -292,10 +294,12 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
     const handleUp = () => {
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
+      window.removeEventListener('pointercancel', handleUp);
     };
 
     window.addEventListener('pointermove', handleMove);
     window.addEventListener('pointerup', handleUp);
+    window.addEventListener('pointercancel', handleUp);
   };
 
   const allStrokes = activeStroke ? [...doodles, activeStroke] : doodles;
@@ -614,6 +618,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
           onPointerDown={handleDrawPointerDown}
           onPointerMove={handleDrawPointerMove}
           onPointerUp={handleDrawPointerUp}
+          onPointerCancel={handleDrawPointerUp}
           className={`absolute inset-0 w-full h-full ${
             isDrawingMode
               ? 'pointer-events-auto cursor-crosshair touch-none z-30'
@@ -685,7 +690,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                       onRemoveSticker(item.uid);
                     }}
                     aria-label="Remove sticker"
-                    className="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-[#53363D] text-white flex items-center justify-center shadow-sm hover:bg-[#C84B63] transition-colors cursor-pointer"
+                    className="absolute -top-3 -right-3 sm:-top-2.5 sm:-right-2.5 w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#53363D] text-white flex items-center justify-center shadow-sm hover:bg-[#C84B63] transition-colors cursor-pointer touch-none"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -696,9 +701,9 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                     }
                     aria-label="Resize and rotate sticker"
                     title="Drag to resize and rotate"
-                    className="absolute -bottom-2.5 -right-2.5 w-6 h-6 rounded-full bg-[#C84B63] text-white flex items-center justify-center shadow-sm cursor-nwse-resize"
+                    className="absolute -bottom-3 -right-3 sm:-bottom-2.5 sm:-right-2.5 w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#C84B63] text-white flex items-center justify-center shadow-sm cursor-nwse-resize touch-none"
                   >
-                    <RotateCw className="w-3 h-3" />
+                    <RotateCw className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                   </button>
                 </>
               )}
@@ -771,9 +776,9 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                       onRemoveText(overlay.uid);
                     }}
                     aria-label="Remove text"
-                    className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-[#53363D] text-white flex items-center justify-center shadow-sm hover:bg-[#C84B63] transition-colors cursor-pointer"
+                    className="absolute -top-3.5 -right-3.5 sm:-top-3 sm:-right-3 w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#53363D] text-white flex items-center justify-center shadow-sm hover:bg-[#C84B63] transition-colors cursor-pointer touch-none"
                   >
-                    <Trash2 className="w-3 h-3" />
+                    <Trash2 className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                   </button>
                   <button
                     type="button"
@@ -781,9 +786,9 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                       startTransformItem(e, 'text', overlay.uid, overlay.x, overlay.y)
                     }
                     aria-label="Resize and rotate text"
-                    className="absolute -bottom-3 -right-3 w-6 h-6 rounded-full bg-[#C84B63] text-white flex items-center justify-center shadow-sm cursor-nwse-resize"
+                    className="absolute -bottom-3.5 -right-3.5 sm:-bottom-3 sm:-right-3 w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#C84B63] text-white flex items-center justify-center shadow-sm cursor-nwse-resize touch-none"
                   >
-                    <RotateCw className="w-3 h-3" />
+                    <RotateCw className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                   </button>
                 </>
               )}
@@ -797,8 +802,8 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
         {isDrawingMode
           ? 'Drawing mode active — sketch directly over your strip'
           : selectedItem
-            ? 'Drag to move · Drag pink corner handle to resize or rotate'
-            : 'Click any sticker or text to move, resize, or rotate'}
+            ? 'Drag to move · Drag cherry corner handle to resize or rotate'
+            : 'Tap any sticker or text to move, resize, or rotate'}
       </p>
     </div>
   );

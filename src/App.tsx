@@ -1199,6 +1199,36 @@ export default function App() {
               type="button"
               onClick={() => {
                 setMode('design');
+                setDesignTab('templates');
+                setIsDrawingMode(false);
+              }}
+              className={`px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
+                mode === 'design' && designTab === 'templates'
+                  ? 'bg-[#FFF8EF] text-[#C84B63] font-semibold shadow-xs'
+                  : 'text-[#53363D]'
+              }`}
+            >
+              Templates
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('design');
+                setDesignTab('filters');
+                setIsDrawingMode(false);
+              }}
+              className={`px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
+                mode === 'design' && designTab === 'filters'
+                  ? 'bg-[#FFF8EF] text-[#C84B63] font-semibold shadow-xs'
+                  : 'text-[#53363D]'
+              }`}
+            >
+              Filters
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('design');
                 setDesignTab('backgrounds');
                 setIsDrawingMode(false);
               }}
@@ -1208,16 +1238,20 @@ export default function App() {
                   : 'text-[#53363D]'
               }`}
             >
-              Backgrounds
+              Backdrops
             </button>
             <button
               type="button"
               onClick={() => {
                 setMode('design');
-                if (designTab === 'backgrounds') setDesignTab('stickers');
+                setDesignTab('stickers');
+                setIsDrawingMode(false);
               }}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
-                mode === 'design' && designTab !== 'backgrounds'
+                mode === 'design' &&
+                (designTab === 'stickers' ||
+                  designTab === 'doodle' ||
+                  designTab === 'text')
                   ? 'bg-[#FFF8EF] text-[#C84B63] font-semibold shadow-xs'
                   : 'text-[#53363D]'
               }`}
@@ -1271,16 +1305,12 @@ export default function App() {
               onBtsVideoReady={handleBtsVideoReady}
             />
 
-            {/* Compact Layout Bar right below Booth Mode */}
-            <div className="bg-[#FFF1F3]/92 backdrop-blur-md rounded-2xl border border-[#E8C5CC] shadow-[0_12px_32px_-16px_rgba(83,54,61,0.14)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-              <div className="text-xs font-medium text-[#916C75]">
-                Curated Korean-booth strips, Polaroids, film filters &amp; vintage backdrops
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-[#53363D] mr-1">
-                  Quick Layout:
-                </span>
+            {/* Clean Single-Row Quick Layout Rail */}
+            <div className="bg-[#FFF1F3]/92 backdrop-blur-md rounded-2xl border border-[#E8C5CC] shadow-[0_12px_32px_-16px_rgba(83,54,61,0.14)] px-4 py-3.5 flex items-center gap-3">
+              <span className="text-xs font-semibold text-[#53363D] whitespace-nowrap shrink-0">
+                Layout:
+              </span>
+              <div className="flex items-center gap-2 overflow-x-auto flex-1 min-w-0 studio-scroll pb-0.5">
                 {[
                   BOOTH_TEMPLATES[0],
                   BOOTH_TEMPLATES[24],
@@ -1298,24 +1328,24 @@ export default function App() {
                       onClick={() => handleSelectTemplate(tpl)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                         template.id === tpl.id
-                          ? 'bg-[#F5DCE2] text-[#C84B63] border-[#EAB5C1] font-semibold'
+                          ? 'bg-[#F5DCE2] text-[#C84B63] border-[#C84B63]/40 font-semibold'
                           : 'bg-[#FFF8EF] text-[#53363D] border-[#E8C5CC] hover:bg-[#F5E5B9]/40'
                       }`}
                     >
                       {tpl.name}
                     </button>
                   ))}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('design');
-                    setDesignTab('templates');
-                  }}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#C84B63] hover:bg-[#F5DCE2]/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Browse All →
-                </button>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('design');
+                  setDesignTab('templates');
+                }}
+                className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#C84B63] hover:bg-[#F5DCE2]/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                All →
+              </button>
             </div>
           </div>
         )}
