@@ -279,7 +279,7 @@ export async function renderScrapbookSpreadToDataUrl(
   const textX = rightPageX + 68;
   const textMaxW = pageW - 116;
 
-  ctx.fillStyle = '#9D174D';
+  ctx.fillStyle = '#C84B63';
   ctx.font = '600 18px "JetBrains Mono", monospace';
   const dateStr = new Date(strip.createdAt).toLocaleDateString('en-US', {
     month: 'long',
@@ -292,8 +292,8 @@ export async function renderScrapbookSpreadToDataUrl(
     pageY + 72
   );
 
-  ctx.fillStyle = '#3B1826';
-  ctx.font = '700 36px "Fraunces", Georgia, serif';
+  ctx.fillStyle = '#53363D';
+  ctx.font = '700 36px "Playfair Display", Georgia, serif';
   ctx.fillText(
     strip.caption || strip.templateName || 'Sweet Memory',
     textX,
@@ -301,16 +301,16 @@ export async function renderScrapbookSpreadToDataUrl(
     textMaxW
   );
 
-  ctx.fillStyle = '#7A3E57';
+  ctx.fillStyle = '#916C75';
   ctx.font = '500 17px "DM Sans", sans-serif';
   const metaParts = [strip.templateName, strip.moodTag ? `Mood: ${strip.moodTag}` : null].filter(Boolean);
   ctx.fillText(metaParts.join(' · '), textX, pageY + 158, textMaxW);
 
   const noteBody =
     strip.journalNote?.trim() ||
-    'Saved in my MochiSnap keepsake scrapbook ♥';
-  ctx.fillStyle = '#4A2031';
-  ctx.font = '400 22px "Fraunces", Georgia, serif';
+    'Saved in my KISS & CAPTURE keepsake scrapbook — Love at first flash. ♥';
+  ctx.fillStyle = '#53363D';
+  ctx.font = '500 24px "Caveat", cursive';
   const lines = wrapTextLines(ctx, noteBody, textMaxW);
   let ly = pageY + 224;
   for (const line of lines.slice(0, 14)) {
@@ -319,11 +319,11 @@ export async function renderScrapbookSpreadToDataUrl(
   }
 
   // Footer signature
-  ctx.fillStyle = '#9D174D';
-  ctx.globalAlpha = 0.72;
-  ctx.font = '500 15px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#C84B63';
+  ctx.globalAlpha = 0.8;
+  ctx.font = '600 15px "Playfair Display", Georgia, serif';
   ctx.fillText(
-    'MochiSnap Scrapbook · Created by summikaz',
+    'KISS & CAPTURE · Created by summikaz',
     textX,
     pageY + pageH - 38
   );

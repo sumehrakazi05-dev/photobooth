@@ -77,10 +77,10 @@ export const ShareStripBar: React.FC<ShareStripBarProps> = ({
   return (
     <div className={compact ? 'space-y-2.5' : 'space-y-3'}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[#23191B]">
+        <span className="text-xs font-semibold text-[#53363D]">
           Share your photo strip
         </span>
-        <span className="text-[11px] text-[#6E5E61]">
+        <span className="text-[11px] text-[#916C75]">
           Insta · Snap · WhatsApp
         </span>
       </div>
@@ -90,7 +90,7 @@ export const ShareStripBar: React.FC<ShareStripBarProps> = ({
           type="button"
           onClick={() => handleShare('instagram')}
           disabled={busyPlatform !== null}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#FBCFE8] bg-[#FDF2F8] text-[#9D174D] text-xs font-semibold hover:bg-[#FCE7F3] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#F5DCE2] bg-[#FDF2F8] text-[#53363D] text-xs font-semibold hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
         >
           <InstagramGlyph className="w-3.5 h-3.5 shrink-0" />
           Instagram
@@ -120,7 +120,7 @@ export const ShareStripBar: React.FC<ShareStripBarProps> = ({
           type="button"
           onClick={() => handleShare('native')}
           disabled={busyPlatform !== null}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8DFD8] bg-white text-[#23191B] text-xs font-medium hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8C5CC] bg-white text-[#53363D] text-xs font-medium hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
         >
           <Share2 className="w-3.5 h-3.5 shrink-0" />
           More
@@ -128,7 +128,7 @@ export const ShareStripBar: React.FC<ShareStripBarProps> = ({
       </div>
 
       {outcome && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#E8DFD8] text-xs text-[#23191B]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#E8C5CC] text-xs text-[#53363D]">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <span className="w-5 h-5 rounded-full bg-[#DCFCE7] text-[#15803D] flex items-center justify-center shrink-0">
               <Check className="w-3 h-3" />
@@ -140,7 +140,7 @@ export const ShareStripBar: React.FC<ShareStripBarProps> = ({
               href={outcome.externalUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#23191B] text-white text-[11px] font-semibold hover:bg-[#3A2B2E] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#53363D] text-white text-[11px] font-semibold hover:bg-[#3F272D] transition-colors whitespace-nowrap shrink-0"
             >
               {outcome.externalLabel}
               <ExternalLink className="w-3 h-3" />

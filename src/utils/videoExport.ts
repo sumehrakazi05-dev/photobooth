@@ -250,27 +250,27 @@ export async function renderBoothMotionVideo(
       ctx.restore();
 
       // Caption chin
-      ctx.fillStyle = '#23191B';
-      ctx.font = '600 30px "Fraunces", Georgia, serif';
+      ctx.fillStyle = '#53363D';
+      ctx.font = '600 30px "Playfair Display", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillText(
-        options.caption.trim() || 'MochiSnap Booth',
+        options.caption.trim() || 'Love at first flash ♥',
         w / 2,
         py + slideH + 74,
         cardW - 48
       );
 
-      ctx.fillStyle = '#8B797C';
+      ctx.fillStyle = '#916C75';
       ctx.font = '500 18px "JetBrains Mono", monospace';
-      ctx.fillText('MOCHISNAP STUDIO', w / 2, py + slideH + 114);
+      ctx.fillText('KISS & CAPTURE', w / 2, py + slideH + 114);
     } else {
       // Final hero reveal of the full finished decorated photobooth strip
       const revealLocal = frameIdx - slideZoneFrames;
       const t = Math.min(1, revealLocal / 14);
       const easeOut = 1 - Math.pow(1 - t, 3);
 
-      ctx.fillStyle = options.theme.textColor || '#23191B';
-      ctx.font = '600 26px "Bricolage Grotesque", sans-serif';
+      ctx.fillStyle = options.theme.textColor || '#53363D';
+      ctx.font = '700 26px "Playfair Display", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillText(options.caption.trim() || options.template.name, w / 2, 66, w - 80);
 

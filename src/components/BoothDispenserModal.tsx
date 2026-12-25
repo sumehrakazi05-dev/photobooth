@@ -66,7 +66,7 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 bg-[#23191B]/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#53363D]/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
           onClick={onClose}
         >
           <motion.div
@@ -75,16 +75,16 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-[#FCF9F7] rounded-3xl border border-[#E8DFD8] shadow-2xl overflow-hidden my-auto"
+            className="w-full max-w-lg bg-[#FFF8EF] rounded-3xl border border-[#E8C5CC] shadow-2xl overflow-hidden my-auto"
           >
             {/* Photo Booth Top Dispenser Housing */}
-            <div className="bg-[#EFE6E0] px-6 pt-5 pb-4 border-b border-[#DFD2C9]">
+            <div className="bg-[#F5DCE2] px-6 pt-5 pb-4 border-b border-[#E8C5CC]">
               <div className="flex items-center justify-between gap-4 mb-3">
                 <div>
-                  <h3 className="font-display text-lg font-bold tracking-tight text-[#23191B]">
-                    MochiSnap Print Slot
+                  <h3 className="font-display text-lg font-bold tracking-tight text-[#53363D]">
+                    KISS &amp; CAPTURE Print Slot
                   </h3>
-                  <p className="text-xs text-[#6E5E61]">
+                  <p className="text-xs text-[#916C75]">
                     {dispensed
                       ? `${templateName} ready · PNG downloaded`
                       : 'Printing your photo roll…'}
@@ -95,7 +95,7 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close dispenser"
-                  className="p-2 rounded-xl text-[#6E5E61] hover:text-[#23191B] hover:bg-white/60 transition-colors cursor-pointer"
+                  className="p-2 rounded-xl text-[#916C75] hover:text-[#53363D] hover:bg-white/60 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -108,20 +108,20 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
             </div>
 
             {/* Ejection Tray Area (Clipped at top lip so photo emerges from the slot) */}
-            <div className="relative px-6 pb-5 pt-0 bg-gradient-to-b from-[#E5D9D1]/60 via-[#FCF9F7] to-[#FCF9F7] overflow-hidden">
+            <div className="relative px-6 pb-5 pt-0 bg-gradient-to-b from-[#E5D9D1]/60 via-[#FFF8EF] to-[#FFF8EF] overflow-hidden">
               {/* Top lip shadow cast onto emerging photo */}
               <div className="pointer-events-none relative z-20 h-4 -mx-6 bg-gradient-to-b from-black/15 to-transparent" />
 
               {btsVideoUrl && (
                 <div className="flex justify-center pt-1 pb-2">
-                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#EFE6E0]">
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F5DCE2]">
                     <button
                       type="button"
                       onClick={() => setViewMode('strip')}
                       className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         viewMode === 'strip'
-                          ? 'bg-white text-[#23191B] shadow-xs'
-                          : 'text-[#6E5E61] hover:text-[#23191B]'
+                          ? 'bg-white text-[#53363D] shadow-xs'
+                          : 'text-[#916C75] hover:text-[#53363D]'
                       }`}
                     >
                       Photo Print
@@ -131,8 +131,8 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                       onClick={() => setViewMode('bts')}
                       className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         viewMode === 'bts'
-                          ? 'bg-white text-[#BE123C] shadow-xs'
-                          : 'text-[#6E5E61] hover:text-[#23191B]'
+                          ? 'bg-white text-[#A93B50] shadow-xs'
+                          : 'text-[#916C75] hover:text-[#53363D]'
                       }`}
                     >
                       <Video className="w-3.5 h-3.5" />
@@ -150,7 +150,7 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                     autoPlay
                     loop
                     playsInline
-                    className="max-h-[38vh] w-auto rounded-xl shadow-[0_16px_38px_-12px_rgba(35,25,27,0.34)] border border-[#E8DFD8] bg-[#23191B]"
+                    className="max-h-[38vh] w-auto rounded-xl shadow-[0_16px_38px_-12px_rgba(35,25,27,0.34)] border border-[#E8C5CC] bg-[#53363D]"
                   />
                 ) : (
                   <motion.div
@@ -169,16 +169,16 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                     <img
                       src={stripDataUrl}
                       alt="Printed photobooth strip emerging from dispenser"
-                      className="max-h-[38vh] w-auto object-contain rounded-xl shadow-[0_16px_38px_-12px_rgba(35,25,27,0.34)] border border-[#E8DFD8]"
+                      className="max-h-[38vh] w-auto object-contain rounded-xl shadow-[0_16px_38px_-12px_rgba(35,25,27,0.34)] border border-[#E8C5CC]"
                     />
                   </motion.div>
                 )}
               </div>
 
               {/* Status & Quick Export Row */}
-              <div className="mt-4 pt-4 border-t border-[#EAE0D8] space-y-4">
+              <div className="mt-4 pt-4 border-t border-[#E8C5CC] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
-                  <div className="inline-flex items-center gap-2 text-xs font-medium text-[#23191B]">
+                  <div className="inline-flex items-center gap-2 text-xs font-medium text-[#53363D]">
                     {dispensed ? (
                       <>
                         <span className="w-5 h-5 rounded-full bg-[#DCFCE7] text-[#15803D] flex items-center justify-center shrink-0">
@@ -187,14 +187,14 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                         <span>Saved to your downloads</span>
                       </>
                     ) : (
-                      <span className="text-[#6E5E61]">Feeding photo paper…</span>
+                      <span className="text-[#916C75]">Feeding photo paper…</span>
                     )}
                   </div>
 
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6E5E61] hover:text-[#23191B] hover:bg-[#EFE6E0]/60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#916C75] hover:text-[#53363D] hover:bg-[#F5DCE2]/60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Back to Studio
                   </button>
@@ -204,7 +204,7 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                   <button
                     type="button"
                     onClick={onDownloadAgain}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E11D48] text-white text-xs font-semibold hover:bg-[#BE123C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="btn-cherry-capture flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-[#FFF8EF] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     Save PNG
@@ -214,7 +214,7 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                       type="button"
                       onClick={onDownloadDoubleSheet}
                       title="Download 2-up side-by-side cut sheet"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8DFD8] bg-white text-[#23191B] text-xs font-medium hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8C5CC] bg-white text-[#53363D] text-xs font-medium hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <Scissors className="w-3.5 h-3.5" />
                       2× Sheet
@@ -225,7 +225,7 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                       type="button"
                       onClick={onDownloadStoryWallpaper}
                       title="Download 9:16 Phone Wallpaper & Story graphic"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8DFD8] bg-white text-[#23191B] text-xs font-medium hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8C5CC] bg-white text-[#53363D] text-xs font-medium hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <Smartphone className="w-3.5 h-3.5" />
                       Story 9:16
@@ -236,7 +236,7 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                       type="button"
                       onClick={onExportGif}
                       disabled={gifExporting}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] text-xs font-semibold hover:bg-[#FFE4E6] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#EAB5C1] bg-[#FFF1F3] text-[#A93B50] text-xs font-semibold hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
                     >
                       <Film className="w-3.5 h-3.5" />
                       {gifExporting ? 'Making GIF…' : 'GIF'}
@@ -249,19 +249,19 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                         if (btsVideoUrl && viewMode === 'bts') {
                           triggerVideoDownload(
                             btsVideoUrl,
-                            `mochisnap-bts-${Date.now()}.${btsVideoExt}`
+                            `kiss-and-capture-bts-${Date.now()}.${btsVideoExt}`
                           );
                         } else if (onExportVideo) {
                           onExportVideo();
                         } else if (btsVideoUrl) {
                           triggerVideoDownload(
                             btsVideoUrl,
-                            `mochisnap-bts-${Date.now()}.${btsVideoExt}`
+                            `kiss-and-capture-bts-${Date.now()}.${btsVideoExt}`
                           );
                         }
                       }}
                       disabled={videoExporting}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] text-xs font-semibold hover:bg-[#FFE4E6] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#EAB5C1] bg-[#FFF1F3] text-[#A93B50] text-xs font-semibold hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
                     >
                       <Video className="w-3.5 h-3.5" />
                       {videoExporting
@@ -275,7 +275,7 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                     <button
                       type="button"
                       onClick={onCopyPng}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8DFD8] bg-white text-[#23191B] text-xs font-medium hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8C5CC] bg-white text-[#53363D] text-xs font-medium hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {copied ? (
                         <Check className="w-3.5 h-3.5 text-[#15803D]" />
@@ -288,7 +288,7 @@ export const BoothDispenserModal: React.FC<BoothDispenserModalProps> = ({
                 </div>
 
                 {/* Social Share Options (Instagram, Snapchat, WhatsApp) */}
-                <div className="pt-3 border-t border-[#EAE0D8]">
+                <div className="pt-3 border-t border-[#E8C5CC]">
                   <ShareStripBar
                     dataUrl={stripDataUrl}
                     templateName={templateName}

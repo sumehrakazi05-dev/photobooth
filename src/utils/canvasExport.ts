@@ -55,14 +55,14 @@ export function formatBoothDateStamp(format: DateStampFormat = 'full'): string {
     return `${yy} · ${mm} · ${dd} ♥`;
   }
   if (format === 'brand') {
-    return 'MochiSnap Studio ♥';
+    return 'KISS & CAPTURE ♥';
   }
   const dateLabel = now.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
   });
-  return `${dateLabel} · MochiSnap`;
+  return `${dateLabel} · KISS & CAPTURE`;
 }
 
 function loadImageElement(src: string): Promise<HTMLImageElement> {
@@ -182,9 +182,9 @@ function drawFramePattern(
 }
 
 function getFontFamily(style: CaptionFontStyle): string {
-  if (style === 'serif') return '"Fraunces", Georgia, serif';
+  if (style === 'serif') return 'italic 600 "Playfair Display", Georgia, serif';
   if (style === 'mono') return '"JetBrains Mono", monospace';
-  return '"Bricolage Grotesque", sans-serif';
+  return '"Caveat", cursive';
 }
 
 export async function renderStripToDataUrl({
@@ -610,32 +610,36 @@ export async function renderStoryWallpaperToDataUrl(
     drawFramePattern(ctx, options.theme, w, h, 2.2);
   }
 
-  // Dreamy pastel wash & bokeh glow so the centered strip always stands out cleanly
+  // Dreamy vanilla-cream, blush & buttercream wash so the centered strip stands out cleanly
   const veil = ctx.createLinearGradient(0, 0, w, h);
-  veil.addColorStop(0, 'rgba(255, 241, 246, 0.36)');
-  veil.addColorStop(0.5, 'rgba(255, 255, 255, 0.16)');
-  veil.addColorStop(1, 'rgba(243, 232, 255, 0.36)');
+  veil.addColorStop(0, 'rgba(255, 248, 239, 0.42)');
+  veil.addColorStop(0.5, 'rgba(245, 220, 226, 0.24)');
+  veil.addColorStop(1, 'rgba(245, 229, 185, 0.34)');
   ctx.fillStyle = veil;
   ctx.fillRect(0, 0, w, h);
 
   const topGlow = ctx.createRadialGradient(w * 0.25, h * 0.18, 20, w * 0.25, h * 0.18, 520);
-  topGlow.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
-  topGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  topGlow.addColorStop(0, 'rgba(255, 248, 239, 0.5)');
+  topGlow.addColorStop(1, 'rgba(255, 248, 239, 0)');
   ctx.fillStyle = topGlow;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle top header label
+  // Subtle top brand logo label
   ctx.save();
   ctx.textAlign = 'center';
-  ctx.fillStyle = options.theme.textColor || '#23191B';
+  ctx.fillStyle = options.theme.textColor || '#53363D';
+  ctx.globalAlpha = 0.85;
+  ctx.font = '700 30px "Playfair Display", Georgia, serif';
+  ctx.fillText('KISS & CAPTURE', w / 2, 114);
   ctx.globalAlpha = 0.72;
-  ctx.font = '600 26px "JetBrains Mono", monospace';
-  ctx.fillText('MOCHISNAP · STORY EDITION', w / 2, 118);
+  ctx.font = '600 28px "Caveat", cursive';
+  ctx.fillStyle = '#C84B63';
+  ctx.fillText('Love at first flash.', w / 2, 152);
   ctx.restore();
 
   // Center the decorated strip cleanly within Story safe zones
   const maxStripW = w - 160;
-  const maxStripH = h - 420;
+  const maxStripH = h - 440;
   const ratio = Math.min(
     maxStripW / stripImg.naturalWidth,
     maxStripH / stripImg.naturalHeight
@@ -643,10 +647,10 @@ export async function renderStoryWallpaperToDataUrl(
   const drawW = stripImg.naturalWidth * ratio;
   const drawH = stripImg.naturalHeight * ratio;
   const drawX = (w - drawW) / 2;
-  const drawY = (h - drawH) / 2 - 12;
+  const drawY = (h - drawH) / 2 + 8;
 
   ctx.save();
-  ctx.shadowColor = 'rgba(35, 25, 27, 0.24)';
+  ctx.shadowColor = 'rgba(83, 54, 61, 0.22)';
   ctx.shadowBlur = 46;
   ctx.shadowOffsetY = 18;
   ctx.drawImage(stripImg, drawX, drawY, drawW, drawH);
@@ -655,18 +659,18 @@ export async function renderStoryWallpaperToDataUrl(
   // Subtle footer caption / credit
   ctx.save();
   ctx.textAlign = 'center';
-  ctx.fillStyle = options.theme.textColor || '#23191B';
-  ctx.globalAlpha = 0.78;
-  ctx.font = '600 32px "Fraunces", Georgia, serif';
+  ctx.fillStyle = options.theme.textColor || '#53363D';
+  ctx.globalAlpha = 0.82;
+  ctx.font = '600 32px "Playfair Display", Georgia, serif';
   ctx.fillText(
     options.caption.trim() || options.template.name,
     w / 2,
-    h - 130,
+    h - 126,
     w - 160
   );
-  ctx.globalAlpha = 0.58;
-  ctx.font = '500 22px "JetBrains Mono", monospace';
-  ctx.fillText('Created by summikaz', w / 2, h - 86);
+  ctx.globalAlpha = 0.6;
+  ctx.font = '500 21px "DM Sans", sans-serif';
+  ctx.fillText('Created by summikaz', w / 2, h - 84);
   ctx.restore();
 
   return canvas.toDataURL('image/png');

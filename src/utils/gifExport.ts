@@ -160,7 +160,7 @@ export async function renderAnimatedGifDataUrl({
   vignette = 0,
   filmGrain = false,
   frameDelayCs = 52,
-  caption = 'MochiSnap',
+  caption = 'KISS & CAPTURE',
 }: GifExportOptions): Promise<string | null> {
   const validPhotos = photos.filter((p): p is string => Boolean(p));
   if (validPhotos.length === 0) return null;
@@ -235,10 +235,10 @@ export async function renderAnimatedGifDataUrl({
 
     // Clean footer caption + pose index
     ctx.fillStyle = theme.textColor;
-    ctx.font = '600 14px "Bricolage Grotesque", sans-serif';
+    ctx.font = '600 14px "Playfair Display", Georgia, serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(caption.trim() || 'MochiSnap', pad, h - 22, imgW - 70);
+    ctx.fillText(caption.trim() || 'KISS & CAPTURE', pad, h - 22, imgW - 70);
 
     ctx.fillStyle = theme.subtleTextColor;
     ctx.font = '500 12px "JetBrains Mono", monospace';

@@ -8,8 +8,8 @@ import {
 } from '../types/photobooth';
 
 export const FRAME_THEMES: FrameTheme[] = [
-  { id: 'cream-paper', name: 'Cream Paper', bgColor: '#FFFDF9', patternType: 'none', patternColor: '#EFE6DE', textColor: '#2B1F22', subtleTextColor: '#8B797C', photoBorderColor: '#EAE0D8' },
-  { id: 'blush-gingham', name: 'Blush Gingham', bgColor: '#FFF6F8', patternType: 'gingham', patternColor: '#FBDCE5', textColor: '#5C1E31', subtleTextColor: '#A16073', photoBorderColor: '#FFFFFF' },
+  { id: 'cream-paper', name: 'Cream Paper', bgColor: '#FFF8EF', patternType: 'none', patternColor: '#E8C5CC', textColor: '#53363D', subtleTextColor: '#916C75', photoBorderColor: '#E8C5CC' },
+  { id: 'blush-gingham', name: 'Blush Gingham', bgColor: '#FFF1F3', patternType: 'gingham', patternColor: '#F5DCE2', textColor: '#53363D', subtleTextColor: '#916C75', photoBorderColor: '#FFF8EF' },
   { id: 'butter-polka', name: 'Butter Polka', bgColor: '#FFFBEB', patternType: 'polka', patternColor: '#FDE68A', textColor: '#523B12', subtleTextColor: '#9C7A3C', photoBorderColor: '#FFFFFF' },
   { id: 'sky-check', name: 'Sky Check', bgColor: '#F2F8FF', patternType: 'check', patternColor: '#DCEBFE', textColor: '#1E3A5F', subtleTextColor: '#6483AA', photoBorderColor: '#FFFFFF' },
   { id: 'matcha-stripe', name: 'Matcha Stripe', bgColor: '#F4FBF5', patternType: 'stripe', patternColor: '#DCF2E0', textColor: '#1E462A', subtleTextColor: '#5E8A6A', photoBorderColor: '#FFFFFF' },

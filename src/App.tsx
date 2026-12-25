@@ -68,7 +68,8 @@ import {
 import { buildAutoDecorations } from './utils/autoDecorate';
 import { playDispenseSound } from './utils/sound';
 
-const GALLERY_STORAGE_KEY = 'mochisnap_saved_strips_v1';
+const GALLERY_STORAGE_KEY = 'kiss_and_capture_saved_strips_v1';
+const LEGACY_GALLERY_STORAGE_KEY = 'mochisnap_saved_strips_v1';
 
 export default function App() {
   const [mode, setMode] = useState<StudioMode>('capture');
@@ -76,7 +77,7 @@ export default function App() {
 
   // Booth configuration
   const [template, setTemplate] = useState<BoothTemplate>(BOOTH_TEMPLATES[0]);
-  const [theme, setTheme] = useState<FrameTheme>(FRAME_THEMES[1]);
+  const [theme, setTheme] = useState<FrameTheme>(FRAME_THEMES[0]);
   const [cornerStyle, setCornerStyle] = useState<FrameCornerStyle>('rounded');
   const [slotShapeOverride, setSlotShapeOverride] =
     useState<SlotShapeOverride>('auto');
@@ -100,7 +101,7 @@ export default function App() {
   ]);
 
   // Footer & Decorations
-  const [caption, setCaption] = useState<string>('Sweetest Day ♥');
+  const [caption, setCaption] = useState<string>('Love at first flash ♥');
   const [captionFont, setCaptionFont] = useState<CaptionFontStyle>('serif');
   const [showDate, setShowDate] = useState<boolean>(true);
   const [dateFormat, setDateFormat] = useState<DateStampFormat>('full');
@@ -129,7 +130,7 @@ export default function App() {
     uid: string;
   } | null>(null);
   const [isDrawingMode, setIsDrawingMode] = useState<boolean>(false);
-  const [brushColor, setBrushColor] = useState<string>('#E11D48');
+  const [brushColor, setBrushColor] = useState<string>('#C84B63');
   const [brushWidthRatio, setBrushWidthRatio] = useState<number>(0.012);
 
   // Export & Gallery State
@@ -145,7 +146,9 @@ export default function App() {
   const [dispenserOpen, setDispenserOpen] = useState<boolean>(false);
   const [savedStrips, setSavedStrips] = useState<SavedStrip[]>(() => {
     try {
-      const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
+      const raw =
+        localStorage.getItem(GALLERY_STORAGE_KEY) ||
+        localStorage.getItem(LEGACY_GALLERY_STORAGE_KEY);
       return raw ? (JSON.parse(raw) as SavedStrip[]) : [];
     } catch {
       return [];
@@ -728,7 +731,7 @@ export default function App() {
         setDispenserOpen(true);
         playDispenseSound();
         window.setTimeout(() => {
-          triggerPngDownload(dataUrl, `mochisnap-${template.id}-${Date.now()}.png`);
+          triggerPngDownload(dataUrl, `kiss-and-capture-${template.id}-${Date.now()}.png`);
         }, 1450);
       } else {
         showToast('Saved to My Strips album');
@@ -817,7 +820,7 @@ export default function App() {
       });
       triggerPngDownload(
         sheetUrl,
-        `mochisnap-2x-sheet-${template.id}-${Date.now()}.png`
+        `kiss-and-capture-2x-sheet-${template.id}-${Date.now()}.png`
       );
       showToast('2× double-cut print sheet downloaded');
     } finally {
@@ -855,7 +858,7 @@ export default function App() {
       });
       triggerPngDownload(
         storyUrl,
-        `mochisnap-story-9x16-${template.id}-${Date.now()}.png`
+        `kiss-and-capture-story-9x16-${template.id}-${Date.now()}.png`
       );
       showToast('9:16 Story & Wallpaper PNG downloaded');
     } finally {
@@ -899,7 +902,7 @@ export default function App() {
         showToast('Copied strip image to clipboard');
         window.setTimeout(() => setCopiedNotice(false), 2000);
       } else {
-        triggerPngDownload(targetUrl, `mochisnap-${template.id}-${Date.now()}.png`);
+        triggerPngDownload(targetUrl, `kiss-and-capture-${template.id}-${Date.now()}.png`);
         showToast('Downloaded PNG (clipboard unavailable)');
       }
     } finally {
@@ -924,7 +927,7 @@ export default function App() {
         caption,
       });
       if (gifUrl) {
-        triggerPngDownload(gifUrl, `mochisnap-reel-${Date.now()}.gif`);
+        triggerPngDownload(gifUrl, `kiss-and-capture-reel-${Date.now()}.gif`);
         showToast('Animated GIF flipbook downloaded');
         window.setTimeout(() => URL.revokeObjectURL(gifUrl), 4000);
       }
@@ -947,7 +950,7 @@ export default function App() {
     if (btsIsLiveClip && btsVideoUrl) {
       triggerVideoDownload(
         btsVideoUrl,
-        `mochisnap-bts-live-${Date.now()}.${btsVideoExt}`
+        `kiss-and-capture-bts-live-${Date.now()}.${btsVideoExt}`
       );
       showToast('Live BTS video downloaded');
       return;
@@ -988,7 +991,7 @@ export default function App() {
         setBtsIsLiveClip(false);
         triggerVideoDownload(
           result.blobUrl,
-          `mochisnap-bts-reel-${Date.now()}.${result.ext}`
+          `kiss-and-capture-bts-reel-${Date.now()}.${result.ext}`
         );
         showToast('BTS motion video downloaded');
       } else {
@@ -1023,13 +1026,13 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#FFF0F6] text-[#3B1826] overflow-x-clip">
+    <div className="relative min-h-screen flex flex-col bg-[#FFF8EF] text-[#53363D] overflow-x-clip">
       <CuteStudioBackdrop />
 
-      {/* Top Navigation Bar — 3-Zone Contract in Pink Aesthetic */}
-      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#FFF0F6]/92 via-[#FFE3EF]/90 to-[#FFF0F6]/92 backdrop-blur-md border-b border-[#F9BFD6] shadow-[0_6px_24px_-12px_rgba(219,39,119,0.22)]">
+      {/* Top Navigation Bar — 3-Zone Contract in Vanilla Cream, Blush & Cherry Red */}
+      <header className="sticky top-0 z-40 bg-[#FFF8EF]/92 backdrop-blur-md border-b border-[#E8C5CC] shadow-[0_6px_24px_-14px_rgba(83,54,61,0.16)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
+          {/* Zone 1: Single-line KISS & CAPTURE Serif Logo */}
           <a
             href="#booth"
             onClick={(e) => {
@@ -1037,22 +1040,22 @@ export default function App() {
               setMode('capture');
               setIsDrawingMode(false);
             }}
-            className="font-display text-xl font-bold tracking-tight text-[#9D174D] hover:text-[#BE185D] transition-colors whitespace-nowrap shrink-0"
+            className="font-display text-lg sm:text-xl font-bold tracking-[0.06em] text-[#53363D] hover:text-[#C84B63] transition-colors whitespace-nowrap shrink-0"
           >
-            MochiSnap
+            KISS <span className="font-script text-2xl sm:text-[26px] font-semibold italic text-[#C84B63] tracking-normal mx-0.5">&amp;</span> CAPTURE
           </a>
 
           {/* Zone 2: Clean single-line text links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#7A3E57]">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#916C75]">
             <button
               type="button"
               onClick={() => {
                 setMode('capture');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-[#53363D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'capture'
-                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
+                  ? 'text-[#C84B63] font-semibold underline underline-offset-8 decoration-[#C84B63] decoration-2'
                   : ''
               }`}
             >
@@ -1065,9 +1068,9 @@ export default function App() {
                 setDesignTab('templates');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-[#53363D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'design' && designTab === 'templates'
-                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
+                  ? 'text-[#C84B63] font-semibold underline underline-offset-8 decoration-[#C84B63] decoration-2'
                   : ''
               }`}
             >
@@ -1080,9 +1083,9 @@ export default function App() {
                 setDesignTab('filters');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-[#53363D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'design' && designTab === 'filters'
-                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
+                  ? 'text-[#C84B63] font-semibold underline underline-offset-8 decoration-[#C84B63] decoration-2'
                   : ''
               }`}
             >
@@ -1095,9 +1098,9 @@ export default function App() {
                 setDesignTab('backgrounds');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-[#53363D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'design' && designTab === 'backgrounds'
-                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
+                  ? 'text-[#C84B63] font-semibold underline underline-offset-8 decoration-[#C84B63] decoration-2'
                   : ''
               }`}
             >
@@ -1110,12 +1113,12 @@ export default function App() {
                 setDesignTab('stickers');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-[#53363D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'design' &&
                 (designTab === 'stickers' ||
                   designTab === 'doodle' ||
                   designTab === 'text')
-                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
+                  ? 'text-[#C84B63] font-semibold underline underline-offset-8 decoration-[#C84B63] decoration-2'
                   : ''
               }`}
             >
@@ -1127,9 +1130,9 @@ export default function App() {
                 setMode('gallery');
                 setIsDrawingMode(false);
               }}
-              className={`hover:text-[#9D174D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-[#53363D] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === 'gallery'
-                  ? 'text-[#9D174D] font-semibold underline underline-offset-8 decoration-[#EC4899] decoration-2'
+                  ? 'text-[#C84B63] font-semibold underline underline-offset-8 decoration-[#C84B63] decoration-2'
                   : ''
               }`}
             >
@@ -1143,7 +1146,7 @@ export default function App() {
               type="button"
               onClick={handlePrimaryHeaderAction}
               disabled={exporting}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#EC4899] to-[#E11D48] text-white text-xs sm:text-sm font-semibold shadow-[0_6px_18px_-6px_rgba(236,72,153,0.55)] hover:from-[#DB2777] hover:to-[#BE123C] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+              className="btn-cherry-capture inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[#FFF8EF] text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
             >
               <Download className="w-4 h-4" />
               {exporting
@@ -1161,20 +1164,23 @@ export default function App() {
         {/* Compact Studio Sub-header & Mobile Nav */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#3B1826]">
+            <p className="font-script text-xl sm:text-2xl font-semibold text-[#C84B63] leading-none mb-1">
+              Love at first flash. 💋
+            </p>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#53363D]">
               {mode === 'capture'
-                ? 'Snap your photobooth roll'
+                ? 'Step inside the photo booth'
                 : mode === 'design'
-                  ? 'Style & decorate your print'
-                  : 'Your keepsake collection'}
+                  ? 'Style & decorate your strip'
+                  : 'Your keepsake journal'}
             </h1>
-            <p className="text-sm font-medium text-[#7A3E57] mt-1">
+            <p className="text-sm font-medium text-[#916C75] mt-1">
               {template.name} · {filter.name} filter · {theme.name}
             </p>
           </div>
 
           {/* Mobile mode switcher */}
-          <div className="flex md:hidden items-center gap-1 p-1 bg-[#FFE6F1]/90 backdrop-blur-xs border border-[#F9BFD6] rounded-xl overflow-x-auto max-w-full studio-scroll">
+          <div className="flex md:hidden items-center gap-1 p-1 bg-[#F5DCE2]/85 backdrop-blur-xs border border-[#E8C5CC] rounded-xl overflow-x-auto max-w-full studio-scroll">
             <button
               type="button"
               onClick={() => {
@@ -1183,8 +1189,8 @@ export default function App() {
               }}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
                 mode === 'capture'
-                  ? 'bg-white text-[#9D174D] font-semibold shadow-xs'
-                  : 'text-[#7A3E57]'
+                  ? 'bg-[#FFF8EF] text-[#C84B63] font-semibold shadow-xs'
+                  : 'text-[#53363D]'
               }`}
             >
               Booth
@@ -1198,8 +1204,8 @@ export default function App() {
               }}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
                 mode === 'design' && designTab === 'backgrounds'
-                  ? 'bg-white text-[#9D174D] font-semibold shadow-xs'
-                  : 'text-[#7A3E57]'
+                  ? 'bg-[#FFF8EF] text-[#C84B63] font-semibold shadow-xs'
+                  : 'text-[#53363D]'
               }`}
             >
               Backgrounds
@@ -1212,8 +1218,8 @@ export default function App() {
               }}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
                 mode === 'design' && designTab !== 'backgrounds'
-                  ? 'bg-white text-[#9D174D] font-semibold shadow-xs'
-                  : 'text-[#7A3E57]'
+                  ? 'bg-[#FFF8EF] text-[#C84B63] font-semibold shadow-xs'
+                  : 'text-[#53363D]'
               }`}
             >
               Decorate
@@ -1226,8 +1232,8 @@ export default function App() {
               }}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
                 mode === 'gallery'
-                  ? 'bg-white text-[#9D174D] font-semibold shadow-xs'
-                  : 'text-[#7A3E57]'
+                  ? 'bg-[#FFF8EF] text-[#C84B63] font-semibold shadow-xs'
+                  : 'text-[#53363D]'
               }`}
             >
               Saved ({savedStrips.length})
@@ -1266,13 +1272,13 @@ export default function App() {
             />
 
             {/* Compact Layout Bar right below Booth Mode */}
-            <div className="bg-white/92 backdrop-blur-md rounded-2xl border border-[#F4D0DF] shadow-[0_12px_32px_-16px_rgba(225,29,72,0.16)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-              <div className="text-xs font-medium text-[#57454A]">
-                Curated templates, Polaroids, film filters & backdrops
+            <div className="bg-[#FFF1F3]/92 backdrop-blur-md rounded-2xl border border-[#E8C5CC] shadow-[0_12px_32px_-16px_rgba(83,54,61,0.14)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="text-xs font-medium text-[#916C75]">
+                Curated Korean-booth strips, Polaroids, film filters &amp; vintage backdrops
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-[#6E5E61] mr-1">
+                <span className="text-xs font-semibold text-[#53363D] mr-1">
                   Quick Layout:
                 </span>
                 {[
@@ -1290,10 +1296,10 @@ export default function App() {
                       key={tpl.id}
                       type="button"
                       onClick={() => handleSelectTemplate(tpl)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                         template.id === tpl.id
-                          ? 'bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3]'
-                          : 'bg-[#F5EFEA] text-[#6E5E61] hover:text-[#23191B]'
+                          ? 'bg-[#F5DCE2] text-[#C84B63] border-[#EAB5C1] font-semibold'
+                          : 'bg-[#FFF8EF] text-[#53363D] border-[#E8C5CC] hover:bg-[#F5E5B9]/40'
                       }`}
                     >
                       {tpl.name}
@@ -1305,7 +1311,7 @@ export default function App() {
                     setMode('design');
                     setDesignTab('templates');
                   }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#E11D48] hover:bg-[#FFF1F2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#C84B63] hover:bg-[#F5DCE2]/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Browse All →
                 </button>
@@ -1320,7 +1326,7 @@ export default function App() {
             {/* Left: Interactive Photo Strip Mat */}
             <div className="lg:col-span-6 xl:col-span-5 flex flex-col gap-4 lg:sticky lg:top-20">
               <div
-                className="relative overflow-hidden bg-white/88 backdrop-blur-md rounded-2xl border border-[#F4D0DF] shadow-[0_14px_34px_-18px_rgba(225,29,72,0.18)] p-5 sm:p-7 flex items-center justify-center transition-colors"
+                className="relative overflow-hidden bg-[#FFF1F3]/92 backdrop-blur-md rounded-2xl border border-[#E8C5CC] shadow-[0_14px_34px_-18px_rgba(83,54,61,0.16)] p-5 sm:p-7 flex items-center justify-center transition-colors"
                 style={
                   photoBg && (bgShape !== 'none' || bgApplyTarget !== 'photos')
                     ? { background: getPhotoBackgroundCss(photoBg) }
@@ -1383,9 +1389,9 @@ export default function App() {
               </div>
 
               {/* Organized 2-Row Action Card below preview */}
-              <div className="bg-white/92 backdrop-blur-md rounded-2xl border border-[#F4D0DF] shadow-[0_12px_32px_-16px_rgba(225,29,72,0.16)] p-3.5 sm:p-4 space-y-2.5">
+              <div className="bg-[#FFF1F3]/95 backdrop-blur-md rounded-2xl border border-[#E8C5CC] shadow-[0_12px_32px_-16px_rgba(83,54,61,0.14)] p-3.5 sm:p-4 space-y-2.5">
                 {/* Row 1: Editing & Canvas History */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#FCE7F3]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E8C5CC]/70">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -1393,7 +1399,7 @@ export default function App() {
                         setMode('capture');
                         setIsDrawingMode(false);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#FBF4F2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] text-xs font-medium text-[#53363D] hover:bg-[#F5DCE2]/60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <Camera className="w-3.5 h-3.5" />
                       Retake
@@ -1403,7 +1409,7 @@ export default function App() {
                       type="button"
                       onClick={handleLuckyMix}
                       title="Randomize template, filter, backdrop, and border stickers"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#EAB5C1] bg-[#F5DCE2]/75 text-xs font-semibold text-[#C84B63] hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <Shuffle className="w-3.5 h-3.5" />
                       Lucky Mix
@@ -1417,7 +1423,7 @@ export default function App() {
                       disabled={pastSnapshots.length === 0}
                       title="Undo decoration (Ctrl+Z)"
                       aria-label="Undo decoration"
-                      className="p-1.5 rounded-xl border border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B] disabled:opacity-35 cursor-pointer"
+                      className="p-1.5 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] text-[#916C75] hover:text-[#53363D] disabled:opacity-35 cursor-pointer"
                     >
                       <Undo2 className="w-3.5 h-3.5" />
                     </button>
@@ -1427,7 +1433,7 @@ export default function App() {
                       disabled={futureSnapshots.length === 0}
                       title="Redo decoration (Ctrl+Shift+Z)"
                       aria-label="Redo decoration"
-                      className="p-1.5 rounded-xl border border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B] disabled:opacity-35 cursor-pointer"
+                      className="p-1.5 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] text-[#916C75] hover:text-[#53363D] disabled:opacity-35 cursor-pointer"
                     >
                       <Redo2 className="w-3.5 h-3.5" />
                     </button>
@@ -1446,7 +1452,7 @@ export default function App() {
                         textOverlays.length === 0
                       }
                       title="Reset decorations"
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#6E5E61] hover:text-[#23191B] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] text-xs font-medium text-[#916C75] hover:text-[#53363D] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Reset
@@ -1462,7 +1468,7 @@ export default function App() {
                       onClick={handleExportGif}
                       disabled={gifExporting || filledCount === 0}
                       title="Export animated GIF flipbook of your frames"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#EAB5C1] bg-[#F5DCE2]/75 text-xs font-semibold text-[#C84B63] hover:bg-[#F5DCE2] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <Film className="w-3.5 h-3.5" />
                       {gifExporting ? 'GIF…' : 'GIF'}
@@ -1473,7 +1479,7 @@ export default function App() {
                       onClick={handleExportVideo}
                       disabled={videoExporting || (filledCount === 0 && !btsVideoUrl)}
                       title="Export or save Behind-The-Scenes video"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#EAB5C1] bg-[#F5DCE2]/75 text-xs font-semibold text-[#C84B63] hover:bg-[#F5DCE2] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <Video className="w-3.5 h-3.5" />
                       {videoExporting
@@ -1488,7 +1494,7 @@ export default function App() {
                       onClick={handleDownloadDoubleSheet}
                       disabled={exporting || filledCount === 0}
                       title="Download 2-up side-by-side cut sheet"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#FBF4F2] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] text-xs font-medium text-[#53363D] hover:bg-[#F5E5B9]/40 disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <Scissors className="w-3.5 h-3.5" />
                       2× Sheet
@@ -1499,7 +1505,7 @@ export default function App() {
                       onClick={handleDownloadStoryWallpaper}
                       disabled={exporting || filledCount === 0}
                       title="Download 9:16 Phone Wallpaper & Story graphic"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#FBF4F2] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] text-xs font-medium text-[#53363D] hover:bg-[#F5E5B9]/40 disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <Smartphone className="w-3.5 h-3.5" />
                       Story 9:16
@@ -1510,7 +1516,7 @@ export default function App() {
                       onClick={() => handleCopyStripPng(null)}
                       disabled={exporting || filledCount === 0}
                       title="Copy PNG to clipboard"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#FBF4F2] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] text-xs font-medium text-[#53363D] hover:bg-[#F5E5B9]/40 disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {copiedNotice ? (
                         <Check className="w-3.5 h-3.5 text-[#15803D]" />
@@ -1526,7 +1532,7 @@ export default function App() {
                       type="button"
                       onClick={() => handleSaveAndDownload(false)}
                       disabled={exporting || filledCount === 0}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8DFD8] bg-white text-xs sm:text-sm font-medium text-[#23191B] hover:bg-[#FBF4F2] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] text-xs sm:text-sm font-medium text-[#53363D] hover:bg-[#F5DCE2]/60 disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <BookmarkPlus className="w-4 h-4" />
                       Save
@@ -1536,7 +1542,7 @@ export default function App() {
                       type="button"
                       onClick={() => handleSaveAndDownload(true)}
                       disabled={exporting || filledCount === 0}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E11D48] text-white text-xs sm:text-sm font-semibold hover:bg-[#BE123C] shadow-xs disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="btn-cherry-capture inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[#FFF8EF] text-xs sm:text-sm font-semibold disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <Download className="w-4 h-4" />
                       {exporting ? 'Exporting…' : 'Download & Share'}
@@ -1669,7 +1675,7 @@ export default function App() {
           if (dispenserStripUrl) {
             triggerPngDownload(
               dispenserStripUrl,
-              `mochisnap-${template.id}-${Date.now()}.png`
+              `kiss-and-capture-${template.id}-${Date.now()}.png`
             );
           }
         }}
@@ -1690,19 +1696,21 @@ export default function App() {
       {savedNotice && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#23191B] text-white text-sm font-medium shadow-lg"
+          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#53363D] text-[#FFF8EF] text-sm font-medium shadow-lg"
         >
-          <Check className="w-4 h-4 text-[#FDA4AF]" />
+          <Check className="w-4 h-4 text-[#EAB5C1]" />
           {savedNotice}
         </div>
       )}
 
       {/* Clean Minimal Footer */}
-      <footer className="relative z-10 border-t border-[#F9BFD6] bg-gradient-to-r from-[#FFF0F6]/85 via-[#FFE3EF]/85 to-[#FFF0F6]/85 backdrop-blur-md mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 text-xs font-medium text-[#7A3E57]">
-          <span>MochiSnap Photo Booth Studio</span>
-          <span>Created by summikaz</span>
-          <span>Photos stay private in your browser</span>
+      <footer className="relative z-10 border-t border-[#E8C5CC] bg-[#F5DCE2]/55 backdrop-blur-md mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 text-xs font-medium text-[#53363D]">
+          <span className="font-display font-semibold tracking-[0.04em]">
+            KISS &amp; CAPTURE · <span className="font-script text-base font-medium text-[#C84B63] tracking-normal">Love at first flash.</span>
+          </span>
+          <span className="text-[#916C75]">Created by summikaz</span>
+          <span className="text-[#916C75]">Photos stay private in your browser</span>
         </div>
       </footer>
     </div>

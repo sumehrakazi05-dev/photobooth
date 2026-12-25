@@ -7,477 +7,353 @@ export const CuteStudioBackdrop: React.FC = () => {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       style={{
         background:
-          'linear-gradient(135deg, #FFF0F6 0%, #FFE0EE 28%, #FFD2E7 54%, #FFE6F2 78%, #FFF4F9 100%)',
+          'linear-gradient(145deg, #FFF8EF 0%, #FDF2EC 36%, #F9E6EA 68%, #FFF8EF 100%)',
       }}
     >
-      {/* Dainty pink sugar dot & pearl confetti texture */}
+      {/* Subtle vintage cotton paper texture */}
+      <div className="paper-grain-surface absolute inset-0 opacity-90" />
+
+      {/* Delicate dotted scrapbook stationery lines */}
       <div
-        className="absolute inset-0 opacity-65"
+        className="absolute inset-0 opacity-45"
         style={{
           backgroundImage:
-            'radial-gradient(rgba(255, 255, 255, 0.94) 1.6px, transparent 1.6px), radial-gradient(rgba(236, 72, 153, 0.22) 1.2px, transparent 1.2px)',
-          backgroundSize: '30px 30px, 30px 30px',
-          backgroundPosition: '0 0, 15px 15px',
+            'radial-gradient(rgba(200, 75, 99, 0.14) 1px, transparent 1px)',
+          backgroundSize: '36px 36px',
         }}
       />
 
-      {/* Luminous pink aesthetic watercolor aurora orbs */}
+      {/* Soft blush & buttercream watercolor ambient orbs */}
       <div
-        className="animate-studio-blob-a absolute -top-28 -left-24 h-[460px] w-[460px] rounded-full opacity-80 blur-3xl"
+        className="animate-studio-blob-a absolute -top-32 -left-24 h-[460px] w-[460px] rounded-full opacity-75 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, #FFA8CC 0%, #FFD6E8 52%, transparent 76%)',
+            'radial-gradient(circle, #F5DCE2 0%, #F9E7EA 52%, transparent 76%)',
         }}
       />
       <div
-        className="animate-studio-blob-b absolute top-8 -right-28 h-[480px] w-[480px] rounded-full opacity-75 blur-3xl"
+        className="animate-studio-blob-b absolute top-10 -right-28 h-[480px] w-[480px] rounded-full opacity-65 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, #FF94C2 0%, #FFC9E2 54%, transparent 76%)',
+            'radial-gradient(circle, #F5E5B9 0%, #FBF1D6 50%, transparent 76%)',
         }}
       />
       <div
-        className="animate-studio-blob-a absolute top-[38%] -left-24 h-[380px] w-[380px] rounded-full opacity-70 blur-3xl"
+        className="animate-studio-blob-a absolute top-[44%] -left-28 h-[380px] w-[380px] rounded-full opacity-65 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, #FBB6CE 0%, #FFE3EE 54%, transparent 76%)',
+            'radial-gradient(circle, #EAB5C1 0%, #F5DCE2 50%, transparent 76%)',
         }}
       />
       <div
-        className="animate-studio-blob-b absolute -bottom-32 left-1/4 h-[430px] w-[430px] rounded-full opacity-75 blur-3xl"
+        className="animate-studio-blob-b absolute -bottom-28 right-8 h-[420px] w-[420px] rounded-full opacity-75 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, #FFADD2 0%, #FFDCEB 54%, transparent 76%)',
+            'radial-gradient(circle, #F5DCE2 0%, #FFF1F3 52%, transparent 76%)',
         }}
       />
       <div
-        className="animate-studio-blob-a absolute -bottom-24 -right-20 h-[420px] w-[420px] rounded-full opacity-80 blur-3xl"
+        className="animate-studio-blob-a absolute -bottom-32 left-1/4 h-[360px] w-[360px] rounded-full opacity-55 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, #FFB8D8 0%, #FFE6F1 55%, transparent 76%)',
+            'radial-gradient(circle, #F5E5B9 0%, #FFF8EF 55%, transparent 76%)',
         }}
       />
 
-      {/* Floating Pink Ombre Rainbow & Fluffy Smiling Cloud — top left */}
+      {/* === VINTAGE 35MM FILM STRIP DECORATION (Top Right Margin) === */}
       <svg
-        viewBox="0 0 110 82"
-        className="animate-studio-cloud absolute top-20 left-2 sm:left-6 w-20 sm:w-24 h-auto opacity-80"
+        viewBox="0 0 88 220"
+        className="animate-studio-float-b hidden lg:block absolute top-24 right-4 xl:right-8 w-16 h-auto opacity-30 rotate-12"
         fill="none"
       >
+        <rect x="4" y="4" width="80" height="212" rx="8" fill="#53363D" />
+        {/* Sprocket holes left & right */}
+        {Array.from({ length: 8 }).map((_, i) => (
+          <React.Fragment key={i}>
+            <rect x="10" y={16 + i * 25} width="8" height="12" rx="2" fill="#FFF8EF" />
+            <rect x="70" y={16 + i * 25} width="8" height="12" rx="2" fill="#FFF8EF" />
+          </React.Fragment>
+        ))}
+        {/* Film frames */}
+        <rect x="24" y="16" width="40" height="54" rx="3" fill="#F5DCE2" />
+        <rect x="24" y="83" width="40" height="54" rx="3" fill="#F5E5B9" />
+        <rect x="24" y="150" width="40" height="54" rx="3" fill="#FFF1F3" />
+        {/* Tiny heart inside middle frame */}
         <path
-          d="M18 52C18 32 34 18 54 18C74 18 90 32 90 52"
-          stroke="#F43F5E"
+          d="M44 116C44 116 34 109.5 34 102.5C34 99.5 36.5 97 39.5 97C41.4 97 43 98.1 44 99.6C45 98.1 46.6 97 48.5 97C51.5 97 54 99.5 54 102.5C54 109.5 44 116 44 116Z"
+          fill="#C84B63"
+          fillOpacity="0.6"
+        />
+      </svg>
+
+      {/* === VINTAGE FILM STRIP DECORATION (Bottom Left Margin) === */}
+      <svg
+        viewBox="0 0 88 180"
+        className="animate-studio-float-a hidden lg:block absolute bottom-14 left-3 xl:left-7 w-14 h-auto opacity-28 -rotate-12"
+        fill="none"
+      >
+        <rect x="4" y="4" width="80" height="172" rx="8" fill="#53363D" />
+        {Array.from({ length: 6 }).map((_, i) => (
+          <React.Fragment key={i}>
+            <rect x="10" y={18 + i * 26} width="8" height="12" rx="2" fill="#FFF8EF" />
+            <rect x="70" y={18 + i * 26} width="8" height="12" rx="2" fill="#FFF8EF" />
+          </React.Fragment>
+        ))}
+        <rect x="24" y="20" width="40" height="62" rx="3" fill="#FFF1F3" />
+        <rect x="24" y="96" width="40" height="62" rx="3" fill="#F5DCE2" />
+      </svg>
+
+      {/* === SUBTLE LIPSTICK KISS MARK (Upper Left Margin) === */}
+      <svg
+        viewBox="0 0 96 64"
+        className="animate-studio-float-c absolute top-28 left-4 sm:left-10 w-16 sm:w-20 h-auto opacity-32 -rotate-12"
+        fill="none"
+      >
+        {/* Upper lip */}
+        <path
+          d="M12 31C20 18 33 15 41 21C44 23.5 46.5 23.5 48 21C49.5 23.5 52 23.5 55 21C63 15 76 18 84 31C72 28 62 32 48 31C34 32 24 28 12 31Z"
+          fill="#C84B63"
+        />
+        {/* Lower lip */}
+        <path
+          d="M15 35C27 33 38 35 48 34C58 35 69 33 81 35C73 49 60 55 48 53C36 55 23 49 15 35Z"
+          fill="#C84B63"
+        />
+        {/* Lip sheen highlights */}
+        <path
+          d="M31 41C35 44 41 45 45 44"
+          stroke="#FFF8EF"
           strokeOpacity="0.65"
-          strokeWidth="6.5"
+          strokeWidth="2.4"
           strokeLinecap="round"
         />
         <path
-          d="M25 52C25 36 38 25 54 25C70 25 83 36 83 52"
-          stroke="#F472B6"
-          strokeOpacity="0.75"
-          strokeWidth="6.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M32 52C32 40 42 32 54 32C66 32 76 40 76 52"
-          stroke="#F9A8D4"
-          strokeWidth="6.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M39 52C39 44 46 39 54 39C62 39 69 44 69 52"
-          stroke="#FBCFE8"
-          strokeWidth="6"
-          strokeLinecap="round"
-        />
-        <path
-          d="M28 68H82C88.5 68 93 63.5 93 57.5C93 52.2 89.2 47.8 84 47C82.4 40.5 76.4 36 69.5 36C65.2 36 61.4 37.8 58.7 40.7C55.8 38.4 52.1 37 48 37C39.2 37 32 43.8 31.4 52.5C25.5 53 21 57.6 21 63C21 65.8 23.8 68 28 68Z"
-          fill="#FFF8FB"
-          stroke="#EC4899"
+          d="M55 44C60 43 64 41 67 39"
+          stroke="#FFF8EF"
+          strokeOpacity="0.55"
           strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        <circle cx="46" cy="57" r="2.6" fill="#F9A8D4" />
-        <circle cx="67" cy="57" r="2.6" fill="#F9A8D4" />
-        <circle cx="51" cy="54" r="1.4" fill="#831843" />
-        <circle cx="62" cy="54" r="1.4" fill="#831843" />
-        <path
-          d="M54.5 56.5C55.5 58 57.5 58 58.5 56.5"
-          stroke="#831843"
-          strokeWidth="1.5"
           strokeLinecap="round"
         />
       </svg>
 
-      {/* Floating Coquette Satin Pink Ribbon Bow — upper left margin */}
+      {/* === SUBTLE LIPSTICK KISS MARK (Lower Right Margin) === */}
+      <svg
+        viewBox="0 0 96 64"
+        className="animate-studio-float-a hidden sm:block absolute bottom-28 right-6 sm:right-14 w-14 sm:w-16 h-auto opacity-28 rotate-12"
+        fill="none"
+      >
+        <path
+          d="M12 31C20 18 33 15 41 21C44 23.5 46.5 23.5 48 21C49.5 23.5 52 23.5 55 21C63 15 76 18 84 31C72 28 62 32 48 31C34 32 24 28 12 31Z"
+          fill="#C84B63"
+        />
+        <path
+          d="M15 35C27 33 38 35 48 34C58 35 69 33 81 35C73 49 60 55 48 53C36 55 23 49 15 35Z"
+          fill="#C84B63"
+        />
+        <path
+          d="M31 41C35 44 41 45 45 44"
+          stroke="#FFF8EF"
+          strokeOpacity="0.6"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      {/* === SATIN COQUETTE RIBBON BOW (Top Right-Center) === */}
+      <svg
+        viewBox="0 0 88 64"
+        className="animate-studio-float-a absolute top-20 right-16 sm:right-28 w-14 sm:w-16 h-auto opacity-70 rotate-6"
+        fill="none"
+      >
+        <path
+          d="M42 29C35 40 27 48 22 54M46 29C53 40 61 48 66 54"
+          stroke="#C84B63"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M41 27C28 12 10 13 10 25C10 35 27 36 41 29Z"
+          fill="#EAB5C1"
+          stroke="#C84B63"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M47 27C60 12 78 13 78 25C78 35 61 36 47 29Z"
+          fill="#EAB5C1"
+          stroke="#C84B63"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <circle
+          cx="44"
+          cy="28"
+          r="5.5"
+          fill="#F5DCE2"
+          stroke="#C84B63"
+          strokeWidth="1.9"
+        />
+      </svg>
+
+      {/* === SWEET CHERRIES ILLUSTRATION (Mid Left Margin) === */}
+      <svg
+        viewBox="0 0 74 74"
+        className="animate-studio-float-b hidden md:block absolute top-[48%] left-4 w-14 h-auto opacity-68 -rotate-6"
+        fill="none"
+      >
+        <path
+          d="M25 46C27 30 34 20 42 14C45 24 47 34 49 47"
+          stroke="#53363D"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M42 14C50 12 58 16 56 22C49 24 44 20 42 14Z"
+          fill="#F5E5B9"
+          stroke="#53363D"
+          strokeWidth="1.7"
+        />
+        <circle
+          cx="23"
+          cy="49"
+          r="10.5"
+          fill="#C84B63"
+          stroke="#53363D"
+          strokeWidth="1.8"
+        />
+        <circle
+          cx="49"
+          cy="51"
+          r="10.5"
+          fill="#C84B63"
+          stroke="#53363D"
+          strokeWidth="1.8"
+        />
+        <ellipse cx="19.5" cy="45" rx="2.8" ry="1.7" fill="#FFF8EF" fillOpacity="0.85" transform="rotate(-25 19.5 45)" />
+        <ellipse cx="45.5" cy="47" rx="2.8" ry="1.7" fill="#FFF8EF" fillOpacity="0.85" transform="rotate(-25 45.5 47)" />
+        {/* Tiny bow on stem */}
+        <path
+          d="M41 18C36 14 31 16 33 20C35 22 39 20 41 18ZM41 18C46 14 51 16 49 20C47 22 43 20 41 18Z"
+          fill="#EAB5C1"
+          stroke="#C84B63"
+          strokeWidth="1.2"
+        />
+      </svg>
+
+      {/* === CHERRIES ILLUSTRATION (Mid Right Margin) === */}
+      <svg
+        viewBox="0 0 74 74"
+        className="animate-studio-float-c hidden md:block absolute top-[54%] right-4 w-12 h-auto opacity-55 rotate-12"
+        fill="none"
+      >
+        <path
+          d="M25 46C27 30 34 20 42 14C45 24 47 34 49 47"
+          stroke="#53363D"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <circle cx="23" cy="49" r="10" fill="#EAB5C1" stroke="#C84B63" strokeWidth="1.8" />
+        <circle cx="49" cy="51" r="10" fill="#C84B63" stroke="#53363D" strokeWidth="1.8" />
+        <circle cx="19.5" cy="45.5" r="2.2" fill="#FFF8EF" fillOpacity="0.9" />
+        <circle cx="45.5" cy="47.5" r="2.2" fill="#FFF8EF" fillOpacity="0.85" />
+      </svg>
+
+      {/* === SATIN BOW (Bottom Left-Center) === */}
       <svg
         viewBox="0 0 80 56"
-        className="animate-studio-float-a hidden sm:block absolute top-40 left-6 lg:left-10 w-14 h-auto opacity-80"
+        className="animate-studio-float-b hidden sm:block absolute bottom-20 left-[14%] w-12 h-auto opacity-55 -rotate-8"
         fill="none"
       >
         <path
           d="M38 26C26 12 10 12 10 24C10 34 25 34 38 28Z"
-          fill="#FFC2DE"
-          stroke="#DB2777"
-          strokeWidth="2"
-          strokeLinecap="round"
+          fill="#F5E5B9"
+          stroke="#C84B63"
+          strokeWidth="1.8"
           strokeLinejoin="round"
         />
         <path
           d="M42 26C54 12 70 12 70 24C70 34 55 34 42 28Z"
-          fill="#FFC2DE"
-          stroke="#DB2777"
-          strokeWidth="2"
-          strokeLinecap="round"
+          fill="#F5E5B9"
+          stroke="#C84B63"
+          strokeWidth="1.8"
           strokeLinejoin="round"
         />
         <path
           d="M37 29C31 38 23 45 19 48M43 29C49 38 57 45 61 48"
-          stroke="#DB2777"
-          strokeWidth="2"
+          stroke="#C84B63"
+          strokeWidth="1.8"
           strokeLinecap="round"
         />
-        <circle
-          cx="40"
-          cy="27"
-          r="5"
-          fill="#F472B6"
-          stroke="#BE185D"
-          strokeWidth="1.8"
-        />
+        <circle cx="40" cy="27" r="4.5" fill="#EAB5C1" stroke="#C84B63" strokeWidth="1.6" />
       </svg>
 
-      {/* Floating Sakura Pink Lily Blossom — top right margin */}
+      {/* === TINY HEARTS & 4-POINT BUTTERCREAM/CHERRY STARS === */}
       <svg
-        viewBox="0 0 88 88"
-        className="animate-studio-float-b absolute top-20 right-3 sm:right-8 w-16 sm:w-20 h-auto opacity-80"
+        viewBox="0 0 36 34"
+        className="animate-studio-twinkle absolute top-36 left-[20%] w-4 h-4"
         fill="none"
       >
         <path
-          d="M44 10C52 24 52 35 44 44C36 35 36 24 44 10Z"
-          fill="#FFF0F7"
-          stroke="#EC4899"
-          strokeWidth="2"
-        />
-        <path
-          d="M44 78C52 64 52 53 44 44C36 53 36 64 44 78Z"
-          fill="#FFF0F7"
-          stroke="#EC4899"
-          strokeWidth="2"
-        />
-        <path
-          d="M10 44C24 36 35 36 44 44C35 52 24 52 10 44Z"
-          fill="#FFD6EA"
-          stroke="#EC4899"
-          strokeWidth="2"
-        />
-        <path
-          d="M78 44C64 36 53 36 44 44C53 52 64 52 78 44Z"
-          fill="#FFD6EA"
-          stroke="#EC4899"
-          strokeWidth="2"
-        />
-        <path
-          d="M21 21C32 25 38 32 44 44C32 38 25 32 21 21Z"
-          fill="#FBCFE8"
-          stroke="#DB2777"
-          strokeWidth="1.6"
-        />
-        <path
-          d="M67 67C56 63 50 56 44 44C56 50 63 56 67 67Z"
-          fill="#FBCFE8"
-          stroke="#DB2777"
-          strokeWidth="1.6"
-        />
-        <circle cx="44" cy="44" r="5" fill="#F472B6" />
-      </svg>
-
-      {/* Floating Pink Strawberry Milk Berry — mid left */}
-      <svg
-        viewBox="0 0 68 72"
-        className="animate-studio-float-c hidden md:block absolute top-[48%] left-4 w-12 h-auto opacity-80"
-        fill="none"
-      >
-        <path
-          d="M22 22C25 14 31 12 34 12C37 12 43 14 46 22C42 20 38 22 34 25C30 22 26 20 22 22Z"
-          fill="#FBCFE8"
-          stroke="#DB2777"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M16 32C16 22 24 19 34 19C44 19 52 22 52 32C52 46 40 60 34 60C28 60 16 46 16 32Z"
-          fill="#FF9EC4"
-          stroke="#E11D48"
-          strokeWidth="2"
-        />
-        <circle cx="27" cy="31" r="1.4" fill="#FFFDF9" />
-        <circle cx="34" cy="29" r="1.4" fill="#FFFDF9" />
-        <circle cx="41" cy="31" r="1.4" fill="#FFFDF9" />
-        <circle cx="29" cy="41" r="1.4" fill="#FFFDF9" />
-        <circle cx="39" cy="41" r="1.4" fill="#FFFDF9" />
-        <circle cx="34" cy="49" r="1.4" fill="#FFFDF9" />
-      </svg>
-
-      {/* Floating Pink Cherries — mid right */}
-      <svg
-        viewBox="0 0 68 68"
-        className="animate-studio-float-a hidden md:block absolute top-[46%] right-5 w-12 h-auto opacity-80"
-        fill="none"
-      >
-        <path
-          d="M24 41C24 26 32 16 40 12C43 22 44 30 45 41"
-          stroke="#BE185D"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M40 12C48 11 53 15 51 21C45 22 41 18 40 12Z"
-          fill="#FBCFE8"
-          stroke="#BE185D"
-          strokeWidth="1.6"
-        />
-        <circle
-          cx="22"
-          cy="45"
-          r="9"
-          fill="#FF9EBB"
-          stroke="#E11D48"
-          strokeWidth="2"
-        />
-        <circle
-          cx="45"
-          cy="47"
-          r="9"
-          fill="#F472B6"
-          stroke="#E11D48"
-          strokeWidth="2"
-        />
-        <circle cx="19" cy="42" r="2.2" fill="#FFFFFF" />
-        <circle cx="42" cy="44" r="2.2" fill="#FFFFFF" />
-      </svg>
-
-      {/* Floating Rose Tulip — bottom left */}
-      <svg
-        viewBox="0 0 76 76"
-        className="animate-studio-float-a absolute bottom-14 left-3 sm:left-10 w-14 sm:w-16 h-auto opacity-80"
-        fill="none"
-      >
-        <path
-          d="M38 40V64"
-          stroke="#DB2777"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M38 54C29 54 24 49 23 43C30 43 36 47 38 54Z"
-          fill="#FBCFE8"
-          stroke="#DB2777"
-          strokeWidth="1.6"
-        />
-        <path
-          d="M24 22C24 33 29 41 38 41C47 41 52 33 52 22L45 27L38 16L31 27L24 22Z"
-          fill="#FFA6CD"
-          stroke="#BE185D"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-      </svg>
-
-      {/* Floating Dainty Heart Postage Stamp — bottom left-center */}
-      <svg
-        viewBox="0 0 64 64"
-        className="animate-studio-float-c hidden lg:block absolute bottom-24 left-[16%] w-11 h-auto opacity-75"
-        fill="none"
-      >
-        <rect
-          x="6"
-          y="6"
-          width="52"
-          height="52"
-          rx="12"
-          fill="#FFF7FB"
-          fillOpacity="0.72"
-          stroke="#EC4899"
-          strokeWidth="1.8"
-          strokeDasharray="4 4"
-        />
-        <path
-          d="M32 46C32 46 18 37.5 18 27.5C18 23.2 21.4 20 25.4 20C28.1 20 30.5 21.4 32 23.7C33.5 21.4 35.9 20 38.6 20C42.6 20 46 23.2 46 27.5C46 37.5 32 46 32 46Z"
-          fill="#FF9EBB"
-          stroke="#E11D48"
-          strokeWidth="1.8"
-        />
-      </svg>
-
-      {/* Floating Pearl Pink Butterfly — bottom right */}
-      <svg
-        viewBox="0 0 72 72"
-        className="animate-studio-float-b absolute bottom-16 right-3 sm:right-10 w-14 sm:w-16 h-auto opacity-80"
-        fill="none"
-      >
-        <path
-          d="M35 35C24 22 12 21 12 31C12 39 24 41 35 36Z"
-          fill="#FFD6E8"
-          stroke="#DB2777"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M37 35C48 22 60 21 60 31C60 39 48 41 37 36Z"
-          fill="#FFD6E8"
-          stroke="#DB2777"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M35 37C26 42 18 49 22 54C26 59 34 50 35 38Z"
-          fill="#F9A8D4"
-          stroke="#BE185D"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M37 37C46 42 54 49 50 54C46 59 38 50 37 38Z"
-          fill="#F9A8D4"
-          stroke="#BE185D"
-          strokeWidth="1.8"
-        />
-        <line
-          x1="36"
-          y1="26"
-          x2="36"
-          y2="49"
-          stroke="#831843"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-      </svg>
-
-      {/* Rosy Bunny Puff — bottom right-center */}
-      <svg
-        viewBox="0 0 64 68"
-        className="animate-studio-float-a hidden lg:block absolute bottom-24 right-[15%] w-12 h-auto opacity-80"
-        fill="none"
-      >
-        <ellipse
-          cx="25"
-          cy="19"
-          rx="5.5"
-          ry="13"
-          transform="rotate(-8 25 19)"
-          fill="#FFF8FB"
-          stroke="#EC4899"
-          strokeWidth="1.8"
-        />
-        <ellipse
-          cx="39"
-          cy="19"
-          rx="5.5"
-          ry="13"
-          transform="rotate(8 39 19)"
-          fill="#FFF8FB"
-          stroke="#EC4899"
-          strokeWidth="1.8"
-        />
-        <ellipse
-          cx="25"
-          cy="20"
-          rx="2.6"
-          ry="7.5"
-          transform="rotate(-8 25 20)"
-          fill="#F9A8D4"
-        />
-        <ellipse
-          cx="39"
-          cy="20"
-          rx="2.6"
-          ry="7.5"
-          transform="rotate(8 39 20)"
-          fill="#F9A8D4"
-        />
-        <ellipse
-          cx="32"
-          cy="44"
-          rx="18"
-          ry="15"
-          fill="#FFF8FB"
-          stroke="#EC4899"
-          strokeWidth="1.8"
-        />
-        <circle cx="22" cy="46" r="2.8" fill="#F9A8D4" />
-        <circle cx="42" cy="46" r="2.8" fill="#F9A8D4" />
-        <circle cx="26" cy="42" r="1.5" fill="#831843" />
-        <circle cx="38" cy="42" r="1.5" fill="#831843" />
-        <path
-          d="M30 45.5C31.2 47 32.8 47 34 45.5"
-          stroke="#E11D48"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </svg>
-
-      {/* Crisp twinkling 4-point rose-pink sparkles */}
-      <svg
-        viewBox="0 0 32 32"
-        className="animate-studio-twinkle absolute top-28 left-[22%] w-6 h-6"
-        fill="none"
-      >
-        <path
-          d="M16 2L19.2 12.8L30 16L19.2 19.2L16 30L12.8 19.2L2 16L12.8 12.8L16 2Z"
-          fill="#F43F5E"
+          d="M18 30C18 30 5 21.5 5 12C5 7.5 8.5 4 12.8 4C15.2 4 17 5.2 18 6.8C19 5.2 20.8 4 23.2 4C27.5 4 31 7.5 31 12C31 21.5 18 30 18 30Z"
+          fill="#C84B63"
+          fillOpacity="0.65"
         />
       </svg>
       <svg
         viewBox="0 0 32 32"
-        className="animate-studio-twinkle absolute top-24 right-[23%] w-5 h-5"
-        style={{ animationDelay: '1.2s' }}
+        className="animate-studio-twinkle absolute top-28 right-[24%] w-5 h-5"
+        style={{ animationDelay: '1.1s' }}
         fill="none"
       >
         <path
-          d="M16 2L19.2 12.8L30 16L19.2 19.2L16 30L12.8 19.2L2 16L12.8 12.8L16 2Z"
-          fill="#EC4899"
+          d="M16 2L19.1 12.9L30 16L19.1 19.1L16 30L12.9 19.1L2 16L12.9 12.9L16 2Z"
+          fill="#C84B63"
+          fillOpacity="0.6"
         />
       </svg>
       <svg
         viewBox="0 0 32 32"
-        className="animate-studio-twinkle absolute top-[35%] right-[12%] w-4 h-4"
-        style={{ animationDelay: '2.1s' }}
+        className="animate-studio-twinkle absolute top-[40%] right-[11%] w-5 h-5"
+        style={{ animationDelay: '2s' }}
         fill="none"
       >
         <path
-          d="M16 2L19.2 12.8L30 16L19.2 19.2L16 30L12.8 19.2L2 16L12.8 12.8L16 2Z"
-          fill="#F472B6"
+          d="M16 2L19.1 12.9L30 16L19.1 19.1L16 30L12.9 19.1L2 16L12.9 12.9L16 2Z"
+          fill="#E5C778"
+        />
+      </svg>
+      <svg
+        viewBox="0 0 36 34"
+        className="animate-studio-twinkle absolute bottom-32 left-[22%] w-4 h-4"
+        style={{ animationDelay: '1.7s' }}
+        fill="none"
+      >
+        <path
+          d="M18 30C18 30 5 21.5 5 12C5 7.5 8.5 4 12.8 4C15.2 4 17 5.2 18 6.8C19 5.2 20.8 4 23.2 4C27.5 4 31 7.5 31 12C31 21.5 18 30 18 30Z"
+          fill="#EAB5C1"
         />
       </svg>
       <svg
         viewBox="0 0 32 32"
-        className="animate-studio-twinkle absolute bottom-28 left-[18%] w-5 h-5"
-        style={{ animationDelay: '2.6s' }}
+        className="animate-studio-twinkle absolute bottom-24 right-[20%] w-4 h-4"
+        style={{ animationDelay: '0.6s' }}
         fill="none"
       >
         <path
-          d="M16 2L19.2 12.8L30 16L19.2 19.2L16 30L12.8 19.2L2 16L12.8 12.8L16 2Z"
-          fill="#DB2777"
+          d="M16 2L19.1 12.9L30 16L19.1 19.1L16 30L12.9 19.1L2 16L12.9 12.9L16 2Z"
+          fill="#C84B63"
+          fillOpacity="0.55"
         />
       </svg>
       <svg
         viewBox="0 0 32 32"
-        className="animate-studio-twinkle absolute bottom-36 right-[21%] w-6 h-6"
-        style={{ animationDelay: '0.7s' }}
+        className="animate-studio-twinkle absolute top-[66%] left-[8%] w-5 h-5"
+        style={{ animationDelay: '2.5s' }}
         fill="none"
       >
         <path
-          d="M16 2L19.2 12.8L30 16L19.2 19.2L16 30L12.8 19.2L2 16L12.8 12.8L16 2Z"
-          fill="#EC4899"
-        />
-      </svg>
-      <svg
-        viewBox="0 0 32 32"
-        className="animate-studio-twinkle absolute top-[65%] left-[10%] w-4 h-4"
-        style={{ animationDelay: '1.8s' }}
-        fill="none"
-      >
-        <path
-          d="M16 2L19.2 12.8L30 16L19.2 19.2L16 30L12.8 19.2L2 16L12.8 12.8L16 2Z"
-          fill="#FB7185"
+          d="M16 2L19.1 12.9L30 16L19.1 19.1L16 30L12.9 19.1L2 16L12.9 12.9L16 2Z"
+          fill="#E5C778"
         />
       </svg>
     </div>

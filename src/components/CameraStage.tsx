@@ -313,14 +313,14 @@ export const CameraStage: React.FC<CameraStageProps> = ({
       ctx.beginPath();
       ctx.roundRect(16, canvas.height - 42, 166, 26, 8);
       ctx.fill();
-      ctx.fillStyle = '#FB7185';
+      ctx.fillStyle = '#EAB5C1';
       ctx.beginPath();
       ctx.arc(30, canvas.height - 29, 4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#FFFDF9';
-      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#FFF8EF';
+      ctx.font = '600 11px "JetBrains Mono", monospace';
       ctx.textBaseline = 'middle';
-      ctx.fillText('BTS · MOCHISNAP', 42, canvas.height - 28.5);
+      ctx.fillText('BTS · KISS & CAPTURE', 42, canvas.height - 28.5);
       ctx.restore();
     };
 
@@ -613,14 +613,14 @@ export const CameraStage: React.FC<CameraStageProps> = ({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-      {/* Left: Main Camera Viewfinder with Snapchat-style Lens Carousel */}
-      <div className="lg:col-span-7 bg-white/95 backdrop-blur-xs rounded-2xl border border-[#EBDDD7] p-5 sm:p-6 shadow-[0_14px_34px_-18px_rgba(190,18,60,0.12)]">
+      {/* Left: Large Prominent Camera Viewfinder with Lens Carousel */}
+      <div className="lg:col-span-8 bg-[#FFF1F3]/95 backdrop-blur-md rounded-3xl border border-[#E8C5CC] p-5 sm:p-6 shadow-[0_18px_40px_-20px_rgba(83,54,61,0.18)]">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-xl font-semibold tracking-tight text-[#23191B]">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-[#53363D]">
               Booth Camera
             </h2>
-            <p className="text-sm text-[#6E5E61]">
+            <p className="text-sm text-[#916C75]">
               Slot {targetSlot + 1} of {template.slotCount} · {currentLensObj?.name} Lens · {activeFilter.name}
             </p>
           </div>
@@ -628,7 +628,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
           <div className="flex items-center gap-2">
             {/* Segmented timer selector */}
             <div
-              className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg"
+              className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg"
               role="group"
               aria-label="Countdown timer"
             >
@@ -639,8 +639,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   onClick={() => setTimerSeconds(sec)}
                   className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     timerSeconds === sec
-                      ? 'bg-white text-[#23191B] shadow-xs'
-                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                      ? 'bg-white text-[#53363D] shadow-xs'
+                      : 'text-[#916C75] hover:text-[#53363D]'
                   }`}
                 >
                   {sec === 0 ? 'No Timer' : `${sec}s`}
@@ -654,8 +654,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               title="Toggle pose silhouette guide"
               className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 poseGuideEnabled
-                  ? 'border-[#F43F5E]/30 bg-[#FFF1F2] text-[#BE123C]'
-                  : 'border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B]'
+                  ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
+                  : 'border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D]'
               }`}
               aria-label="Toggle pose guide"
             >
@@ -674,8 +674,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                 }
                 className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   btsEnabled
-                    ? 'border-[#F43F5E]/30 bg-[#FFF1F2] text-[#BE123C]'
-                    : 'border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B]'
+                    ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
+                    : 'border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D]'
                 }`}
                 aria-label="Toggle BTS video auto-recording"
               >
@@ -690,8 +690,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               title="Framing grid overlay"
               className={`p-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                 showGrid
-                  ? 'border-[#F43F5E]/30 bg-[#FFF1F2] text-[#BE123C]'
-                  : 'border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B]'
+                  ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
+                  : 'border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D]'
               }`}
               aria-label="Toggle framing grid"
             >
@@ -705,7 +705,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               className={`p-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                 ringLightOn
                   ? 'border-[#F59E0B]/40 bg-[#FEF3C7] text-[#B45309]'
-                  : 'border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B]'
+                  : 'border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D]'
               }`}
               aria-label="Toggle studio ring light"
             >
@@ -714,13 +714,13 @@ export const CameraStage: React.FC<CameraStageProps> = ({
 
             {ringLightOn && (
               <div
-                className="flex items-center gap-1 p-1 rounded-lg bg-[#F5EFEA]"
+                className="flex items-center gap-1 p-1 rounded-lg bg-[#F5DCE2]"
                 role="group"
                 aria-label="Ring light color"
               >
                 {(
                   [
-                    { id: 'blush', hex: '#FFE4E6', label: 'Blush pink ring light' },
+                    { id: 'blush', hex: '#F5DCE2', label: 'Blush pink ring light' },
                     { id: 'peach', hex: '#FFEDD5', label: 'Warm peach ring light' },
                     { id: 'white', hex: '#FFFFFF', label: 'Studio white ring light' },
                     { id: 'lilac', hex: '#F3E8FF', label: 'Dreamy lilac ring light' },
@@ -735,7 +735,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                     style={{ backgroundColor: tint.hex }}
                     className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
                       ringLightColor === tint.id
-                        ? 'scale-110 ring-2 ring-[#E11D48] border-black/25'
+                        ? 'scale-110 ring-2 ring-[#C84B63] border-black/25'
                         : 'border-black/15 hover:scale-105'
                     }`}
                   />
@@ -749,8 +749,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               title={mirrored ? 'Mirror mode on' : 'Mirror mode off'}
               className={`p-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                 mirrored
-                  ? 'border-[#F43F5E]/30 bg-[#FFF1F2] text-[#BE123C]'
-                  : 'border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B]'
+                  ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
+                  : 'border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D]'
               }`}
               aria-label="Toggle mirror camera"
             >
@@ -761,7 +761,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               type="button"
               onClick={() => setSoundEnabled((s) => !s)}
               title={soundEnabled ? 'Mute shutter sound' : 'Unmute shutter sound'}
-              className="p-2 rounded-lg border border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B] transition-colors cursor-pointer shrink-0"
+              className="p-2 rounded-lg border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D] transition-colors cursor-pointer shrink-0"
               aria-label={soundEnabled ? 'Mute shutter sound' : 'Unmute shutter sound'}
             >
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -771,7 +771,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
 
         {/* Viewfinder Container */}
         <div
-          className={`relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#23191B] transition-all ${
+          className={`relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#53363D] transition-all ${
             ringLightOn
               ? ringLightColor === 'peach'
                 ? 'ring-8 ring-[#FFF7ED] border-4 border-[#FFEDD5] shadow-[0_0_40px_rgba(255,237,213,0.95)]'
@@ -779,8 +779,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   ? 'ring-8 ring-white border-4 border-[#F8FAFC] shadow-[0_0_40px_rgba(255,255,255,0.95)]'
                   : ringLightColor === 'lilac'
                     ? 'ring-8 ring-[#FAF5FF] border-4 border-[#F3E8FF] shadow-[0_0_40px_rgba(243,232,255,0.95)]'
-                    : 'ring-8 ring-[#FFF1F2] border-4 border-[#FFE4E6] shadow-[0_0_40px_rgba(255,228,230,0.95)]'
-              : 'border border-[#E8DFD8]'
+                    : 'ring-8 ring-[#FFF1F3] border-4 border-[#F5DCE2] shadow-[0_0_40px_rgba(255,228,230,0.95)]'
+              : 'border border-[#E8C5CC]'
           }`}
         >
           {cameraState === 'ready' ? (
@@ -814,7 +814,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   <div
                     className="pointer-events-none absolute inset-0"
                     style={{
-                      backgroundColor: '#FFF1F2',
+                      backgroundColor: '#FFF1F3',
                       opacity: Math.min(0.32, softGlow * 0.0032),
                       mixBlendMode: 'soft-light',
                     }}
@@ -874,7 +874,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                         <span
                           className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all ${
                             isSelected
-                              ? 'bg-white scale-110 ring-3 ring-[#E11D48] shadow-md'
+                              ? 'bg-white scale-110 ring-3 ring-[#C84B63] shadow-md'
                               : 'bg-white/85 hover:bg-white hover:scale-105'
                           }`}
                         >
@@ -894,16 +894,16 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               </div>
             </>
           ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#F7F1ED]">
-              <div className="w-14 h-14 rounded-2xl bg-white border border-[#E8DFD8] flex items-center justify-center mb-4 text-[#E11D48]">
+            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#FFF8EF]">
+              <div className="w-14 h-14 rounded-2xl bg-white border border-[#E8C5CC] flex items-center justify-center mb-4 text-[#C84B63]">
                 <Camera className="w-7 h-7" />
               </div>
-              <h3 className="text-base font-semibold text-[#23191B] mb-1.5">
+              <h3 className="text-base font-semibold text-[#53363D] mb-1.5">
                 {cameraState === 'requesting'
                   ? 'Connecting your camera…'
                   : 'Ready to pose?'}
               </h3>
-              <p className="text-sm text-[#6E5E61] max-w-sm mb-5">
+              <p className="text-sm text-[#916C75] max-w-sm mb-5">
                 {cameraState === 'requesting'
                   ? 'Please allow camera access in your browser prompt.'
                   : cameraError ||
@@ -913,7 +913,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                 <button
                   type="button"
                   onClick={startCamera}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#23191B] text-white text-sm font-medium hover:bg-[#3A2B2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#53363D] text-white text-sm font-medium hover:bg-[#3F272D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                   Retry Camera
@@ -921,7 +921,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E8DFD8] text-[#23191B] text-sm font-medium hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E8C5CC] text-[#53363D] text-sm font-medium hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
                   Upload Photos
@@ -930,7 +930,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   type="button"
                   onClick={handleLoadDemoClick}
                   disabled={demoLoading}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E11D48] text-white text-sm font-medium hover:bg-[#BE123C] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C84B63] text-white text-sm font-medium hover:bg-[#A93B50] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
                 >
                   <Sparkles className="w-4 h-4" />
                   {demoLoading ? 'Loading…' : 'Use Demo Portraits'}
@@ -941,8 +941,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
 
           {/* Live BTS Recording Indicator */}
           {isRecordingBts && (
-            <div className="pointer-events-none absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#23191B]/80 text-white text-[11px] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-[#F43F5E] animate-pulse" />
+            <div className="pointer-events-none absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#53363D]/80 text-white text-[11px] font-semibold">
+              <span className="w-2 h-2 rounded-full bg-[#C84B63] animate-pulse" />
               REC BTS
             </div>
           )}
@@ -963,9 +963,9 @@ export const CameraStage: React.FC<CameraStageProps> = ({
         </div>
 
         {/* Pose Guide & Beauty Glow Control Bar */}
-        <div className="mt-4 pt-3.5 border-t border-[#EFE7E1] flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-4 pt-3.5 border-t border-[#E8C5CC] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg">
+            <div className="flex items-center gap-1 p-0.5 bg-[#F5DCE2] rounded-lg">
               {(['solo', 'duo'] as const).map((m) => (
                 <button
                   key={m}
@@ -977,8 +977,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   }}
                   className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     poseMode === m && poseGuideEnabled
-                      ? 'bg-white text-[#23191B] shadow-xs'
-                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                      ? 'bg-white text-[#53363D] shadow-xs'
+                      : 'text-[#916C75] hover:text-[#53363D]'
                   }`}
                 >
                   {m === 'solo' ? 'Solo Poses' : 'Besties / Duo'}
@@ -994,18 +994,18 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                     setPoseIndex((i) => (i - 1 + modePoses.length) % modePoses.length)
                   }
                   aria-label="Previous pose"
-                  className="p-1.5 rounded-lg border border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B] cursor-pointer"
+                  className="p-1.5 rounded-lg border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D] cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
-                <span className="px-2 text-xs font-medium text-[#23191B] whitespace-nowrap">
+                <span className="px-2 text-xs font-medium text-[#53363D] whitespace-nowrap">
                   {currentPose.title}
                 </span>
                 <button
                   type="button"
                   onClick={() => setPoseIndex((i) => (i + 1) % modePoses.length)}
                   aria-label="Next pose"
-                  className="p-1.5 rounded-lg border border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#23191B] cursor-pointer"
+                  className="p-1.5 rounded-lg border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#53363D] cursor-pointer"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -1016,7 +1016,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   }
                   title="Shuffle pose idea"
                   aria-label="Shuffle pose idea"
-                  className="p-1.5 rounded-lg border border-[#E8DFD8] bg-white text-[#6E5E61] hover:text-[#E11D48] cursor-pointer"
+                  className="p-1.5 rounded-lg border border-[#E8C5CC] bg-white text-[#916C75] hover:text-[#C84B63] cursor-pointer"
                 >
                   <Shuffle className="w-3.5 h-3.5" />
                 </button>
@@ -1027,7 +1027,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
           <div className="flex flex-wrap items-center gap-3">
             {/* Live Camera Zoom */}
             <div
-              className="flex items-center gap-0.5 p-0.5 bg-[#F5EFEA] rounded-lg"
+              className="flex items-center gap-0.5 p-0.5 bg-[#F5DCE2] rounded-lg"
               role="group"
               aria-label="Camera zoom"
             >
@@ -1038,8 +1038,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   onClick={() => setCameraZoom(z)}
                   className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                     cameraZoom === z
-                      ? 'bg-white text-[#23191B] shadow-xs'
-                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                      ? 'bg-white text-[#53363D] shadow-xs'
+                      : 'text-[#916C75] hover:text-[#53363D]'
                   }`}
                 >
                   {z}×
@@ -1049,7 +1049,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
 
             {/* Camera Exposure Boost */}
             <div
-              className="flex items-center gap-0.5 p-0.5 bg-[#F5EFEA] rounded-lg"
+              className="flex items-center gap-0.5 p-0.5 bg-[#F5DCE2] rounded-lg"
               role="group"
               aria-label="Exposure brightness"
             >
@@ -1066,8 +1066,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   onClick={() => setExposureLevel(exp.id)}
                   className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     exposureLevel === exp.id
-                      ? 'bg-white text-[#BE123C] shadow-xs'
-                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                      ? 'bg-white text-[#A93B50] shadow-xs'
+                      : 'text-[#916C75] hover:text-[#53363D]'
                   }`}
                 >
                   {exp.label}
@@ -1076,7 +1076,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
             </div>
 
             <div className="flex items-center gap-2">
-              <label htmlFor="booth-soft-glow" className="text-xs font-medium text-[#6E5E61] whitespace-nowrap">
+              <label htmlFor="booth-soft-glow" className="text-xs font-medium text-[#916C75] whitespace-nowrap">
                 Soft Glow
               </label>
               <input
@@ -1087,9 +1087,9 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                 step={5}
                 value={softGlow}
                 onChange={(e) => onChangeSoftGlow(parseInt(e.target.value, 10))}
-                className="w-20 accent-[#E11D48] cursor-pointer"
+                className="w-20 accent-[#C84B63] cursor-pointer"
               />
-              <span className="text-[11px] font-mono text-[#6E5E61] tabular-nums w-8 text-right">
+              <span className="text-[11px] font-mono text-[#916C75] tabular-nums w-8 text-right">
                 {softGlow}%
               </span>
             </div>
@@ -1097,10 +1097,10 @@ export const CameraStage: React.FC<CameraStageProps> = ({
         </div>
 
         {/* Consolidated Live Filters & Photo Backdrops Drawer */}
-        <div className="mt-3.5 pt-3.5 border-t border-[#EFE7E1] space-y-2.5">
+        <div className="mt-3.5 pt-3.5 border-t border-[#E8C5CC] space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div
-              className="flex items-center gap-1 p-1 bg-[#F7EEEC] rounded-xl"
+              className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-xl"
               role="tablist"
               aria-label="Live booth effects"
             >
@@ -1111,8 +1111,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                 onClick={() => setLiveTrayTab('filters')}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   liveTrayTab === 'filters'
-                    ? 'bg-white text-[#23191B] shadow-xs'
-                    : 'text-[#6E5E61] hover:text-[#23191B]'
+                    ? 'bg-white text-[#53363D] shadow-xs'
+                    : 'text-[#916C75] hover:text-[#53363D]'
                 }`}
               >
                 Live Filters
@@ -1124,15 +1124,15 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                 onClick={() => setLiveTrayTab('backgrounds')}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   liveTrayTab === 'backgrounds'
-                    ? 'bg-white text-[#23191B] shadow-xs'
-                    : 'text-[#6E5E61] hover:text-[#23191B]'
+                    ? 'bg-white text-[#53363D] shadow-xs'
+                    : 'text-[#916C75] hover:text-[#53363D]'
                 }`}
               >
                 Photo Backdrops
               </button>
             </div>
 
-            <span className="text-xs text-[#6E5E61]">
+            <span className="text-xs text-[#916C75]">
               {liveTrayTab === 'filters'
                 ? `Active: ${activeFilter.name}`
                 : bgShape === 'none' || !photoBg
@@ -1143,7 +1143,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
 
           {liveTrayTab === 'filters' ? (
             <div className="space-y-2">
-              <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg overflow-x-auto max-w-full studio-scroll">
+              <div className="flex items-center gap-1 p-0.5 bg-[#F5DCE2] rounded-lg overflow-x-auto max-w-full studio-scroll">
                 {(
                   [
                     { id: 'all', label: 'All' },
@@ -1161,8 +1161,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                     onClick={() => setFilterCat(cat.id)}
                     className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       filterCat === cat.id
-                        ? 'bg-white text-[#23191B] shadow-xs'
-                        : 'text-[#6E5E61] hover:text-[#23191B]'
+                        ? 'bg-white text-[#53363D] shadow-xs'
+                        : 'text-[#916C75] hover:text-[#53363D]'
                     }`}
                   >
                     {cat.label}
@@ -1182,8 +1182,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                       onClick={() => onSelectFilter(f)}
                       className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                         active
-                          ? 'border-[#E11D48] bg-[#FFF1F2] text-[#BE123C]'
-                          : 'border-[#E8DFD8] bg-[#FCF9F7] text-[#6E5E61] hover:text-[#23191B]'
+                          ? 'border-[#C84B63] bg-[#FFF1F3] text-[#A93B50]'
+                          : 'border-[#E8C5CC] bg-[#FFF8EF] text-[#916C75] hover:text-[#53363D]'
                       }`}
                     >
                       <span
@@ -1199,7 +1199,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
           ) : (
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg overflow-x-auto max-w-full studio-scroll">
+                <div className="flex items-center gap-1 p-0.5 bg-[#F5DCE2] rounded-lg overflow-x-auto max-w-full studio-scroll">
                   {(
                     [
                       { id: 'all', label: 'All' },
@@ -1217,8 +1217,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                       onClick={() => setBgCat(cat.id)}
                       className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         bgCat === cat.id
-                          ? 'bg-white text-[#23191B] shadow-xs'
-                          : 'text-[#6E5E61] hover:text-[#23191B]'
+                          ? 'bg-white text-[#53363D] shadow-xs'
+                          : 'text-[#916C75] hover:text-[#53363D]'
                       }`}
                     >
                       {cat.label}
@@ -1226,7 +1226,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   ))}
                 </div>
 
-                <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg overflow-x-auto max-w-full studio-scroll">
+                <div className="flex items-center gap-1 p-0.5 bg-[#F5DCE2] rounded-lg overflow-x-auto max-w-full studio-scroll">
                   {(
                     [
                       { id: 'none', label: 'Full' },
@@ -1244,8 +1244,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                       onClick={() => onSelectBgShape(sh.id)}
                       className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         bgShape === sh.id
-                          ? 'bg-white text-[#BE123C] shadow-xs'
-                          : 'text-[#6E5E61] hover:text-[#23191B]'
+                          ? 'bg-white text-[#A93B50] shadow-xs'
+                          : 'text-[#916C75] hover:text-[#53363D]'
                       }`}
                     >
                       {sh.label}
@@ -1266,7 +1266,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                     }}
                     title="Random backdrop"
                     aria-label="Random backdrop"
-                    className="p-1.5 rounded-md text-[#6E5E61] hover:text-[#E11D48] transition-colors shrink-0 cursor-pointer"
+                    className="p-1.5 rounded-md text-[#916C75] hover:text-[#C84B63] transition-colors shrink-0 cursor-pointer"
                   >
                     <Shuffle className="w-3.5 h-3.5" />
                   </button>
@@ -1289,8 +1289,8 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                       }}
                       className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                         active
-                          ? 'border-[#E11D48] bg-[#FFF1F2] text-[#BE123C]'
-                          : 'border-[#E8DFD8] bg-[#FCF9F7] text-[#6E5E61] hover:text-[#23191B]'
+                          ? 'border-[#C84B63] bg-[#FFF1F3] text-[#A93B50]'
+                          : 'border-[#E8C5CC] bg-[#FFF8EF] text-[#916C75] hover:text-[#53363D]'
                       }`}
                     >
                       <span
@@ -1315,13 +1315,13 @@ export const CameraStage: React.FC<CameraStageProps> = ({
         </div>
 
         {/* Camera Action Bar */}
-        <div className="mt-4 pt-4 border-t border-[#EFE7E1] flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-4 pt-4 border-t border-[#E8C5CC] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             {isAutoShooting ? (
               <button
                 type="button"
                 onClick={handleCancelAuto}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#23191B] text-white text-sm font-medium hover:bg-[#3A2B2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#53363D] text-white text-sm font-medium hover:bg-[#3F272D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Stop Sequence
               </button>
@@ -1331,7 +1331,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   type="button"
                   onClick={handleSingleSnap}
                   disabled={cameraState !== 'ready' || countdown !== null}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E11D48] text-white text-sm font-semibold hover:bg-[#BE123C] transition-colors disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="btn-cherry-capture inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-[#FFF8EF] text-sm font-semibold disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Camera className="w-4 h-4" />
                   {photos[targetSlot]
@@ -1344,7 +1344,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                     type="button"
                     onClick={handleAutoShootSequence}
                     disabled={cameraState !== 'ready' || countdown !== null}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] text-sm font-medium hover:bg-[#FFE4E6] transition-colors disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFF1F3] border border-[#EAB5C1] text-[#A93B50] text-sm font-medium hover:bg-[#F5DCE2] transition-colors disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Auto-Shoot ({template.slotCount})
                   </button>
@@ -1360,18 +1360,18 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                     title="Record a standalone Behind-The-Scenes video clip"
                     className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-sm font-medium transition-colors disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer ${
                       isRecordingBts
-                        ? 'bg-[#23191B] border-[#23191B] text-white hover:bg-[#3A2B2E]'
-                        : 'bg-white border-[#E8DFD8] text-[#23191B] hover:bg-[#FBF4F2]'
+                        ? 'bg-[#53363D] border-[#53363D] text-white hover:bg-[#3F272D]'
+                        : 'bg-white border-[#E8C5CC] text-[#53363D] hover:bg-[#F5DCE2]'
                     }`}
                   >
                     {isRecordingBts ? (
                       <>
-                        <Square className="w-3.5 h-3.5 fill-current text-[#FDA4AF]" />
+                        <Square className="w-3.5 h-3.5 fill-current text-[#EAB5C1]" />
                         Stop BTS
                       </>
                     ) : (
                       <>
-                        <Video className="w-4 h-4 text-[#E11D48]" />
+                        <Video className="w-4 h-4 text-[#C84B63]" />
                         Rec BTS
                       </>
                     )}
@@ -1400,7 +1400,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#E8DFD8] bg-white text-[#23191B] text-sm font-medium hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#E8C5CC] bg-white text-[#53363D] text-sm font-medium hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Upload className="w-4 h-4" />
               Upload
@@ -1409,7 +1409,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               type="button"
               onClick={handleLoadDemoClick}
               disabled={demoLoading}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#E8DFD8] bg-white text-[#23191B] text-sm font-medium hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#E8C5CC] bg-white text-[#53363D] text-sm font-medium hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
             >
               <Images className="w-4 h-4" />
               {demoLoading ? 'Loading…' : 'Demo Shots'}
@@ -1419,13 +1419,13 @@ export const CameraStage: React.FC<CameraStageProps> = ({
       </div>
 
       {/* Right: Photo Slots Tray */}
-      <div className="lg:col-span-5 bg-white/95 backdrop-blur-xs rounded-2xl border border-[#EBDDD7] p-5 sm:p-6 shadow-[0_14px_34px_-18px_rgba(190,18,60,0.12)]">
+      <div className="lg:col-span-4 bg-[#FFF1F3]/95 backdrop-blur-md rounded-3xl border border-[#E8C5CC] p-5 sm:p-6 shadow-[0_18px_40px_-20px_rgba(83,54,61,0.16)]">
         <div className="flex items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-xl font-semibold tracking-tight text-[#23191B]">
+            <h2 className="font-display text-xl font-bold tracking-tight text-[#53363D]">
               Your Film Roll
             </h2>
-            <p className="text-sm text-[#6E5E61] tabular-nums">
+            <p className="text-sm text-[#916C75] tabular-nums">
               {filledCount} of {template.slotCount} frames captured
             </p>
           </div>
@@ -1438,7 +1438,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                     type="button"
                     onClick={onShuffleSlots}
                     title="Shuffle photo order"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs font-medium text-[#6E5E61] hover:text-[#23191B] hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8C5CC] bg-[#FFF8EF] text-xs font-medium text-[#916C75] hover:text-[#53363D] hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Shuffle className="w-3 h-3" />
                     Shuffle
@@ -1447,7 +1447,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                     type="button"
                     onClick={onReverseSlots}
                     title="Reverse frame order"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs font-medium text-[#6E5E61] hover:text-[#23191B] hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8C5CC] bg-[#FFF8EF] text-xs font-medium text-[#916C75] hover:text-[#53363D] hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <ArrowUpDown className="w-3 h-3" />
                     Reverse
@@ -1458,7 +1458,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                 type="button"
                 onClick={onFlipAllSlots}
                 title="Mirror all captured frames"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs font-medium text-[#6E5E61] hover:text-[#23191B] hover:bg-[#F5EFEA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8C5CC] bg-[#FFF8EF] text-xs font-medium text-[#916C75] hover:text-[#53363D] hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <FlipHorizontal2 className="w-3 h-3" />
                 Mirror All
@@ -1466,7 +1466,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
               <button
                 type="button"
                 onClick={onClearAll}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#6E5E61] hover:text-[#BE123C] hover:bg-[#FFF1F2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#916C75] hover:text-[#A93B50] hover:bg-[#FFF1F3] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Clear Roll
@@ -1484,14 +1484,14 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                 key={idx}
                 className={`group relative rounded-xl overflow-hidden border transition-all ${
                   isSelected
-                    ? 'border-[#E11D48] ring-2 ring-[#E11D48]/15'
-                    : 'border-[#E8DFD8] hover:border-[#D4C5BC]'
+                    ? 'border-[#C84B63] ring-2 ring-[#C84B63]/15'
+                    : 'border-[#E8C5CC] hover:border-[#D8B0B8]'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => setTargetSlot(idx)}
-                  className="w-full aspect-[4/3] block bg-[#F7F1ED] relative overflow-hidden cursor-pointer text-left"
+                  className="w-full aspect-[4/3] block bg-[#FFF8EF] relative overflow-hidden cursor-pointer text-left"
                 >
                   {photo ? (
                     <PhotoBackdropFrame photoBg={photoBg} shape={bgShape}>
@@ -1515,7 +1515,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                         <div
                           className="pointer-events-none absolute inset-0"
                           style={{
-                            backgroundColor: '#FFF1F2',
+                            backgroundColor: '#FFF1F3',
                             opacity: Math.min(0.32, softGlow * 0.0032),
                             mixBlendMode: 'soft-light',
                           }}
@@ -1535,7 +1535,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                       )}
                     </PhotoBackdropFrame>
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-3 text-[#8B797C]">
+                    <div className="w-full h-full flex flex-col items-center justify-center p-3 text-[#916C75]">
                       <span className="font-display text-lg font-semibold tabular-nums mb-0.5">
                         0{idx + 1}
                       </span>
@@ -1548,7 +1548,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
 
                 {/* Slot corner controls */}
                 <div className="flex items-center justify-between px-2.5 py-2 bg-white border-t border-[#F1EAE5] text-xs">
-                  <span className="font-medium text-[#23191B] tabular-nums">
+                  <span className="font-medium text-[#53363D] tabular-nums">
                     Frame {idx + 1}
                   </span>
                   <div className="flex items-center gap-0.5">
@@ -1557,7 +1557,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                         type="button"
                         onClick={() => onFlipSlot(idx)}
                         title="Mirror this frame"
-                        className="p-1.5 rounded-md text-[#6E5E61] hover:text-[#23191B] hover:bg-[#F5EFEA] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-md text-[#916C75] hover:text-[#53363D] hover:bg-[#F5DCE2] transition-colors cursor-pointer"
                         aria-label={`Mirror frame ${idx + 1}`}
                       >
                         <FlipHorizontal2 className="w-3.5 h-3.5" />
@@ -1570,7 +1570,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                           onSwapSlots(idx, (idx + 1) % template.slotCount)
                         }
                         title={`Swap with Frame ${((idx + 1) % template.slotCount) + 1}`}
-                        className="p-1.5 rounded-md text-[#6E5E61] hover:text-[#23191B] hover:bg-[#F5EFEA] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-md text-[#916C75] hover:text-[#53363D] hover:bg-[#F5DCE2] transition-colors cursor-pointer"
                         aria-label={`Swap frame ${idx + 1} with next frame`}
                       >
                         <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -1583,7 +1583,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                         singleSlotInputRef.current?.click();
                       }}
                       title="Upload photo to this frame"
-                      className="p-1.5 rounded-md text-[#6E5E61] hover:text-[#23191B] hover:bg-[#F5EFEA] transition-colors cursor-pointer"
+                      className="p-1.5 rounded-md text-[#916C75] hover:text-[#53363D] hover:bg-[#F5DCE2] transition-colors cursor-pointer"
                       aria-label={`Upload photo for frame ${idx + 1}`}
                     >
                       <ImagePlus className="w-3.5 h-3.5" />
@@ -1593,7 +1593,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                         type="button"
                         onClick={() => onClearSlot(idx)}
                         title="Remove photo"
-                        className="p-1.5 rounded-md text-[#6E5E61] hover:text-[#BE123C] hover:bg-[#FFF1F2] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-md text-[#916C75] hover:text-[#A93B50] hover:bg-[#FFF1F3] transition-colors cursor-pointer"
                         aria-label={`Clear frame ${idx + 1}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1608,9 +1608,9 @@ export const CameraStage: React.FC<CameraStageProps> = ({
 
         {/* BTS Video Clip Drawer */}
         {btsVideoUrl && (
-          <div className="mt-5 p-3.5 rounded-xl bg-[#FFF7F8] border border-[#FECDD3] space-y-3">
+          <div className="mt-5 p-3.5 rounded-xl bg-[#FFF7F8] border border-[#EAB5C1] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#BE123C]">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#A93B50]">
                 <Video className="w-4 h-4" />
                 <span>Behind-The-Scenes Clip Ready</span>
               </div>
@@ -1618,7 +1618,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                 <button
                   type="button"
                   onClick={() => setBtsPlayerOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E8DFD8] text-xs font-medium text-[#23191B] hover:bg-[#FBF4F2] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E8C5CC] text-xs font-medium text-[#53363D] hover:bg-[#F5DCE2] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Play className="w-3 h-3" />
                   {btsPlayerOpen ? 'Hide' : 'Watch'}
@@ -1628,10 +1628,10 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                   onClick={() =>
                     triggerVideoDownload(
                       btsVideoUrl,
-                      `mochisnap-bts-${Date.now()}.${btsVideoExt}`
+                      `kiss-and-capture-bts-${Date.now()}.${btsVideoExt}`
                     )
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E11D48] text-white text-xs font-semibold hover:bg-[#BE123C] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="btn-cherry-capture inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[#FFF8EF] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Download className="w-3 h-3" />
                   Save Video
@@ -1646,15 +1646,15 @@ export const CameraStage: React.FC<CameraStageProps> = ({
                 loop
                 muted
                 playsInline
-                className="w-full aspect-[4/3] rounded-lg bg-[#23191B] object-cover"
+                className="w-full aspect-[4/3] rounded-lg bg-[#53363D] object-cover"
               />
             )}
           </div>
         )}
 
         {/* Proceed CTA */}
-        <div className="mt-6 pt-5 border-t border-[#EFE7E1] flex items-center justify-between gap-4">
-          <div className="text-xs text-[#6E5E61]">
+        <div className="mt-6 pt-5 border-t border-[#E8C5CC] flex items-center justify-between gap-4">
+          <div className="text-xs text-[#916C75]">
             {allFilled
               ? 'All frames ready for stickers & templates'
               : 'Snap or upload photos to start decorating'}
@@ -1663,7 +1663,7 @@ export const CameraStage: React.FC<CameraStageProps> = ({
             type="button"
             onClick={onProceedToDesign}
             disabled={filledCount === 0}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#23191B] text-white text-sm font-semibold hover:bg-[#3A2B2E] transition-colors disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#53363D] text-white text-sm font-semibold hover:bg-[#3F272D] transition-colors disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Style & Decorate
             <ArrowRight className="w-4 h-4" />

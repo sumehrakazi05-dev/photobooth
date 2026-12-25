@@ -1,26 +1,42 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-serif-accent: "Fraunces", ui-serif, Georgia, serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-serif-accent: "Playfair Display", Georgia, serif;
+  --font-script: "Caveat", cursive;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-cream: #FFF8EF;
+  --color-blush: #F5DCE2;
+  --color-cherry: #C84B63;
+  --color-cherry-dark: #A93B50;
+  --color-rose-soft: #EAB5C1;
+  --color-card-blush: #FFF1F3;
+  --color-buttercream: #F5E5B9;
+  --color-ink: #53363D;
+  --color-muted: #916C75;
+  --color-border-rose: #E8C5CC;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #FFF0F6;
-    color: #3B1826;
+    background-color: #FFF8EF;
+    color: #53363D;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
   }
 
+  .font-script {
+    font-family: var(--font-script);
+  }
+
   ::selection {
-    background-color: #FBCFE8;
-    color: #831843;
+    background-color: #F5DCE2;
+    color: #53363D;
   }
 }
 
@@ -28,12 +44,40 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Signature Capture Button subtle lift & glossy shimmer */
+.btn-cherry-capture {
+  background: linear-gradient(135deg, #D3556D 0%, #C84B63 55%, #B43E55 100%);
+  box-shadow: 0 10px 24px -10px rgba(200, 75, 99, 0.58), inset 0 1px 0 rgba(255, 248, 239, 0.35);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms ease;
+}
+
+.btn-cherry-capture:hover:not(:disabled) {
+  transform: translateY(-1.5px) scale(1.015);
+  box-shadow: 0 16px 30px -10px rgba(200, 75, 99, 0.68), inset 0 1px 0 rgba(255, 248, 239, 0.45);
+  filter: brightness(1.04);
+}
+
+.btn-cherry-capture:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Subtle vintage paper grain overlay */
+.paper-grain-surface {
+  background-image:
+    radial-gradient(rgba(83, 54, 61, 0.045) 0.85px, transparent 0.85px),
+    radial-gradient(rgba(200, 75, 99, 0.03) 0.75px, transparent 0.75px);
+  background-size: 22px 22px, 34px 34px;
+  background-position: 0 0, 11px 17px;
+}
+
 @keyframes studio-float-a {
   0%, 100% {
     transform: translate3d(0, 0, 0) rotate(-3deg);
   }
   50% {
-    transform: translate3d(6px, -14px, 0) rotate(4deg);
+    transform: translate3d(5px, -11px, 0) rotate(3deg);
   }
 }
 
@@ -42,7 +86,7 @@
     transform: translate3d(0, 0, 0) rotate(3deg);
   }
   50% {
-    transform: translate3d(-8px, -12px, 0) rotate(-4deg);
+    transform: translate3d(-6px, -9px, 0) rotate(-3deg);
   }
 }
 
@@ -51,27 +95,18 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(7px, -10px, 0) scale(1.04);
-  }
-}
-
-@keyframes studio-cloud-drift {
-  0%, 100% {
-    transform: translate3d(-8px, 0, 0);
-  }
-  50% {
-    transform: translate3d(10px, -7px, 0);
+    transform: translate3d(4px, -8px, 0) scale(1.03);
   }
 }
 
 @keyframes studio-twinkle {
   0%, 100% {
-    opacity: 0.35;
+    opacity: 0.3;
     transform: scale(0.85) rotate(0deg);
   }
   50% {
-    opacity: 0.92;
-    transform: scale(1.16) rotate(14deg);
+    opacity: 0.88;
+    transform: scale(1.12) rotate(12deg);
   }
 }
 
@@ -80,7 +115,7 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(26px, 18px, 0) scale(1.07);
+    transform: translate3d(20px, 14px, 0) scale(1.05);
   }
 }
 
@@ -89,46 +124,41 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(-24px, -18px, 0) scale(1.06);
+    transform: translate3d(-18px, -14px, 0) scale(1.04);
   }
 }
 
 .animate-studio-float-a {
-  animation: studio-float-a 8s ease-in-out infinite;
+  animation: studio-float-a 8.5s ease-in-out infinite;
   will-change: transform;
 }
 
 .animate-studio-float-b {
-  animation: studio-float-b 9.5s ease-in-out infinite;
+  animation: studio-float-b 10s ease-in-out infinite;
   will-change: transform;
 }
 
 .animate-studio-float-c {
-  animation: studio-float-c 7.5s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-studio-cloud {
-  animation: studio-cloud-drift 11s ease-in-out infinite;
+  animation: studio-float-c 7.8s ease-in-out infinite;
   will-change: transform;
 }
 
 .animate-studio-twinkle {
-  animation: studio-twinkle 4.2s ease-in-out infinite;
+  animation: studio-twinkle 4.4s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 .animate-studio-blob-a {
-  animation: studio-blob-a 15s ease-in-out infinite;
+  animation: studio-blob-a 16s ease-in-out infinite;
   will-change: transform;
 }
 
 .animate-studio-blob-b {
-  animation: studio-blob-b 18s ease-in-out infinite;
+  animation: studio-blob-b 19s ease-in-out infinite;
   will-change: transform;
 }
 
-/* Custom subtle scrollbars for sticker & template trays */
+/* Custom subtle scrollbars in soft rose */
 .studio-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -139,75 +169,137 @@
 }
 
 .studio-scroll::-webkit-scrollbar-thumb {
-  background: #F5B8D1;
+  background: #EAB5C1;
   border-radius: 9999px;
 }
 
 .studio-scroll::-webkit-scrollbar-thumb:hover {
-  background: #EC8DB5;
+  background: #C84B63;
 }
 
-/* Keepsake Scrapbook 3D Book Opening & Page Turn Animations (compositor-only) */
+/* Keepsake Scrapbook — Cohesive 3D Hardcover Book & Realistic Page Flip Animations */
 .book-stage-3d {
-  perspective: 2000px;
+  perspective: 2400px;
+  perspective-origin: 50% 48%;
 }
 
-@keyframes scrapbook-cover-swing {
+.book-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.book-face-front,
+.book-face-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.book-face-back {
+  transform: rotateY(180deg);
+}
+
+.book-cover-hinge {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease;
+  will-change: transform, opacity;
+}
+
+.book-glide-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Realistic leather grain texture for hardcover boards */
+.leather-cover-surface {
+  background:
+    radial-gradient(rgba(255, 240, 224, 0.08) 1px, transparent 1px),
+    linear-gradient(142deg, #7C5038 0%, #633D29 48%, #482A1B 100%);
+  background-size: 14px 14px, 100% 100%;
+}
+
+/* Dynamic shadow sweeping across the turning leaf */
+@keyframes book-leaf-flip-next {
   0% {
-    transform: rotateY(0deg) scale(1);
+    transform: rotateY(0deg);
     opacity: 1;
   }
-  65% {
-    transform: rotateY(-102deg) scale(1.02);
-    opacity: 0.92;
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
   }
   100% {
-    transform: rotateY(-135deg) scale(0.96);
+    transform: rotateY(-180deg);
+    opacity: 0.95;
+  }
+}
+
+@keyframes book-leaf-flip-prev {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotateY(180deg);
+    opacity: 0.95;
+  }
+}
+
+@keyframes book-leaf-shadow-next {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.38;
+  }
+  100% {
     opacity: 0;
   }
 }
 
-@keyframes scrapbook-spread-reveal {
+@keyframes book-mobile-cover-open {
   0% {
-    transform: perspective(1800px) rotateY(10deg) scale(0.94);
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+  70% {
+    transform: rotateY(-102deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: rotateY(-130deg);
+    opacity: 0;
+  }
+}
+
+@keyframes book-mobile-cover-close {
+  0% {
+    transform: rotateY(-130deg);
     opacity: 0;
   }
   100% {
-    transform: perspective(1800px) rotateY(0deg) scale(1);
+    transform: rotateY(0deg);
     opacity: 1;
   }
 }
 
-@keyframes scrapbook-cover-enter {
+@keyframes book-page-settle {
   0% {
-    transform: perspective(1600px) rotateY(-14deg) scale(0.96);
-    opacity: 0;
+    opacity: 0.55;
+    transform: scale(0.992);
   }
   100% {
-    transform: perspective(1600px) rotateY(0deg) scale(1);
     opacity: 1;
-  }
-}
-
-@keyframes scrapbook-page-next {
-  0% {
-    transform: perspective(1400px) rotateY(-12deg) translate3d(16px, 0, 0);
-    opacity: 0.45;
-  }
-  100% {
-    transform: perspective(1400px) rotateY(0deg) translate3d(0, 0, 0);
-    opacity: 1;
-  }
-}
-
-@keyframes scrapbook-page-prev {
-  0% {
-    transform: perspective(1400px) rotateY(12deg) translate3d(-16px, 0, 0);
-    opacity: 0.45;
-  }
-  100% {
-    transform: perspective(1400px) rotateY(0deg) translate3d(0, 0, 0);
-    opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -216,40 +308,63 @@
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -4px, 0);
+    transform: translate3d(0, -3.5px, 0);
   }
 }
 
-.animate-scrapbook-cover-swing {
+@keyframes ribbon-sway {
+  0%, 100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+.animate-book-leaf-next {
   transform-origin: left center;
   transform-style: preserve-3d;
-  animation: scrapbook-cover-swing 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: book-leaf-flip-next 0.56s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
   will-change: transform, opacity;
 }
 
-.animate-scrapbook-spread-reveal {
-  animation: scrapbook-spread-reveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-book-leaf-prev {
+  transform-origin: right center;
+  transform-style: preserve-3d;
+  animation: book-leaf-flip-prev 0.56s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
   will-change: transform, opacity;
 }
 
-.animate-scrapbook-cover-enter {
+.animate-book-leaf-shadow {
+  animation: book-leaf-shadow-next 0.56s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+  will-change: opacity;
+}
+
+.animate-book-mobile-open {
   transform-origin: left center;
-  animation: scrapbook-cover-enter 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: book-mobile-cover-open 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
 }
 
-.animate-scrapbook-page-next {
-  animation: scrapbook-page-next 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-book-mobile-close {
+  transform-origin: left center;
+  animation: book-mobile-cover-close 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
 }
 
-.animate-scrapbook-page-prev {
-  animation: scrapbook-page-prev 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-book-page-settle {
+  animation: book-page-settle 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
 }
 
 .animate-scrapbook-sticker {
   animation: scrapbook-sticker-bob 4.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-ribbon-sway {
+  transform-origin: top center;
+  animation: ribbon-sway 5.2s ease-in-out infinite;
   will-change: transform;
 }
 

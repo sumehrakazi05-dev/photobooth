@@ -261,7 +261,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
   const [stickerLimit, setStickerLimit] = useState<number>(60);
 
   const [newTextInput, setNewTextInput] = useState('');
-  const [newTextColor, setNewTextColor] = useState('#E11D48');
+  const [newTextColor, setNewTextColor] = useState('#C84B63');
   const [newTextFont, setNewTextFont] = useState<CaptionFontStyle>('display');
   const [newTextBadge, setNewTextBadge] = useState<TextBadgeStyle>('outline');
 
@@ -322,9 +322,9 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
   };
 
   return (
-    <div className="bg-white/95 backdrop-blur-xs rounded-2xl border border-[#EBDDD7] shadow-[0_14px_34px_-18px_rgba(190,18,60,0.12)] overflow-hidden">
+    <div className="bg-[#FFF1F3]/95 backdrop-blur-md rounded-3xl border border-[#E8C5CC] shadow-[0_18px_40px_-20px_rgba(83,54,61,0.16)] overflow-hidden">
       {/* Studio Tabs */}
-      <div className="flex items-center gap-1 p-2 bg-[#FBF4F2]/95 border-b border-[#EBDDD7] overflow-x-auto studio-scroll">
+      <div className="flex items-center gap-1 p-2 bg-[#F5DCE2]/75 border-b border-[#E8C5CC] overflow-x-auto studio-scroll">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -335,11 +335,11 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               onClick={() => handleTabSelect(tab.id)}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
-                  ? 'bg-white text-[#23191B] shadow-xs'
-                  : 'text-[#6E5E61] hover:text-[#23191B]'
+                  ? 'bg-white text-[#53363D] shadow-xs'
+                  : 'text-[#916C75] hover:text-[#53363D]'
               }`}
             >
-              <Icon className={`w-4 h-4 ${active ? 'text-[#E11D48]' : ''}`} />
+              <Icon className={`w-4 h-4 ${active ? 'text-[#C84B63]' : ''}`} />
               {tab.label}
             </button>
           );
@@ -352,22 +352,22 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
           <>
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[#23191B]">
+                <h3 className="text-sm font-semibold text-[#53363D]">
                   Photobooth Templates
                 </h3>
                 <div className="relative w-full sm:w-48">
-                  <Search className="w-3.5 h-3.5 text-[#8B797C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-[#916C75] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={templateSearch}
                     onChange={(e) => setTemplateSearch(e.target.value)}
                     placeholder="Search templates…"
-                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8C5CC] bg-[#FFF8EF] text-xs text-[#53363D] focus:outline-none focus:border-[#C84B63]"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+              <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg overflow-x-auto studio-scroll">
                 {TEMPLATE_CATEGORIES.map((cat) => (
                   <button
                     key={cat.id}
@@ -375,8 +375,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     onClick={() => setTemplateCat(cat.id)}
                     className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       templateCat === cat.id
-                        ? 'bg-white text-[#23191B] shadow-xs'
-                        : 'text-[#6E5E61] hover:text-[#23191B]'
+                        ? 'bg-white text-[#53363D] shadow-xs'
+                        : 'text-[#916C75] hover:text-[#53363D]'
                     }`}
                   >
                     {cat.label}
@@ -395,8 +395,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       onClick={() => onSelectTemplate(tpl)}
                       className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                         active
-                          ? 'border-[#E11D48] bg-[#FFF1F2]/70'
-                          : 'border-[#E8DFD8] hover:border-[#D0C0B6] bg-white'
+                          ? 'border-[#C84B63] bg-[#FFF1F3]/70'
+                          : 'border-[#E8C5CC] hover:border-[#D8B0B8] bg-white'
                       }`}
                     >
                       <div
@@ -409,20 +409,20 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                               {Array.from({ length: tpl.slotCount }).map((_, i) => (
                                 <Heart
                                   key={i}
-                                  className="w-2.5 h-2.5 fill-[#E11D48]/65 text-[#E11D48]"
+                                  className="w-2.5 h-2.5 fill-[#C84B63]/65 text-[#C84B63]"
                                 />
                               ))}
                             </div>
                           ) : tpl.slotCount === 1 ? (
                             <div className="flex items-center justify-center h-full">
-                              <Heart className="w-5 h-5 fill-[#E11D48]/65 text-[#E11D48]" />
+                              <Heart className="w-5 h-5 fill-[#C84B63]/65 text-[#C84B63]" />
                             </div>
                           ) : (
                             <div className="flex flex-col items-center gap-[1px] justify-center h-full">
                               {Array.from({ length: Math.min(4, tpl.slotCount) }).map((_, i) => (
                                 <Heart
                                   key={i}
-                                  className="w-2 h-2 fill-[#E11D48]/65 text-[#E11D48]"
+                                  className="w-2 h-2 fill-[#C84B63]/65 text-[#C84B63]"
                                 />
                               ))}
                             </div>
@@ -469,10 +469,10 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-semibold text-[#23191B] truncate">
+                        <div className="text-xs sm:text-sm font-semibold text-[#53363D] truncate">
                           {tpl.name}
                         </div>
-                        <div className="text-[11px] text-[#6E5E61] truncate">
+                        <div className="text-[11px] text-[#916C75] truncate">
                           {tpl.subtitle}
                         </div>
                       </div>
@@ -483,7 +483,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-[#23191B] mb-2.5">
+              <h3 className="text-sm font-semibold text-[#53363D] mb-2.5">
                 Custom Frame Paper & Pattern
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[168px] overflow-y-auto pr-1 studio-scroll">
@@ -496,8 +496,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       onClick={() => onSelectTheme(item)}
                       className={`flex flex-col items-start gap-1.5 p-2 rounded-xl border text-left transition-all cursor-pointer ${
                         active
-                          ? 'border-[#E11D48] ring-2 ring-[#E11D48]/15'
-                          : 'border-[#E8DFD8] hover:border-[#D0C0B6]'
+                          ? 'border-[#C84B63] ring-2 ring-[#C84B63]/15'
+                          : 'border-[#E8C5CC] hover:border-[#D8B0B8]'
                       }`}
                     >
                       <span
@@ -512,7 +512,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                           accentColor={item.textColor}
                         />
                       </span>
-                      <span className="text-[11px] font-medium text-[#23191B] truncate w-full">
+                      <span className="text-[11px] font-medium text-[#53363D] truncate w-full">
                         {item.name}
                       </span>
                     </button>
@@ -522,25 +522,25 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
             </div>
 
             {/* Polaroid Options Section */}
-            <div className="p-3.5 rounded-xl bg-[#FCF9F7] border border-[#E8DFD8] space-y-3">
+            <div className="p-3.5 rounded-xl bg-[#FFF8EF] border border-[#E8C5CC] space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[#23191B]">
+                <h3 className="text-sm font-semibold text-[#53363D]">
                   Polaroid Options
                 </h3>
                 <button
                   type="button"
                   onClick={() => setTemplateCat('polaroid')}
-                  className="text-[11px] font-semibold text-[#BE123C] hover:underline cursor-pointer"
+                  className="text-[11px] font-semibold text-[#A93B50] hover:underline cursor-pointer"
                 >
                   Browse Polaroids
                 </button>
               </div>
 
               <div>
-                <span className="block text-[11px] font-medium text-[#6E5E61] mb-1.5">
+                <span className="block text-[11px] font-medium text-[#916C75] mb-1.5">
                   Instant Format
                 </span>
-                <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+                <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg overflow-x-auto studio-scroll">
                   {(
                     [
                       { key: 'polaroid-600', label: '600 Square' },
@@ -569,8 +569,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         }}
                         className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           isCurrent
-                            ? 'bg-white text-[#BE123C] shadow-xs'
-                            : 'text-[#6E5E61] hover:text-[#23191B]'
+                            ? 'bg-white text-[#A93B50] shadow-xs'
+                            : 'text-[#916C75] hover:text-[#53363D]'
                         }`}
                       >
                         {fmt.label}
@@ -582,10 +582,10 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <span className="block text-[11px] font-medium text-[#6E5E61] mb-1.5">
+                  <span className="block text-[11px] font-medium text-[#916C75] mb-1.5">
                     Instant Film Finish
                   </span>
-                  <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                  <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg">
                     {(
                       [
                         { id: 'none', label: 'Off' },
@@ -600,8 +600,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         onClick={() => onChangePolaroidFinish(fin.id)}
                         className={`flex-1 px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           polaroidFinish === fin.id
-                            ? 'bg-white text-[#BE123C] shadow-xs'
-                            : 'text-[#6E5E61] hover:text-[#23191B]'
+                            ? 'bg-white text-[#A93B50] shadow-xs'
+                            : 'text-[#916C75] hover:text-[#53363D]'
                         }`}
                       >
                         {fin.label}
@@ -611,19 +611,19 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                 </div>
 
                 <div>
-                  <span className="block text-[11px] font-medium text-[#6E5E61] mb-1.5">
+                  <span className="block text-[11px] font-medium text-[#916C75] mb-1.5">
                     Instant Border Color
                   </span>
                   <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                     {(
                       [
                         { themeId: 'cream-paper', hex: '#FAF7F5', label: 'Classic Ivory' },
-                        { themeId: 'blush-gingham', hex: '#FFE4E6', label: 'Blush Pink' },
+                        { themeId: 'blush-gingham', hex: '#F5DCE2', label: 'Blush Pink' },
                         { themeId: 'matcha-solid', hex: '#DCFCE7', label: 'Matcha Mint' },
                         { themeId: 'sky-solid', hex: '#E0F2FE', label: 'Sky Film' },
                         { themeId: 'lilac-solid', hex: '#F3E8FF', label: 'Lavender' },
                         { themeId: 'cocoa-cream', hex: '#F3E5D8', label: 'Warm Cocoa' },
-                        { themeId: 'midnight-booth', hex: '#23191B', label: 'Midnight Black' },
+                        { themeId: 'midnight-booth', hex: '#53363D', label: 'Midnight Black' },
                       ] as const
                     ).map((sw) => {
                       const matched = FRAME_THEMES.find((ft) => ft.id === sw.themeId);
@@ -644,7 +644,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                           style={{ backgroundColor: sw.hex }}
                           className={`w-6 h-6 rounded-full border transition-transform cursor-pointer ${
                             active
-                              ? 'scale-110 ring-2 ring-[#E11D48] border-black/25'
+                              ? 'scale-110 ring-2 ring-[#C84B63] border-black/25'
                               : 'border-black/15 hover:scale-105'
                           }`}
                         />
@@ -656,19 +656,19 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-[#23191B] mb-2">
+              <h3 className="text-sm font-semibold text-[#53363D] mb-2">
                 One-Click Studio Mood Packs
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {(
                   [
-                    { id: 'coquette-lily', label: 'Coquette Lily', swatch: '#FCE7F3', dot: '#E11D48' },
-                    { id: 'polaroid-classic', label: 'Polaroid 600', swatch: '#FAF7F5', dot: '#23191B' },
-                    { id: 'sweetheart-locket', label: 'Sweetheart', swatch: '#FFF1F2', dot: '#BE123C' },
+                    { id: 'coquette-lily', label: 'Coquette Lily', swatch: '#F5DCE2', dot: '#C84B63' },
+                    { id: 'polaroid-classic', label: 'Polaroid 600', swatch: '#FAF7F5', dot: '#53363D' },
+                    { id: 'sweetheart-locket', label: 'Sweetheart', swatch: '#FFF1F3', dot: '#A93B50' },
                     { id: 'pastel-rainbow', label: 'Pastel Rainbow', swatch: '#FEF3C7', dot: '#38BDF8' },
                     { id: 'angel-core', label: 'Angel Core', swatch: '#F0F9FF', dot: '#F472B6' },
-                    { id: 'strawberry-milk', label: 'Berry Milk', swatch: '#FFE4E6', dot: '#FB7185' },
-                    { id: 'midnight-35mm', label: 'Midnight 35mm', swatch: '#23191B', dot: '#FDE047' },
+                    { id: 'strawberry-milk', label: 'Berry Milk', swatch: '#F5DCE2', dot: '#FB7185' },
+                    { id: 'midnight-35mm', label: 'Midnight 35mm', swatch: '#53363D', dot: '#FDE047' },
                     { id: 'y2k-pop', label: 'Y2K Cyber', swatch: '#E0F2FE', dot: '#2563EB' },
                   ] as const
                 ).map((pack) => (
@@ -676,7 +676,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     key={pack.id}
                     type="button"
                     onClick={() => onApplyMoodPack(pack.id)}
-                    className="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] hover:border-[#FECDD3] hover:bg-[#FFF1F2]/60 text-left transition-colors cursor-pointer"
+                    className="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] hover:border-[#EAB5C1] hover:bg-[#FFF1F3]/60 text-left transition-colors cursor-pointer"
                   >
                     <span
                       className="w-5 h-5 rounded-md border border-black/10 shrink-0 flex items-center justify-center"
@@ -687,7 +687,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         style={{ backgroundColor: pack.dot }}
                       />
                     </span>
-                    <span className="text-xs font-medium text-[#23191B] truncate">
+                    <span className="text-xs font-medium text-[#53363D] truncate">
                       {pack.label}
                     </span>
                   </button>
@@ -695,12 +695,12 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               </div>
             </div>
 
-            <div className="space-y-4 pt-2 border-t border-[#EFE7E1]">
+            <div className="space-y-4 pt-2 border-t border-[#E8C5CC]">
               <div>
-                <label className="block text-sm font-semibold text-[#23191B] mb-2">
+                <label className="block text-sm font-semibold text-[#53363D] mb-2">
                   Photo Slot Cutout Shape
                 </label>
-                <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+                <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg overflow-x-auto studio-scroll">
                   {(
                     [
                       { id: 'auto', label: 'Auto' },
@@ -716,8 +716,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       onClick={() => onChangeSlotShapeOverride(shapeOpt.id)}
                       className={`flex-1 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         slotShapeOverride === shapeOpt.id
-                          ? 'bg-white text-[#BE123C] shadow-xs'
-                          : 'text-[#6E5E61] hover:text-[#23191B]'
+                          ? 'bg-white text-[#A93B50] shadow-xs'
+                          : 'text-[#916C75] hover:text-[#53363D]'
                       }`}
                     >
                       {shapeOpt.label}
@@ -728,10 +728,10 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-[#23191B] mb-2">
+                  <label className="block text-sm font-semibold text-[#53363D] mb-2">
                     Edge Style
                   </label>
-                  <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                  <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg">
                     {(
                       [
                         { id: 'rounded', label: 'Soft' },
@@ -746,8 +746,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         onClick={() => onSelectCornerStyle(edge.id)}
                         className={`flex-1 px-2 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           cornerStyle === edge.id
-                            ? 'bg-white text-[#23191B] shadow-xs'
-                            : 'text-[#6E5E61] hover:text-[#23191B]'
+                            ? 'bg-white text-[#53363D] shadow-xs'
+                            : 'text-[#916C75] hover:text-[#53363D]'
                         }`}
                       >
                         {edge.label}
@@ -757,7 +757,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-[#23191B] mb-2">
+                  <label className="block text-sm font-semibold text-[#53363D] mb-2">
                     Stamps &amp; Numbers
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -766,8 +766,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       onClick={onToggleShowDate}
                       className={`flex-1 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors text-center whitespace-nowrap cursor-pointer ${
                         showDate
-                          ? 'border-[#E11D48]/30 bg-[#FFF1F2] text-[#BE123C]'
-                          : 'border-[#E8DFD8] bg-white text-[#6E5E61]'
+                          ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
+                          : 'border-[#E8C5CC] bg-white text-[#916C75]'
                       }`}
                     >
                       {showDate ? 'Date On' : 'Date Off'}
@@ -777,15 +777,15 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       onClick={onToggleShowFrameNumbers}
                       className={`flex-1 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors text-center whitespace-nowrap cursor-pointer ${
                         showFrameNumbers
-                          ? 'border-[#E11D48]/30 bg-[#FFF1F2] text-[#BE123C]'
-                          : 'border-[#E8DFD8] bg-white text-[#6E5E61]'
+                          ? 'border-[#C84B63]/30 bg-[#FFF1F3] text-[#A93B50]'
+                          : 'border-[#E8C5CC] bg-white text-[#916C75]'
                       }`}
                     >
                       {showFrameNumbers ? '01 ♥ On' : '01 ♥ Off'}
                     </button>
                   </div>
                   {showDate && (
-                    <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg mt-2">
+                    <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg mt-2">
                       {(
                         [
                           { id: 'full', label: 'Full Date' },
@@ -799,8 +799,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                           onClick={() => onChangeDateFormat(fmt.id)}
                           className={`flex-1 px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                             dateFormat === fmt.id
-                              ? 'bg-white text-[#BE123C] shadow-xs'
-                              : 'text-[#6E5E61] hover:text-[#23191B]'
+                              ? 'bg-white text-[#A93B50] shadow-xs'
+                              : 'text-[#916C75] hover:text-[#53363D]'
                           }`}
                         >
                           {fmt.label}
@@ -814,7 +814,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
 
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <label htmlFor="strip-caption-input" className="text-sm font-semibold text-[#23191B]">
+                <label htmlFor="strip-caption-input" className="text-sm font-semibold text-[#53363D]">
                   Strip Footer Note
                 </label>
                 <div className="flex items-center gap-1">
@@ -825,11 +825,11 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       onClick={() => onChangeCaptionFont(f)}
                       className={`px-2 py-1 text-[11px] rounded-md transition-colors cursor-pointer ${
                         captionFont === f
-                          ? 'bg-[#23191B] text-white'
-                          : 'bg-[#F5EFEA] text-[#6E5E61] hover:text-[#23191B]'
+                          ? 'bg-[#53363D] text-white'
+                          : 'bg-[#F5DCE2] text-[#916C75] hover:text-[#53363D]'
                       }`}
                     >
-                      {f === 'serif' ? 'Serif' : f === 'display' ? 'Bold' : 'Mono'}
+                      {f === 'serif' ? 'Serif' : f === 'display' ? 'Script' : 'Mono'}
                     </button>
                   ))}
                 </div>
@@ -841,7 +841,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                 value={caption}
                 onChange={(e) => onChangeCaption(e.target.value)}
                 placeholder="Write a cute caption (e.g., Sunday Coffee ♥)"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] text-sm text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] text-sm text-[#53363D] focus:outline-none focus:border-[#C84B63]"
               />
               <div className="flex flex-wrap items-center gap-1.5 mt-2">
                 {[
@@ -858,8 +858,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     onClick={() => onChangeCaption(presetCap)}
                     className={`px-2 py-1 rounded-lg border text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       caption === presetCap
-                        ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
-                        : 'bg-[#FCF9F7] border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
+                        ? 'bg-[#FFF1F3] border-[#EAB5C1] text-[#A93B50]'
+                        : 'bg-[#FFF8EF] border-[#E8C5CC] text-[#916C75] hover:text-[#53363D]'
                     }`}
                   >
                     {presetCap}
@@ -875,32 +875,32 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-[#23191B]">
+                <h3 className="text-sm font-semibold text-[#53363D]">
                   Film & Pastel Filters
                 </h3>
-                <p className="text-xs text-[#6E5E61]">
+                <p className="text-xs text-[#916C75]">
                   Live preview on your photos and printed strip
                 </p>
               </div>
               <div className="relative w-full sm:w-44">
-                <Search className="w-3.5 h-3.5 text-[#8B797C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#916C75] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={filterSearch}
                   onChange={(e) => setFilterSearch(e.target.value)}
                   placeholder="Search filters…"
-                  className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8C5CC] bg-[#FFF8EF] text-xs text-[#53363D] focus:outline-none focus:border-[#C84B63]"
                 />
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#FCF9F7] border border-[#E8DFD8] space-y-3">
+            <div className="p-3.5 rounded-xl bg-[#FFF8EF] border border-[#E8C5CC] space-y-3">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <label htmlFor="design-soft-glow" className="text-xs font-semibold text-[#23191B] block">
+                  <label htmlFor="design-soft-glow" className="text-xs font-semibold text-[#53363D] block">
                     Soft Skin Glow
                   </label>
-                  <span className="text-[11px] text-[#6E5E61]">
+                  <span className="text-[11px] text-[#916C75]">
                     Rose-lit studio bloom
                   </span>
                 </div>
@@ -913,20 +913,20 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     step={5}
                     value={softGlow}
                     onChange={(e) => onChangeSoftGlow(parseInt(e.target.value, 10))}
-                    className="w-28 accent-[#E11D48] cursor-pointer"
+                    className="w-28 accent-[#C84B63] cursor-pointer"
                   />
-                  <span className="text-xs font-mono text-[#23191B] tabular-nums w-9 text-right">
+                  <span className="text-xs font-mono text-[#53363D] tabular-nums w-9 text-right">
                     {softGlow}%
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-4 pt-2.5 border-t border-[#EFE7E1]">
+              <div className="flex items-center justify-between gap-4 pt-2.5 border-t border-[#E8C5CC]">
                 <div>
-                  <label htmlFor="design-vignette" className="text-xs font-semibold text-[#23191B] block">
+                  <label htmlFor="design-vignette" className="text-xs font-semibold text-[#53363D] block">
                     Soft Vignette
                   </label>
-                  <span className="text-[11px] text-[#6E5E61]">
+                  <span className="text-[11px] text-[#916C75]">
                     Gentle lens corner shading
                   </span>
                 </div>
@@ -939,21 +939,21 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     step={5}
                     value={vignette}
                     onChange={(e) => onChangeVignette(parseInt(e.target.value, 10))}
-                    className="w-28 accent-[#E11D48] cursor-pointer"
+                    className="w-28 accent-[#C84B63] cursor-pointer"
                   />
-                  <span className="text-xs font-mono text-[#23191B] tabular-nums w-9 text-right">
+                  <span className="text-xs font-mono text-[#53363D] tabular-nums w-9 text-right">
                     {vignette}%
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5 border-t border-[#EFE7E1]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5 border-t border-[#E8C5CC]">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <span className="text-xs font-semibold text-[#23191B] block">
+                    <span className="text-xs font-semibold text-[#53363D] block">
                       35mm Grain
                     </span>
-                    <span className="text-[11px] text-[#6E5E61]">
+                    <span className="text-[11px] text-[#916C75]">
                       Analog texture
                     </span>
                   </div>
@@ -962,20 +962,20 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     onClick={onToggleFilmGrain}
                     className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       filmGrain
-                        ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
-                        : 'bg-white border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
+                        ? 'bg-[#FFF1F3] border-[#EAB5C1] text-[#A93B50]'
+                        : 'bg-white border-[#E8C5CC] text-[#916C75] hover:text-[#53363D]'
                     }`}
                   >
                     {filmGrain ? 'On' : 'Off'}
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 sm:border-l sm:border-[#EFE7E1] sm:pl-3">
+                <div className="flex items-center justify-between gap-2 sm:border-l sm:border-[#E8C5CC] sm:pl-3">
                   <div>
-                    <span className="text-xs font-semibold text-[#23191B] block">
+                    <span className="text-xs font-semibold text-[#53363D] block">
                       Light Leak
                     </span>
-                    <span className="text-[11px] text-[#6E5E61]">
+                    <span className="text-[11px] text-[#916C75]">
                       Pastel flare
                     </span>
                   </div>
@@ -984,20 +984,20 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     onClick={onToggleLightLeak}
                     className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       lightLeak
-                        ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
-                        : 'bg-white border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
+                        ? 'bg-[#FFF1F3] border-[#EAB5C1] text-[#A93B50]'
+                        : 'bg-white border-[#E8C5CC] text-[#916C75] hover:text-[#53363D]'
                     }`}
                   >
                     {lightLeak ? 'On' : 'Off'}
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 sm:border-l sm:border-[#EFE7E1] sm:pl-3">
+                <div className="flex items-center justify-between gap-2 sm:border-l sm:border-[#E8C5CC] sm:pl-3">
                   <div>
-                    <span className="text-xs font-semibold text-[#23191B] block">
+                    <span className="text-xs font-semibold text-[#53363D] block">
                       Sparkle Dust
                     </span>
-                    <span className="text-[11px] text-[#6E5E61]">
+                    <span className="text-[11px] text-[#916C75]">
                       Starry shimmer
                     </span>
                   </div>
@@ -1006,8 +1006,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     onClick={onToggleSparkleDust}
                     className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       sparkleDust
-                        ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
-                        : 'bg-white border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
+                        ? 'bg-[#FFF1F3] border-[#EAB5C1] text-[#A93B50]'
+                        : 'bg-white border-[#E8C5CC] text-[#916C75] hover:text-[#53363D]'
                     }`}
                   >
                     {sparkleDust ? 'On' : 'Off'}
@@ -1016,7 +1016,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+            <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg overflow-x-auto studio-scroll">
               {FILTER_CATEGORIES.map((cat) => (
                 <button
                   key={cat.id}
@@ -1024,8 +1024,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   onClick={() => setFilterCat(cat.id)}
                   className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     filterCat === cat.id
-                      ? 'bg-white text-[#23191B] shadow-xs'
-                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                      ? 'bg-white text-[#53363D] shadow-xs'
+                      : 'text-[#916C75] hover:text-[#53363D]'
                   }`}
                 >
                   {cat.label}
@@ -1043,11 +1043,11 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     onClick={() => onSelectFilter(item)}
                     className={`group rounded-xl border overflow-hidden text-left transition-all cursor-pointer ${
                       active
-                        ? 'border-[#E11D48] ring-2 ring-[#E11D48]/15'
-                        : 'border-[#E8DFD8] hover:border-[#D0C0B6]'
+                        ? 'border-[#C84B63] ring-2 ring-[#C84B63]/15'
+                        : 'border-[#E8C5CC] hover:border-[#D8B0B8]'
                     }`}
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5EFEA]">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5DCE2]">
                       {samplePhoto ? (
                         <>
                           <img
@@ -1083,7 +1083,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     <div className="px-2.5 py-2 bg-white">
                       <span
                         className={`text-xs font-medium block truncate ${
-                          active ? 'text-[#BE123C]' : 'text-[#23191B]'
+                          active ? 'text-[#A93B50]' : 'text-[#53363D]'
                         }`}
                       >
                         {item.name}
@@ -1100,14 +1100,14 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
         {activeTab === 'backgrounds' && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+              <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg">
                 <button
                   type="button"
                   onClick={() => setBgSubMode('photo')}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     bgSubMode === 'photo'
-                      ? 'bg-white text-[#23191B] shadow-xs'
-                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                      ? 'bg-white text-[#53363D] shadow-xs'
+                      : 'text-[#916C75] hover:text-[#53363D]'
                   }`}
                 >
                   Photo Backdrop
@@ -1117,8 +1117,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   onClick={() => setBgSubMode('paper')}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     bgSubMode === 'paper'
-                      ? 'bg-white text-[#23191B] shadow-xs'
-                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                      ? 'bg-white text-[#53363D] shadow-xs'
+                      : 'text-[#916C75] hover:text-[#53363D]'
                   }`}
                 >
                   Strip Paper
@@ -1126,7 +1126,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               </div>
 
               <div className="relative w-full sm:w-44">
-                <Search className="w-3.5 h-3.5 text-[#8B797C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#916C75] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={bgSubMode === 'photo' ? bgSearch : paperSearch}
@@ -1138,19 +1138,19 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   placeholder={
                     bgSubMode === 'photo' ? 'Search backdrops…' : 'Search strip paper…'
                   }
-                  className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8C5CC] bg-[#FFF8EF] text-xs text-[#53363D] focus:outline-none focus:border-[#C84B63]"
                 />
               </div>
             </div>
 
             {bgSubMode === 'photo' ? (
               <>
-                <div className="p-3 rounded-xl bg-[#FCF9F7] border border-[#E8DFD8] space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#EFE7E1]">
-                    <span className="text-xs font-semibold text-[#23191B]">
+                <div className="p-3 rounded-xl bg-[#FFF8EF] border border-[#E8C5CC] space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E8C5CC]">
+                    <span className="text-xs font-semibold text-[#53363D]">
                       Apply Backdrop To
                     </span>
-                    <div className="flex items-center gap-1 p-0.5 bg-[#F5EFEA] rounded-lg">
+                    <div className="flex items-center gap-1 p-0.5 bg-[#F5DCE2] rounded-lg">
                       {(
                         [
                           { id: 'both', label: 'Strip & Photos' },
@@ -1164,8 +1164,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                           onClick={() => onChangeBgApplyTarget(opt.id)}
                           className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                             bgApplyTarget === opt.id
-                              ? 'bg-white text-[#BE123C] shadow-xs'
-                              : 'text-[#6E5E61] hover:text-[#23191B]'
+                              ? 'bg-white text-[#A93B50] shadow-xs'
+                              : 'text-[#916C75] hover:text-[#53363D]'
                           }`}
                         >
                           {opt.label}
@@ -1175,14 +1175,14 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#23191B]">
+                    <span className="text-xs font-semibold text-[#53363D]">
                       Photograph Cutout Frame
                     </span>
                     {bgShape !== 'none' && (
                       <button
                         type="button"
                         onClick={() => onSelectBgShape('none')}
-                        className="text-[11px] font-medium text-[#BE123C] hover:underline cursor-pointer"
+                        className="text-[11px] font-medium text-[#A93B50] hover:underline cursor-pointer"
                       >
                         Reset to Full Photo
                       </button>
@@ -1196,8 +1196,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         onClick={() => onSelectBgShape(s.id)}
                         className={`px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           bgShape === s.id
-                            ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
-                            : 'bg-white border-[#E8DFD8] text-[#6E5E61] hover:text-[#23191B]'
+                            ? 'bg-[#FFF1F3] border-[#EAB5C1] text-[#A93B50]'
+                            : 'bg-white border-[#E8C5CC] text-[#916C75] hover:text-[#53363D]'
                         }`}
                       >
                         {s.label}
@@ -1206,7 +1206,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+                <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg overflow-x-auto studio-scroll">
                   {BG_CATEGORIES.map((cat) => (
                     <button
                       key={cat.id}
@@ -1214,8 +1214,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       onClick={() => setBgCat(cat.id)}
                       className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         bgCat === cat.id
-                          ? 'bg-white text-[#23191B] shadow-xs'
-                          : 'text-[#6E5E61] hover:text-[#23191B]'
+                          ? 'bg-white text-[#53363D] shadow-xs'
+                          : 'text-[#916C75] hover:text-[#53363D]'
                       }`}
                     >
                       {cat.label}
@@ -1240,8 +1240,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         }}
                         className={`group rounded-xl border overflow-hidden text-left transition-all cursor-pointer ${
                           active
-                            ? 'border-[#E11D48] ring-2 ring-[#E11D48]/15'
-                            : 'border-[#E8DFD8] hover:border-[#D0C0B6]'
+                            ? 'border-[#C84B63] ring-2 ring-[#C84B63]/15'
+                            : 'border-[#E8C5CC] hover:border-[#D8B0B8]'
                         }`}
                       >
                         <div
@@ -1259,7 +1259,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         <div className="px-2 py-1.5 bg-white">
                           <span
                             className={`text-[11px] font-medium block truncate ${
-                              active ? 'text-[#BE123C]' : 'text-[#23191B]'
+                              active ? 'text-[#A93B50]' : 'text-[#53363D]'
                             }`}
                           >
                             {item.name}
@@ -1272,7 +1272,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               </>
             ) : (
               <div className="space-y-2.5">
-                <p className="text-xs text-[#6E5E61]">
+                <p className="text-xs text-[#916C75]">
                   Textured strip papers (lilies, bows, lace, gingham, pearls)
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[420px] overflow-y-auto pr-1 studio-scroll">
@@ -1285,8 +1285,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         onClick={() => onSelectTheme(item)}
                         className={`flex flex-col items-start gap-1.5 p-2 rounded-xl border text-left transition-all cursor-pointer ${
                           active
-                            ? 'border-[#E11D48] ring-2 ring-[#E11D48]/15'
-                            : 'border-[#E8DFD8] hover:border-[#D0C0B6]'
+                            ? 'border-[#C84B63] ring-2 ring-[#C84B63]/15'
+                            : 'border-[#E8C5CC] hover:border-[#D8B0B8]'
                         }`}
                       >
                         <span
@@ -1301,7 +1301,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                             accentColor={item.textColor}
                           />
                         </span>
-                        <span className="text-[11px] font-medium text-[#23191B] truncate w-full">
+                        <span className="text-[11px] font-medium text-[#53363D] truncate w-full">
                           {item.name}
                         </span>
                       </button>
@@ -1317,12 +1317,12 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
         {activeTab === 'stickers' && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-[#23191B]">
+              <h3 className="text-sm font-semibold text-[#53363D]">
                 Die-Cut Stickers
               </h3>
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <div className="relative flex-1 sm:w-44">
-                  <Search className="w-3.5 h-3.5 text-[#8B797C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-[#916C75] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={stickerSearch}
@@ -1331,13 +1331,13 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       setStickerLimit(60);
                     }}
                     placeholder="Search stickers…"
-                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] text-xs text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8C5CC] bg-[#FFF8EF] text-xs text-[#53363D] focus:outline-none focus:border-[#C84B63]"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={onAutoDecorate}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFF1F2] border border-[#FECDD3] text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFF1F3] border border-[#EAB5C1] text-xs font-semibold text-[#A93B50] hover:bg-[#F5DCE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Wand2 className="w-3.5 h-3.5" />
                   Auto-Decorate
@@ -1345,14 +1345,14 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                 <button
                   type="button"
                   onClick={onClearStickers}
-                  className="text-xs font-medium text-[#6E5E61] hover:text-[#BE123C] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="text-xs font-medium text-[#916C75] hover:text-[#A93B50] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Clear All
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg overflow-x-auto studio-scroll">
+            <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg overflow-x-auto studio-scroll">
               {STICKER_CATEGORIES.map((cat) => (
                 <button
                   key={cat.id}
@@ -1363,8 +1363,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   }}
                   className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     stickerCat === cat.id
-                      ? 'bg-white text-[#23191B] shadow-xs'
-                      : 'text-[#6E5E61] hover:text-[#23191B]'
+                      ? 'bg-white text-[#53363D] shadow-xs'
+                      : 'text-[#916C75] hover:text-[#53363D]'
                   }`}
                 >
                   {cat.label}
@@ -1378,12 +1378,12 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   key={stk.id}
                   type="button"
                   onClick={() => onAddSticker(stk)}
-                  className="flex flex-col items-center justify-center gap-1.5 p-2 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] hover:bg-[#FFF1F2] hover:border-[#FECDD3] transition-colors cursor-pointer"
+                  className="flex flex-col items-center justify-center gap-1.5 p-2 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] hover:bg-[#FFF1F3] hover:border-[#EAB5C1] transition-colors cursor-pointer"
                 >
                   <div className="w-10 h-10 flex items-center justify-center">
                     <StickerSvg sticker={stk} className="max-w-full max-h-full" />
                   </div>
-                  <span className="text-[11px] font-medium text-[#6E5E61] truncate w-full text-center">
+                  <span className="text-[11px] font-medium text-[#916C75] truncate w-full text-center">
                     {stk.label}
                   </span>
                 </button>
@@ -1394,16 +1394,16 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               <button
                 type="button"
                 onClick={() => setStickerLimit((n) => n + 80)}
-                className="w-full py-2.5 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] hover:bg-[#FFF1F2] hover:border-[#FECDD3] text-xs font-semibold text-[#23191B] transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] hover:bg-[#FFF1F3] hover:border-[#EAB5C1] text-xs font-semibold text-[#53363D] transition-colors cursor-pointer"
               >
                 Load More Stickers
               </button>
             )}
 
             {selectedSticker && (
-              <div className="p-4 rounded-xl bg-[#FCF9F7] border border-[#E8DFD8] space-y-3">
+              <div className="p-4 rounded-xl bg-[#FFF8EF] border border-[#E8C5CC] space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#23191B]">
+                  <span className="text-xs font-semibold text-[#53363D]">
                     Selected Sticker
                   </span>
                   <div className="flex items-center gap-2">
@@ -1416,8 +1416,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       }
                       className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer ${
                         selectedSticker.flipX
-                          ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
-                          : 'bg-white border-[#E8DFD8] text-[#23191B]'
+                          ? 'bg-[#FFF1F3] border-[#EAB5C1] text-[#A93B50]'
+                          : 'bg-white border-[#E8C5CC] text-[#53363D]'
                       }`}
                     >
                       <FlipHorizontal2 className="w-3 h-3" />
@@ -1426,7 +1426,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     <button
                       type="button"
                       onClick={() => onDuplicateSticker(selectedSticker)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#E8DFD8] bg-white text-[11px] font-medium text-[#23191B] hover:bg-[#F5EFEA] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#E8C5CC] bg-white text-[11px] font-medium text-[#53363D] hover:bg-[#F5DCE2] cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       Duplicate
@@ -1434,7 +1434,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     <button
                       type="button"
                       onClick={() => onRemoveSticker(selectedSticker.uid)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#BE123C] cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#A93B50] cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete
@@ -1443,7 +1443,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] text-[#6E5E61] block mb-1">
+                    <label className="text-[11px] text-[#916C75] block mb-1">
                       Size
                     </label>
                     <input
@@ -1457,11 +1457,11 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                           scale: parseFloat(e.target.value),
                         })
                       }
-                      className="w-full accent-[#E11D48]"
+                      className="w-full accent-[#C84B63]"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-[#6E5E61] block mb-1 tabular-nums">
+                    <label className="text-[11px] text-[#916C75] block mb-1 tabular-nums">
                       Tilt ({selectedSticker.rotation}°)
                     </label>
                     <input
@@ -1475,7 +1475,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                           rotation: parseInt(e.target.value, 10),
                         })
                       }
-                      className="w-full accent-[#E11D48]"
+                      className="w-full accent-[#C84B63]"
                     />
                   </div>
                 </div>
@@ -1487,12 +1487,12 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
         {/* DOODLE TAB */}
         {activeTab === 'doodle' && (
           <div className="space-y-5">
-            <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#FFF1F2] border border-[#FECDD3]">
+            <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#FFF1F3] border border-[#EAB5C1]">
               <div>
                 <div className="text-sm font-semibold text-[#9F1239]">
                   {isDrawingMode ? 'Freehand Pen Active' : 'Pen Paused'}
                 </div>
-                <div className="text-xs text-[#BE123C]">
+                <div className="text-xs text-[#A93B50]">
                   {isDrawingMode
                     ? 'Draw hearts, stars, or signatures directly on your strip'
                     : 'Turn pen on to sketch over your photos'}
@@ -1503,8 +1503,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                 onClick={() => onToggleDrawingMode(!isDrawingMode)}
                 className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isDrawingMode
-                    ? 'bg-[#E11D48] text-white'
-                    : 'bg-white text-[#23191B] border border-[#E8DFD8]'
+                    ? 'bg-[#C84B63] text-white'
+                    : 'bg-white text-[#53363D] border border-[#E8C5CC]'
                 }`}
               >
                 {isDrawingMode ? 'Drawing On' : 'Start Drawing'}
@@ -1512,7 +1512,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold text-[#23191B] mb-2.5">
+              <h4 className="text-xs font-semibold text-[#53363D] mb-2.5">
                 Ink Color
               </h4>
               <div className="flex flex-wrap items-center gap-2.5">
@@ -1528,7 +1528,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       style={{ backgroundColor: col.hex }}
                       className={`w-8 h-8 rounded-full border transition-transform cursor-pointer ${
                         active
-                          ? 'scale-110 ring-2 ring-[#E11D48] ring-offset-2 border-black/20'
+                          ? 'scale-110 ring-2 ring-[#C84B63] ring-offset-2 border-black/20'
                           : 'border-black/15 hover:scale-105'
                       }`}
                     />
@@ -1538,10 +1538,10 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold text-[#23191B] mb-2.5">
+              <h4 className="text-xs font-semibold text-[#53363D] mb-2.5">
                 Brush Thickness
               </h4>
-              <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+              <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg">
                 {[
                   { label: 'Fine', ratio: 0.006 },
                   { label: 'Medium', ratio: 0.012 },
@@ -1553,8 +1553,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     onClick={() => onChangeBrushWidthRatio(sz.ratio)}
                     className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                       Math.abs(brushWidthRatio - sz.ratio) < 0.002
-                        ? 'bg-white text-[#23191B] shadow-xs'
-                        : 'text-[#6E5E61] hover:text-[#23191B]'
+                        ? 'bg-white text-[#53363D] shadow-xs'
+                        : 'text-[#916C75] hover:text-[#53363D]'
                     }`}
                   >
                     {sz.label}
@@ -1563,12 +1563,12 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 pt-2 border-t border-[#EFE7E1]">
+            <div className="flex items-center gap-2.5 pt-2 border-t border-[#E8C5CC]">
               <button
                 type="button"
                 onClick={onUndoDoodle}
                 disabled={doodleCount === 0}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#23191B] hover:bg-[#F5EFEA] disabled:opacity-40 cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E8C5CC] bg-white text-xs font-medium text-[#53363D] hover:bg-[#F5DCE2] disabled:opacity-40 cursor-pointer"
               >
                 <Undo2 className="w-3.5 h-3.5" />
                 Undo Stroke
@@ -1577,7 +1577,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                 type="button"
                 onClick={onClearDoodles}
                 disabled={doodleCount === 0}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E8DFD8] bg-white text-xs font-medium text-[#BE123C] hover:bg-[#FFF1F2] disabled:opacity-40 cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E8C5CC] bg-white text-xs font-medium text-[#A93B50] hover:bg-[#FFF1F3] disabled:opacity-40 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Clear Doodles
@@ -1592,7 +1592,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
             <form onSubmit={handleCreateText} className="space-y-3">
               <label
                 htmlFor="floating-text-input"
-                className="block text-sm font-semibold text-[#23191B]"
+                className="block text-sm font-semibold text-[#53363D]"
               >
                 Add Floating Label
               </label>
@@ -1604,11 +1604,11 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   value={newTextInput}
                   onChange={(e) => setNewTextInput(e.target.value)}
                   placeholder="e.g., Tokyo 2026 ♥"
-                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#E8DFD8] bg-[#FCF9F7] text-sm text-[#23191B] focus:outline-none focus:border-[#E11D48]"
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#E8C5CC] bg-[#FFF8EF] text-sm text-[#53363D] focus:outline-none focus:border-[#C84B63]"
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#E11D48] text-white text-sm font-medium hover:bg-[#BE123C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#C84B63] text-white text-sm font-medium hover:bg-[#A93B50] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   Add
@@ -1626,14 +1626,14 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         aria-label={c.label}
                         className={`w-6 h-6 rounded-full border cursor-pointer ${
                           newTextColor === c.hex
-                            ? 'ring-2 ring-[#E11D48] ring-offset-1 border-black/20'
+                            ? 'ring-2 ring-[#C84B63] ring-offset-1 border-black/20'
                             : 'border-black/15'
                         }`}
                       />
                     ))}
                   </div>
 
-                  <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                  <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg">
                     {(['display', 'serif', 'mono'] as const).map((f) => (
                       <button
                         key={f}
@@ -1641,16 +1641,16 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         onClick={() => setNewTextFont(f)}
                         className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
                           newTextFont === f
-                            ? 'bg-white text-[#23191B] shadow-xs'
-                            : 'text-[#6E5E61]'
+                            ? 'bg-white text-[#53363D] shadow-xs'
+                            : 'text-[#916C75]'
                         }`}
                       >
-                        {f === 'display' ? 'Bold' : f === 'serif' ? 'Serif' : 'Mono'}
+                        {f === 'display' ? 'Script' : f === 'serif' ? 'Serif' : 'Mono'}
                       </button>
                     ))}
                   </div>
 
-                  <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                  <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg">
                     {(
                       [
                         { id: 'outline', label: 'Outline' },
@@ -1664,8 +1664,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         onClick={() => setNewTextBadge(b.id)}
                         className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
                           newTextBadge === b.id
-                            ? 'bg-white text-[#BE123C] shadow-xs'
-                            : 'text-[#6E5E61]'
+                            ? 'bg-white text-[#A93B50] shadow-xs'
+                            : 'text-[#916C75]'
                         }`}
                       >
                         {b.label}
@@ -1676,7 +1676,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               </form>
 
               <div>
-                <h4 className="text-xs font-semibold text-[#23191B] mb-2">
+                <h4 className="text-xs font-semibold text-[#53363D] mb-2">
                   Quick Stamps & Kaomoji
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
@@ -1696,7 +1696,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       onClick={() =>
                         onAddTextOverlay(stamp, newTextColor, newTextFont, newTextBadge)
                       }
-                      className="px-2.5 py-1 rounded-lg border border-[#E8DFD8] bg-[#FCF9F7] hover:bg-[#FFF1F2] hover:border-[#FECDD3] text-xs font-medium text-[#23191B] transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg border border-[#E8C5CC] bg-[#FFF8EF] hover:bg-[#FFF1F3] hover:border-[#EAB5C1] text-xs font-medium text-[#53363D] transition-colors cursor-pointer"
                     >
                       {stamp}
                     </button>
@@ -1705,16 +1705,16 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
               </div>
 
               {selectedText && (
-                <div className="p-4 rounded-xl bg-[#FCF9F7] border border-[#E8DFD8] space-y-3">
+                <div className="p-4 rounded-xl bg-[#FFF8EF] border border-[#E8C5CC] space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#23191B]">
+                    <span className="text-xs font-semibold text-[#53363D]">
                       Edit Selected Text
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => onDuplicateText(selectedText)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#E8DFD8] bg-white text-[11px] font-medium text-[#23191B] hover:bg-[#F5EFEA] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#E8C5CC] bg-white text-[11px] font-medium text-[#53363D] hover:bg-[#F5DCE2] cursor-pointer"
                       >
                         <Copy className="w-3 h-3" />
                         Duplicate
@@ -1722,7 +1722,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                       <button
                         type="button"
                         onClick={() => onRemoveText(selectedText.uid)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#BE123C] cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#A93B50] cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Delete
@@ -1736,9 +1736,9 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                     onChange={(e) =>
                       onUpdateText(selectedText.uid, { text: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-lg border border-[#E8DFD8] bg-white text-sm text-[#23191B]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E8C5CC] bg-white text-sm text-[#53363D]"
                   />
-                  <div className="flex items-center gap-1 p-1 bg-[#F5EFEA] rounded-lg">
+                  <div className="flex items-center gap-1 p-1 bg-[#F5DCE2] rounded-lg">
                     {(
                       [
                         { id: 'outline', label: 'Outline' },
@@ -1754,8 +1754,8 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                         }
                         className={`flex-1 py-1 text-xs font-medium rounded-md cursor-pointer ${
                           (selectedText.badgeStyle ?? 'outline') === b.id
-                            ? 'bg-white text-[#BE123C] shadow-xs'
-                            : 'text-[#6E5E61]'
+                            ? 'bg-white text-[#A93B50] shadow-xs'
+                            : 'text-[#916C75]'
                         }`}
                       >
                         {b.label}
@@ -1764,7 +1764,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] text-[#6E5E61] block mb-1">
+                      <label className="text-[11px] text-[#916C75] block mb-1">
                         Size
                       </label>
                       <input
@@ -1778,11 +1778,11 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                             sizeRatio: parseFloat(e.target.value),
                           })
                         }
-                        className="w-full accent-[#E11D48]"
+                        className="w-full accent-[#C84B63]"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-[#6E5E61] block mb-1 tabular-nums">
+                      <label className="text-[11px] text-[#916C75] block mb-1 tabular-nums">
                         Tilt ({selectedText.rotation}°)
                       </label>
                       <input
@@ -1796,7 +1796,7 @@ export const ToolSidebar: React.FC<ToolSidebarProps> = ({
                             rotation: parseInt(e.target.value, 10),
                           })
                         }
-                        className="w-full accent-[#E11D48]"
+                        className="w-full accent-[#C84B63]"
                       />
                     </div>
                   </div>

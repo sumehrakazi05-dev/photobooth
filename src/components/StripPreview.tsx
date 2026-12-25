@@ -56,9 +56,9 @@ interface StripPreviewProps {
 }
 
 function getCaptionFontClass(font: CaptionFontStyle): string {
-  if (font === 'serif') return 'font-[Fraunces]';
+  if (font === 'serif') return 'font-display italic';
   if (font === 'mono') return 'font-mono';
-  return 'font-display';
+  return 'font-script text-xl sm:text-2xl';
 }
 
 function buildSmoothSvgPath(points: Array<{ x: number; y: number }>, w: number, h: number): string {
@@ -321,7 +321,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
             ? `linear-gradient(${theme.gradientAngle ?? 145}deg, ${theme.gradientColors[0]}, ${theme.gradientColors[1]})`
             : theme.bgColor,
         }}
-        className={`relative w-full ${maxWidthClass} ${outerRadiusClass} shadow-[0_18px_50px_-18px_rgba(35,25,27,0.22)] border border-[#E8DFD8] overflow-hidden select-none transition-all duration-200`}
+        className={`relative w-full ${maxWidthClass} ${outerRadiusClass} shadow-[0_18px_50px_-18px_rgba(35,25,27,0.22)] border border-[#E8C5CC] overflow-hidden select-none transition-all duration-200`}
       >
         {/* Background Pattern SVG Layer */}
         <PatternSvgLayer
@@ -398,7 +398,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                 <div
                   className="pointer-events-none absolute inset-0"
                   style={{
-                    backgroundColor: '#FFF1F2',
+                    backgroundColor: '#FFF1F3',
                     opacity: Math.min(0.32, softGlow * 0.0032),
                     mixBlendMode: 'soft-light',
                   }}
@@ -455,18 +455,18 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                 >
                   <path d="M14 13 Q14 18 19 18 Q14 18 14 23 Q14 18 9 18 Q14 18 14 13 Z" fill="#FFFFFF" fillOpacity="0.92" />
                   <path d="M86 11 Q86 16 91 16 Q86 16 86 21 Q86 16 81 16 Q86 16 86 11 Z" fill="#FDE047" fillOpacity="0.88" />
-                  <path d="M24 77 Q24 82 29 82 Q24 82 24 87 Q24 82 19 82 Q24 82 24 77 Z" fill="#FBCFE8" fillOpacity="0.9" />
+                  <path d="M24 77 Q24 82 29 82 Q24 82 24 87 Q24 82 19 82 Q24 82 24 77 Z" fill="#F5DCE2" fillOpacity="0.9" />
                   <path d="M82 73 Q82 78 87 78 Q82 78 82 83 Q82 78 77 78 Q82 78 82 73 Z" fill="#FFFFFF" fillOpacity="0.92" />
                   <path d="M52 7 Q52 11 56 11 Q52 11 52 15 Q52 11 48 11 Q52 11 52 7 Z" fill="#BAE6FD" fillOpacity="0.84" />
                   <path d="M11 48 Q11 52 15 52 Q11 52 11 56 Q11 52 7 52 Q11 52 11 48 Z" fill="#DDD6FE" fillOpacity="0.84" />
-                  <circle cx="19" cy="29" r="1.4" fill="#FFFDF9" fillOpacity="0.8" />
+                  <circle cx="19" cy="29" r="1.4" fill="#FFF8EF" fillOpacity="0.8" />
                   <circle cx="78" cy="25" r="1.3" fill="#FDE68A" fillOpacity="0.8" />
-                  <circle cx="72" cy="86" r="1.5" fill="#FBCFE8" fillOpacity="0.8" />
+                  <circle cx="72" cy="86" r="1.5" fill="#F5DCE2" fillOpacity="0.8" />
                   <circle cx="32" cy="72" r="1.2" fill="#E0F2FE" fillOpacity="0.8" />
                 </svg>
               )}
               {showFrameNumbers && !isHeartSlot && resolvedSlotShape !== 'circle' && (
-                <span className="pointer-events-none absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-[4px] bg-[#23191B]/58 text-[#FFFDF9] font-mono text-[9px] font-semibold tracking-tight tabular-nums">
+                <span className="pointer-events-none absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-[4px] bg-[#53363D]/58 text-[#FFF8EF] font-mono text-[9px] font-semibold tracking-tight tabular-nums">
                   0{idx + 1} ♥
                 </span>
               )}
@@ -511,8 +511,8 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                 }}
                 className={`w-full h-full flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   photoBg && bgShape !== 'none'
-                    ? 'bg-[#F7F1ED]/70 text-[#23191B] hover:bg-[#F7F1ED]/85'
-                    : 'text-[#8B797C] hover:text-[#23191B] hover:bg-[#E7DBD4]/60'
+                    ? 'bg-[#FFF8EF]/70 text-[#53363D] hover:bg-[#FFF8EF]/85'
+                    : 'text-[#916C75] hover:text-[#53363D] hover:bg-[#E7DBD4]/60'
                 }`}
               >
                 <Camera className="w-5 h-5" />
@@ -535,7 +535,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
               >
                 <div
                   className={`w-full h-full overflow-hidden ${
-                    !photo && (!photoBg || bgShape === 'none') ? 'bg-[#EFE6E1]' : ''
+                    !photo && (!photoBg || bgShape === 'none') ? 'bg-[#F5DCE2]' : ''
                   }`}
                   style={{
                     maskImage: `url("${SLOT_HEART_MASK_SVG}")`,
@@ -575,7 +575,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                 height: `${heightPct}%`,
                 borderColor: theme.photoBorderColor,
               }}
-              className={`absolute overflow-hidden border ${effectiveSlotRadiusClass} bg-[#EFE6E1]`}
+              className={`absolute overflow-hidden border ${effectiveSlotRadiusClass} bg-[#F5DCE2]`}
             >
               {slotInner}
             </div>
@@ -663,7 +663,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                   : 'cursor-grab active:cursor-grabbing touch-none'
               } ${
                 isSelected
-                  ? 'ring-2 ring-[#E11D48] ring-offset-2 ring-offset-transparent rounded-lg'
+                  ? 'ring-2 ring-[#C84B63] ring-offset-2 ring-offset-transparent rounded-lg'
                   : ''
               }`}
             >
@@ -685,7 +685,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                       onRemoveSticker(item.uid);
                     }}
                     aria-label="Remove sticker"
-                    className="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-[#23191B] text-white flex items-center justify-center shadow-sm hover:bg-[#E11D48] transition-colors cursor-pointer"
+                    className="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-[#53363D] text-white flex items-center justify-center shadow-sm hover:bg-[#C84B63] transition-colors cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -696,7 +696,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                     }
                     aria-label="Resize and rotate sticker"
                     title="Drag to resize and rotate"
-                    className="absolute -bottom-2.5 -right-2.5 w-6 h-6 rounded-full bg-[#E11D48] text-white flex items-center justify-center shadow-sm cursor-nwse-resize"
+                    className="absolute -bottom-2.5 -right-2.5 w-6 h-6 rounded-full bg-[#C84B63] text-white flex items-center justify-center shadow-sm cursor-nwse-resize"
                   >
                     <RotateCw className="w-3 h-3" />
                   </button>
@@ -725,7 +725,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                 top: `${overlay.y * 100}%`,
                 transform: `translate(-50%, -50%) rotate(${overlay.rotation}deg)`,
                 fontSize: `${Math.round(overlay.sizeRatio * containerWidth)}px`,
-                color: badgeStyle === 'pill' ? '#FFFDF9' : overlay.color,
+                color: badgeStyle === 'pill' ? '#FFF8EF' : overlay.color,
                 backgroundColor:
                   badgeStyle === 'pill'
                     ? overlay.color
@@ -734,7 +734,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                       : undefined,
                 border:
                   badgeStyle === 'cream'
-                    ? '1.5px solid #E8DFD8'
+                    ? '1.5px solid #E8C5CC'
                     : badgeStyle === 'pill'
                       ? '1.5px solid rgba(255,253,249,0.75)'
                       : undefined,
@@ -755,7 +755,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                   : 'cursor-grab active:cursor-grabbing touch-none'
               } ${
                 isSelected
-                  ? 'ring-2 ring-[#E11D48] rounded-md'
+                  ? 'ring-2 ring-[#C84B63] rounded-md'
                   : ''
               }`}
             >
@@ -771,7 +771,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                       onRemoveText(overlay.uid);
                     }}
                     aria-label="Remove text"
-                    className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-[#23191B] text-white flex items-center justify-center shadow-sm hover:bg-[#E11D48] transition-colors cursor-pointer"
+                    className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-[#53363D] text-white flex items-center justify-center shadow-sm hover:bg-[#C84B63] transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -781,7 +781,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
                       startTransformItem(e, 'text', overlay.uid, overlay.x, overlay.y)
                     }
                     aria-label="Resize and rotate text"
-                    className="absolute -bottom-3 -right-3 w-6 h-6 rounded-full bg-[#E11D48] text-white flex items-center justify-center shadow-sm cursor-nwse-resize"
+                    className="absolute -bottom-3 -right-3 w-6 h-6 rounded-full bg-[#C84B63] text-white flex items-center justify-center shadow-sm cursor-nwse-resize"
                   >
                     <RotateCw className="w-3 h-3" />
                   </button>
@@ -793,7 +793,7 @@ export const StripPreview: React.FC<StripPreviewProps> = ({
       </div>
 
       {/* Contextual Hint */}
-      <p className="mt-3 text-xs text-[#6E5E61] text-center">
+      <p className="mt-3 text-xs text-[#916C75] text-center">
         {isDrawingMode
           ? 'Drawing mode active — sketch directly over your strip'
           : selectedItem

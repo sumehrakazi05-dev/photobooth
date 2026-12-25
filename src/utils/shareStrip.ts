@@ -19,8 +19,8 @@ async function dataUrlToPngFile(dataUrl: string, filename: string): Promise<File
 function getPlatformMeta(platform: SharePlatform, caption: string) {
   const shareText = encodeURIComponent(
     caption
-      ? `${caption} — Made with MochiSnap Photo Booth`
-      : 'Check out my photo strip from MochiSnap Photo Booth!'
+      ? `${caption} — Made with KISS & CAPTURE`
+      : 'Love at first flash! Check out my strip from KISS & CAPTURE 💋'
   );
 
   if (platform === 'instagram') {
@@ -71,7 +71,7 @@ export async function shareStripToPlatform(
   templateName: string,
   caption = ''
 ): Promise<ShareOutcome> {
-  const filename = `mochisnap-${Date.now()}.png`;
+  const filename = `kiss-and-capture-${Date.now()}.png`;
   const meta = getPlatformMeta(platform, caption);
 
   // Try native Web Share API with the PNG file first (works on mobile iOS/Android & supported desktop browsers)
@@ -79,8 +79,8 @@ export async function shareStripToPlatform(
     try {
       const file = await dataUrlToPngFile(dataUrl, filename);
       const shareData: ShareData = {
-        title: `MochiSnap · ${templateName}`,
-        text: caption || 'Just snapped this strip in MochiSnap!',
+        title: `KISS & CAPTURE · ${templateName}`,
+        text: caption || 'Love at first flash! Just snapped this strip in KISS & CAPTURE.',
         files: [file],
       };
       if (!navigator.canShare || navigator.canShare({ files: [file] })) {
