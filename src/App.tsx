@@ -52,6 +52,7 @@ import { ToolSidebar } from './components/ToolSidebar';
 import { GalleryView } from './components/GalleryView';
 import { BoothDispenserModal } from './components/BoothDispenserModal';
 import { CuteStudioBackdrop } from './components/CuteStudioBackdrop';
+import { IntroCurtain } from './components/IntroCurtain';
 import { loadCroppedDemoShots } from './utils/demoLoader';
 import {
   copyPngDataUrlToClipboard,
@@ -72,6 +73,7 @@ const GALLERY_STORAGE_KEY = 'kiss_and_capture_saved_strips_v1';
 const LEGACY_GALLERY_STORAGE_KEY = 'mochisnap_saved_strips_v1';
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState<boolean>(true);
   const [mode, setMode] = useState<StudioMode>('capture');
   const [designTab, setDesignTab] = useState<DesignTab>('templates');
 
@@ -1027,6 +1029,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen flex flex-col bg-[#FFF8EF] text-[#53363D] overflow-x-clip">
+      {showIntro && <IntroCurtain onComplete={() => setShowIntro(false)} />}
       <CuteStudioBackdrop />
 
       {/* Top Navigation Bar — 3-Zone Contract in Vanilla Cream, Blush & Cherry Red */}
@@ -1733,14 +1736,43 @@ export default function App() {
         </div>
       )}
 
-      {/* Clean Minimal Footer */}
+      {/* Boutique Footer with Hand-Drawn Brand Emblem */}
       <footer className="relative z-10 border-t border-[#E8C5CC] bg-[#F5DCE2]/55 backdrop-blur-md mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 text-xs font-medium text-[#53363D]">
-          <span className="font-display font-semibold tracking-[0.04em]">
-            KISS &amp; CAPTURE · <span className="font-script text-base font-medium text-[#C84B63] tracking-normal">Love at first flash.</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-5 text-xs font-medium text-[#53363D]">
+          <div className="flex items-center gap-4">
+            <div className="relative shrink-0 -rotate-2 rounded-xl border border-[#E8C5CC] bg-[#FFFDF9] p-1 shadow-[0_8px_20px_-10px_rgba(83,54,61,0.28)]">
+              <span
+                aria-hidden="true"
+                className="absolute -top-1.5 left-1/2 -translate-x-1/2 rotate-2 h-2.5 w-10 border border-[#C84B63]/20"
+                style={{
+                  background:
+                    'repeating-linear-gradient(90deg, #FFD1E6 0 4px, #EAB5C1 4px 8px)',
+                  opacity: 0.9,
+                }}
+              />
+              <img
+                src="/assets/aistudio/Hand-Drawn_Kiss___Capture_Logo_bbce9763.png"
+                alt="Kiss & Capture hand-drawn logo — created by Summi Kaz"
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg object-cover mix-blend-multiply"
+                draggable={false}
+              />
+            </div>
+            <div className="text-left">
+              <p className="font-display text-sm sm:text-base font-bold tracking-[0.04em] text-[#53363D]">
+                KISS &amp; CAPTURE
+              </p>
+              <p className="font-script text-lg sm:text-xl font-medium text-[#C84B63] leading-tight">
+                Love at first flash. 💋
+              </p>
+              <p className="text-[11px] text-[#916C75] mt-0.5">
+                Hand-drawn emblem · Created by summikaz
+              </p>
+            </div>
+          </div>
+
+          <span className="text-[#916C75] text-center sm:text-right">
+            Photos stay private in your browser
           </span>
-          <span className="text-[#916C75]">Created by summikaz</span>
-          <span className="text-[#916C75]">Photos stay private in your browser</span>
         </div>
       </footer>
     </div>

@@ -368,6 +368,151 @@
   will-change: transform;
 }
 
+/* Artistic KISS & CAPTURE Opening Intro Curtain Animations */
+@keyframes intro-emblem-bloom {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.88) rotate(-3deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.015) rotate(0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes intro-caption-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes intro-shimmer-sweep {
+  0% {
+    transform: translateX(-130%);
+  }
+  55% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes intro-flash-pulse {
+  0% {
+    opacity: 0;
+  }
+  42% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.42;
+  }
+  62% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-progress-fill {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+@keyframes intro-center-exit {
+  0% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94) translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes intro-float-soft {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-12deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(-8deg);
+  }
+}
+
+.intro-curtain-left,
+.intro-curtain-right {
+  transition: transform 0.88s cubic-bezier(0.77, 0, 0.175, 1),
+    box-shadow 0.4s ease;
+  will-change: transform;
+}
+
+.intro-curtain-left-open {
+  transform: translate3d(-102%, 0, 0);
+  box-shadow: 18px 0 42px -18px rgba(83, 54, 61, 0.28);
+}
+
+.intro-curtain-right-open {
+  transform: translate3d(102%, 0, 0);
+  box-shadow: -18px 0 42px -18px rgba(83, 54, 61, 0.28);
+}
+
+.animate-intro-emblem {
+  animation: intro-emblem-bloom 0.92s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-intro-caption {
+  animation: intro-caption-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
+  will-change: transform, opacity;
+}
+
+.animate-intro-shimmer {
+  animation: intro-shimmer-sweep 2.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+.animate-intro-flash {
+  animation: intro-flash-pulse 2.2s ease-out both;
+  will-change: opacity;
+}
+
+.animate-intro-progress {
+  animation: intro-progress-fill 2.05s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.15s both;
+  will-change: transform;
+}
+
+.animate-intro-center-exit {
+  animation: intro-center-exit 0.42s cubic-bezier(0.4, 0, 1, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-intro-float-soft {
+  animation: intro-float-soft 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.app-reveal-ready {
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -375,3 +520,4 @@
     transition-duration: 0.01ms !important;
   }
 }
+

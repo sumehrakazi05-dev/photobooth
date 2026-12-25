@@ -290,12 +290,12 @@ export const ScrapbookCoverFace: React.FC<ScrapbookCoverFaceProps> = ({
       </div>
 
       {/* === CENTER CREAM BOOKPLATE LABEL === */}
-      <div className="relative z-10 w-full h-full pl-14 sm:pl-16 pr-8 sm:pr-10 py-14 flex flex-col items-center justify-center">
-        <div className="relative w-full max-w-[300px] bg-[#FFF8EF] rounded-2xl border-2 border-[#E7C9B4] shadow-[0_16px_32px_-14px_rgba(32,16,8,0.55)] px-6 py-7 text-center transition-transform duration-300 group-hover:scale-[1.02]">
+      <div className="relative z-10 w-full h-full pl-12 sm:pl-14 pr-7 sm:pr-9 py-8 flex flex-col items-center justify-center">
+        <div className="relative w-full max-w-[320px] bg-[#F5E9DC] rounded-2xl border-2 border-[#E7C9B4] shadow-[0_18px_36px_-14px_rgba(32,16,8,0.58)] px-5 pt-5 pb-5 text-center transition-transform duration-300 group-hover:scale-[1.02]">
           {/* Top Pink Gingham Washi Piece Holding Bookplate */}
           <div
             aria-hidden="true"
-            className="absolute -top-3 left-1/2 -translate-x-1/2 -rotate-2 h-5 w-24 border border-[#C84B63]/25 shadow-xs"
+            className="absolute -top-3 left-1/2 -translate-x-1/2 -rotate-2 h-5 w-24 border border-[#C84B63]/25 shadow-xs z-10"
             style={{
               background:
                 'repeating-linear-gradient(90deg, #FFD1E6 0 7px, #EAB5C1 7px 14px)',
@@ -303,23 +303,21 @@ export const ScrapbookCoverFace: React.FC<ScrapbookCoverFaceProps> = ({
             }}
           />
 
-          <p className="font-script text-xl font-semibold text-[#C84B63] mb-0.5 leading-none">
-            Love at first flash. 💋
+          <div className="relative mx-auto w-52 sm:w-56 aspect-square overflow-hidden rounded-xl border border-[#E5CEBB]/80 bg-[#FFFDF9]">
+            <img
+              src="/assets/aistudio/Hand-Drawn_Kiss___Capture_Logo_bbce9763.png"
+              alt="Kiss & Capture — created by Summi Kaz"
+              className="w-full h-full object-cover mix-blend-multiply scale-[1.03]"
+              draggable={false}
+            />
+          </div>
+
+          <p className="mt-2.5 text-[11px] font-medium text-[#7D5542] tabular-nums">
+            Keepsake Memory Journal · {memoryCount}{' '}
+            {memoryCount === 1 ? 'memory' : 'memories'}
           </p>
 
-          <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-[0.03em] text-[#432619] leading-tight mt-1">
-            KISS &amp; CAPTURE
-          </h2>
-
-          <p className="mt-1 text-xs font-medium text-[#916C75]">
-            Keepsake Memory Journal
-          </p>
-
-          <p className="mt-2.5 text-xs text-[#7D5542] tabular-nums">
-            {memoryCount} {memoryCount === 1 ? 'memory' : 'memories'} · Created by summikaz
-          </p>
-
-          <div className="mt-5 pt-4 border-t border-dashed border-[#E6C9B5] flex justify-center">
+          <div className="mt-3 pt-3 border-t border-dashed border-[#DEC3AE] flex justify-center">
             <span className="btn-cherry-capture inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[#FFF8EF] text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
               <BookOpen className="w-4 h-4" />
               Open Journal
